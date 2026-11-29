@@ -31,10 +31,19 @@ Module._resolveFilename = function (request) {
 };
 
 const sdk = require(FAKE);
+
+/* The function logs one {"perf":…} line per request. Keep them for the tests
+   that read them, out of the console otherwise. */
+const PERF = [];
+const info = console.info;
+console.info = (...a) => {
+  if (typeof a[0] === 'string' && a[0].startsWith('{"perf"')) { PERF.push(JSON.parse(a[0])); return; }
+  info.apply(console, a);
+};
 const api = require(API);
 
 if (typeof api !== 'function') {
   throw new Error('Expected the raw handler from functions/api/index.js, got ' + typeof api);
 }
 
-module.exports = { sdk, api };
+module.exports = { sdk, api, PERF };

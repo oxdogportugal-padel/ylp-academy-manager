@@ -42,6 +42,12 @@ function table(name) {
   if (!DB[name]) throw new Error('fake sdk: unknown table ' + name);
   return {
     insertRow: async (row) => { const r = { ...row, ROWID: String(++SEQ), CREATEDTIME: new Date(Date.now() + SEQ % 1000).toISOString().replace('T', ' ').slice(0, 19) }; DB[name].push(r); return wire(r); },
+    insertRows: async (rows) => {
+      if (!Array.isArray(rows)) throw new Error('insertRows wants an array');
+      const out = [];
+      for (const row of rows) { const r = { ...row, ROWID: String(++SEQ), CREATEDTIME: new Date().toISOString().replace('T', ' ').slice(0, 19) }; DB[name].push(r); out.push(wire(r)); }
+      return out;
+    },
     updateRow: async (row) => {
       const hit = DB[name].find((r) => String(r.ROWID) === String(row.ROWID));
       if (!hit) throw new Error('no such row ' + row.ROWID);

@@ -7,8 +7,11 @@
 <!-- Served at /admin/. Links back to the planner are "../". -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Crect width='120' height='100' rx='18' fill='%2312222B'/%3E%3Ccircle cx='60' cy='38' r='22' fill='%23E09A2B'/%3E%3Cpath d='M14 44 Q60 90 106 44' fill='none' stroke='%23E09A2B' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E">
 <!-- Order matters: the SDK bundle must load before init.js, which initialises it. -->
-<script src="https://static.zohocdn.com/catalyst/sdk/js/4.6.1/catalystWebSDK.js"></script>
-<script src="/__catalyst/sdk/init.js"></script>
+<link rel="preconnect" href="https://static.zohocdn.com" crossorigin>
+<!-- Deferred: the splash draws while the SDK downloads; order is kept and the
+     console waits for window.catalyst before using it. -->
+<script defer src="https://static.zohocdn.com/catalyst/sdk/js/4.6.1/catalystWebSDK.js"></script>
+<script defer src="/__catalyst/sdk/init.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">

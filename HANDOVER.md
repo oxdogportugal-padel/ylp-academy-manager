@@ -186,6 +186,13 @@ function and the Slate app once Catalyst is connected — a one-time step on a
 computer, in `docs/DEPLOY.md`. Make `main` the default branch in the
 repository settings.
 
+**Performance pass (29 Nov 2026).** Opening is one call (`boot`); the
+30-second refresh asks only for `Academies.Revision` and reloads when it
+moved; identity lookups run in parallel; class rosters, coach clubs and
+request windows are written in one batch each; the sign-in token is reused
+for 4 minutes; the Zoho SDK loads deferred. Every request logs a `perf` line
+with its time and query count.
+
 ## Still outstanding
 
 1. **Portuguese edition of the guide** — the screenshots can already be

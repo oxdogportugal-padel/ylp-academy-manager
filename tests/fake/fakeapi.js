@@ -19,7 +19,7 @@
         if(MODE.hangAuth) return new Promise(function(){});
         return MODE.signedIn ? Promise.resolve({content:{email_id:"ana@hyve.pt"}}) : Promise.reject(new Error("not signed in"));
       },
-      generateAuthToken:function(){ return MODE.hangToken ? new Promise(function(){}) : Promise.resolve({access_token:"tok_abc"}); },
+      generateAuthToken:function(){ MODE.tokenCalls=(MODE.tokenCalls||0)+1; return MODE.hangToken ? new Promise(function(){}) : Promise.resolve({access_token:"tok_abc"}); },
       signIn:function(id,opts){
         MODE.signInCalls=(MODE.signInCalls||[]).concat([{id:id,redirect:opts&&opts.login_redirect}]);
         /* like the real widget: an iframe that arrives with a small fixed height */
@@ -40,6 +40,7 @@
     else { path=new URL(url,location.origin).searchParams.get("path"); }
     CALLS.push(path);
     if(MODE.hangPath===path) return new Promise(function(){});
+    if(MODE.unauthOnce){ MODE.unauthOnce=false; return respond(401,{error:"Not signed in"}); }
     var asA=body.asAcademy||(opts.method!=="POST"?new URL(url,location.origin).searchParams.get("as"):null);
     if(asA) MODE.asSeen=(MODE.asSeen||[]).concat([path]);
     var acting=!!(MODE.operator&&asA);
@@ -52,7 +53,15 @@
     }
     if(path==="tutorial"){ A.tutorialDone=body.done!==false; return respond(200,{ok:true,tutorialDone:A.tutorialDone}); }
     if(MODE.admin&&path.indexOf("admin/")===0) return MODE.admin(path,body,respond);
-    if(path==="data"){
+    if(path==="version") return respond(200,{revision:A.revision||""});
+    if(path==="boot"){
+      var who={email:"ana@hyve.pt",name:"Ana",isOperator:!!MODE.operator,actingAs:acting};
+      if(MODE.noAcademy&&!acting) return respond(200,Object.assign(who,{role:"owner",academy:null}));
+      var d=dataView();
+      return respond(200,Object.assign(who,{role:MODE.role||"owner",academy:JSON.parse(JSON.stringify(A))},d));
+    }
+    if(path==="data") return respond(200,Object.assign({academy:JSON.parse(JSON.stringify(A)),role:MODE.role||"owner"},dataView()));
+    function dataView(){
       var out=JSON.parse(JSON.stringify(DB));
       /* mirrors viewFor() in the function: a coach gets only their own classes */
       if(MODE.role==="coach"){
@@ -66,8 +75,9 @@
                players:out.players.filter(function(x){return pids[x.id];})};
         }
       }
-      return respond(200,Object.assign({academy:JSON.parse(JSON.stringify(A)),role:MODE.role||"owner"},out));
+      return out;
     }
+    if(path==="save"||path==="delete"||path==="academy") A.revision="r"+(++SEQ);
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
       var c=body.collection, rec=JSON.parse(JSON.stringify(body.record||{}));

@@ -127,17 +127,23 @@ async function resolveCaller(req, asAcademy) {
   if (!me || !me.email_id) return null;
 
   const adminApp = catalyst.initialize(req, { scope: 'admin' });
-  const zcql = adminApp.zcql();
+  /* every ZCQL call of this request goes through here, so the timing log can
+     say how many round trips the request made */
+  const raw = adminApp.zcql();
+  const stats = { queries: 0 };
+  const zcql = { executeZCQLQuery: (sql) => { stats.queries++; return raw.executeZCQLQuery(sql); } };
   const email = String(me.email_id).toLowerCase();
 
-  const admins = await query(zcql,
-    `SELECT PlatformAdmins.ROWID, PlatformAdmins.Email, PlatformAdmins.Status
-     FROM PlatformAdmins WHERE PlatformAdmins.Email = ${q(email)}`);
+  /* independent lookups, one round trip instead of two */
+  const [admins, memberships] = await Promise.all([
+    query(zcql,
+      `SELECT PlatformAdmins.ROWID, PlatformAdmins.Email, PlatformAdmins.Status
+       FROM PlatformAdmins WHERE PlatformAdmins.Email = ${q(email)}`),
+    query(zcql,
+      `SELECT AcademyUsers.ROWID, AcademyUsers.AcademyId, AcademyUsers.Role, AcademyUsers.Status
+       FROM AcademyUsers WHERE AcademyUsers.Email = ${q(email)}`)
+  ]);
   const isOperator = admins.some((a) => (a.Status || 'active') === 'active');
-
-  const memberships = await query(zcql,
-    `SELECT AcademyUsers.ROWID, AcademyUsers.AcademyId, AcademyUsers.Role, AcademyUsers.Status
-     FROM AcademyUsers WHERE AcademyUsers.Email = ${q(email)}`);
   const live = memberships.filter((m) => (m.Status || 'invited') !== 'removed');
 
   const actingAs = isOperator && /^\d+$/.test(String(asAcademy || ''));
@@ -149,14 +155,15 @@ async function resolveCaller(req, asAcademy) {
     academyId: actingAs ? sid(asAcademy) : (live.length ? sid(live[0].AcademyId) : null),
     role: actingAs ? 'owner' : (live.length ? (live[0].Role || 'coordinator') : null),
     app: adminApp,
-    zcql
+    zcql,
+    stats
   };
 }
 
 async function loadAcademy(zcql, academyId) {
   const rows = await query(zcql,
     `SELECT Academies.ROWID, Academies.Name, Academies.Settings, Academies.PlanStatus,
-            Academies.MaxClubs, Academies.MaxUsers, Academies.OwnerEmail
+            Academies.MaxClubs, Academies.MaxUsers, Academies.OwnerEmail, Academies.Revision
      FROM Academies WHERE Academies.ROWID = ${num(academyId)}`);
   if (!rows.length) return null;
   const a = rows[0];
@@ -170,7 +177,8 @@ async function loadAcademy(zcql, academyId) {
     plan: a.PlanStatus || 'TRIAL',
     maxClubs: num(a.MaxClubs) || 1,
     maxUsers: num(a.MaxUsers) || 1,
-    ownerEmail: a.OwnerEmail || ''
+    ownerEmail: a.OwnerEmail || '',
+    revision: a.Revision || ''
   };
 }
 
@@ -359,9 +367,9 @@ async function syncEnrollments(app, zcql, academyId, classId, want) {
   const remove = liveRows.filter((r) => !wanted.includes(sid(r.PlayerId))).map((r) => sid(r.ROWID));
   if (remove.length) await ds.deleteRows(remove);
 
-  for (const pid of wanted.filter((p) => !have.includes(p))) {
-    await ds.insertRow({ AcademyId: academyId, ClassId: classId, PlayerId: pid, Status: 'active' });
-  }
+  const add = wanted.filter((p) => !have.includes(p))
+    .map((pid) => ({ AcademyId: academyId, ClassId: classId, PlayerId: pid, Status: 'active' }));
+  if (add.length) await ds.insertRows(add);
 }
 
 async function syncClubCoaches(app, zcql, academyId, coachId, want) {
@@ -375,9 +383,9 @@ async function syncClubCoaches(app, zcql, academyId, coachId, want) {
   const remove = rows.filter((r) => !wanted.includes(sid(r.ClubId))).map((r) => sid(r.ROWID));
   if (remove.length) await ds.deleteRows(remove);
 
-  for (const vid of wanted.filter((v) => !have.includes(v))) {
-    await ds.insertRow({ AcademyId: academyId, ClubId: vid, CoachId: coachId });
-  }
+  const add = wanted.filter((v) => !have.includes(v))
+    .map((vid) => ({ AcademyId: academyId, ClubId: vid, CoachId: coachId }));
+  if (add.length) await ds.insertRows(add);
 }
 
 async function syncWindows(app, zcql, academyId, requestId, windows) {
@@ -386,10 +394,9 @@ async function syncWindows(app, zcql, academyId, requestId, windows) {
     `SELECT RequestWindows.ROWID FROM RequestWindows
      WHERE RequestWindows.RequestId = ${num(requestId)} AND RequestWindows.AcademyId = ${num(academyId)}`);
   if (rows.length) await ds.deleteRows(rows.map((r) => sid(r.ROWID)));
-  for (const w of windows) {
-    await ds.insertRow({ AcademyId: academyId, RequestId: requestId,
-      DayOfWeek: num(w.day), FromTime: w.from, ToTime: w.to });
-  }
+  const add = windows.map((w) => ({ AcademyId: academyId, RequestId: requestId,
+    DayOfWeek: num(w.day), FromTime: w.from, ToTime: w.to }));
+  if (add.length) await ds.insertRows(add);
 }
 
 async function deleteRecord(app, zcql, academyId, collection, id) {
@@ -519,7 +526,19 @@ function viewFor(me, data) {
    One row per change: who, in which academy, as what, and a line a person can
    read. Operator visits are marked as such. Writing the log must never stop
    the change it describes, so a failure here is logged and swallowed. */
+/* Every change goes through audit(), so this is also where the academy's
+   Revision is stamped: the planner's 30-second check reads only that value and
+   reloads the academy only when it has moved. */
+function newRevision() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+async function bumpRevision(app, academyId) {
+  try {
+    await app.datastore().table('Academies').updateRow({ ROWID: String(academyId), Revision: newRevision() });
+  } catch (e) {
+    console.error('revision stamp failed:', e && e.message);
+  }
+}
 async function audit(app, me, academyId, action, target, targetId, summary) {
+  if (academyId) await bumpRevision(app, academyId);
   try {
     await app.datastore().table('AuditLog').insertRow({
       AcademyId: academyId ? num(academyId) : null,
@@ -564,37 +583,67 @@ async function describeStored(zcql, collection, id) {
 
 async function handler(req, res) {
   let path = '';
+  /* One log line per request: path, status, total time, time spent finding
+     out who is calling, and how many ZCQL round trips it made. Read them in
+     Catalyst's function logs (search "perf"). */
+  const T = { start: Date.now(), identity: null };
+  let me = null;
+  const send = (status, data) => {
+    console.info(JSON.stringify({ perf: path, status, ms: Date.now() - T.start,
+      identityMs: T.identity, queries: me && me.stats ? me.stats.queries : null }));
+    return sendJson(res, status, data);
+  };
   try {
     const url = new URL(req.url, `https://${req.headers.host}`);
     const body = req.method === 'GET' ? {} : await getBody(req);
     path = body.path || url.searchParams.get('path') || 'session';
 
-    const me = await resolveCaller(req, body.asAcademy || url.searchParams.get('as'));
-    if (!me) return sendJson(res, 401, { error: 'Not signed in' });
+    me = await resolveCaller(req, body.asAcademy || url.searchParams.get('as'));
+    T.identity = Date.now() - T.start;
+    if (!me) return send(401, { error: 'Not signed in' });
 
     const { zcql, app } = me;
 
     /* ---- who am I, and what can I see ---- */
     if (path === 'session') {
       const academy = me.academyId ? await loadAcademy(zcql, me.academyId) : null;
-      if (me.actingAs && !academy) return sendJson(res, 404, { error: 'Academy not found' });
-      return sendJson(res, 200, {
+      if (me.actingAs && !academy) return send(404, { error: 'Academy not found' });
+      return send(200, {
         email: me.email, name: me.name, isOperator: me.isOperator, actingAs: me.actingAs,
         role: me.role, academy: publicAcademy(academy, me.email)
       });
     }
 
+    /* ---- opening the planner: session and data in one call ----
+       Same answers as `session` followed by `data`, but one function call,
+       one token and one identity lookup instead of two of each. */
+    if (path === 'boot') {
+      const sess = { email: me.email, name: me.name, isOperator: me.isOperator, actingAs: me.actingAs };
+      if (!me.academyId) return send(200, Object.assign(sess, { role: me.role, academy: null }));
+      const academy = await loadAcademy(zcql, me.academyId);
+      if (!academy) {
+        if (me.actingAs) return send(404, { error: 'Academy not found' });
+        return send(200, Object.assign(sess, { role: me.role, academy: null }));
+      }
+      if (academy.plan === 'SUSPENDED' && !me.actingAs) {
+        return send(403, { error: 'suspended', message: 'This academy is suspended.' });
+      }
+      const data = viewFor(me, await readAll(zcql, me.academyId));
+      return send(200, Object.assign(sess, { role: me.actingAs ? 'owner' : me.role,
+        academy: publicAcademy(academy, me.email) }, data));
+    }
+
     /* ---- operator endpoints ---- */
     if (path.startsWith('admin/')) {
-      if (!me.isOperator) return sendJson(res, 403, { error: 'Not an operator' });
+      if (!me.isOperator) return send(403, { error: 'Not an operator' });
 
       if (path === 'admin/academies') {
-        return sendJson(res, 200, await listAcademies(zcql));
+        return send(200, await listAcademies(zcql));
       }
 
       if (path === 'admin/academy') {
         const a = body.academy || {};
-        if (!a.name) return sendJson(res, 400, { error: 'The academy needs a name.' });
+        if (!a.name) return send(400, { error: 'The academy needs a name.' });
         const ds = app.datastore().table('Academies');
         const row = {
           Name: a.name, PlanStatus: a.plan || 'TRIAL',
@@ -604,18 +653,18 @@ async function handler(req, res) {
 
         if (a.id) {
           const current = await loadAcademy(zcql, a.id);
-          if (!current) return sendJson(res, 404, { error: 'Academy not found' });
+          if (!current) return send(404, { error: 'Academy not found' });
           const settings = Object.assign({}, current.settings,
             { language: a.language ? pickLanguage(a.language) : current.language });
           await ds.updateRow(Object.assign({ ROWID: a.id, Settings: JSON.stringify(settings) }, row));
           await audit(app, me, a.id, 'admin:academy', 'academy', a.id,
             `${row.Name} · ${row.PlanStatus} · ${row.MaxClubs} club(s), ${row.MaxUsers} user(s) · ${settings.language}`);
-          return sendJson(res, 200, { id: sid(a.id), invited: false });
+          return send(200, { id: sid(a.id), invited: false });
         }
 
         const owner = String(a.ownerEmail || '').trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(owner)) {
-          return sendJson(res, 400, { error: 'A valid owner email is required — that is who gets the invitation.' });
+          return send(400, { error: 'A valid owner email is required — that is who gets the invitation.' });
         }
         /* Slug is kept for continuity with existing rows; nothing routes by it. */
         const slug = String(a.name).toLowerCase().normalize('NFD')
@@ -634,7 +683,7 @@ async function handler(req, res) {
         });
         const result = await invite(app, owner, a.ownerName);
         await audit(app, me, academyId, 'admin:create', 'academy', academyId, `${row.Name} · owner ${owner}`);
-        return sendJson(res, 200, { id: academyId, owner, invited: result.invited, reason: result.reason });
+        return send(200, { id: academyId, owner, invited: result.invited, reason: result.reason });
       }
 
       if (path === 'admin/academy/delete') {
@@ -642,7 +691,7 @@ async function handler(req, res) {
         const clubs = await query(zcql,
           `SELECT Clubs.ROWID FROM Clubs WHERE Clubs.AcademyId = ${num(id)}`);
         if (clubs.length) {
-          return sendJson(res, 409, { error: `Still has ${clubs.length} club(s). Suspend it instead, or clear its clubs first.` });
+          return send(409, { error: `Still has ${clubs.length} club(s). Suspend it instead, or clear its clubs first.` });
         }
         const users = await query(zcql,
           `SELECT AcademyUsers.ROWID FROM AcademyUsers WHERE AcademyUsers.AcademyId = ${num(id)}`);
@@ -650,39 +699,39 @@ async function handler(req, res) {
         const gone = await loadAcademy(zcql, id);
         await app.datastore().table('Academies').deleteRow(String(id));
         await audit(app, me, id, 'admin:delete', 'academy', id, gone ? gone.name : '');
-        return sendJson(res, 200, { ok: true });
+        return send(200, { ok: true });
       }
 
       if (path === 'admin/user') {
         const u = body.user || {};
         const email = String(u.email || '').trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          return sendJson(res, 400, { error: 'That does not look like an email address.' });
+          return send(400, { error: 'That does not look like an email address.' });
         }
         const academy = await loadAcademy(zcql, u.academyId);
-        if (!academy) return sendJson(res, 404, { error: 'Academy not found' });
+        if (!academy) return send(404, { error: 'Academy not found' });
 
         const ds = app.datastore().table('AcademyUsers');
         if (u.id) {
           await ds.updateRow({ ROWID: u.id, AcademyId: u.academyId, Email: email,
             Name: u.name || '', Role: u.role || 'coordinator', Status: u.status || 'invited' });
           await audit(app, me, u.academyId, 'admin:user', 'user', u.id, `${email} · ${u.role || 'coordinator'} · ${u.status || 'invited'}`);
-          return sendJson(res, 200, { id: sid(u.id), invited: false });
+          return send(200, { id: sid(u.id), invited: false });
         }
 
         if (await seatsUsed(zcql, u.academyId) >= academy.maxUsers) {
-          return sendJson(res, 409, { error: `Seat limit reached — this plan includes ${academy.maxUsers} user(s).` });
+          return send(409, { error: `Seat limit reached — this plan includes ${academy.maxUsers} user(s).` });
         }
         const dupes = await query(zcql,
           `SELECT AcademyUsers.ROWID FROM AcademyUsers
            WHERE AcademyUsers.AcademyId = ${num(u.academyId)} AND AcademyUsers.Email = ${q(email)}`);
-        if (dupes.length) return sendJson(res, 409, { error: 'That email is already on this academy.' });
+        if (dupes.length) return send(409, { error: 'That email is already on this academy.' });
 
         const created = await ds.insertRow({ AcademyId: u.academyId, Email: email,
           Name: u.name || '', Role: u.role || 'coordinator', Status: 'invited' });
         const result = await invite(app, email, u.name);
         await audit(app, me, u.academyId, 'admin:add-user', 'user', created && created.ROWID, `${email} · ${u.role || 'coordinator'}`);
-        return sendJson(res, 200, { id: sid(created && created.ROWID), invited: result.invited, reason: result.reason });
+        return send(200, { id: sid(created && created.ROWID), invited: result.invited, reason: result.reason });
       }
 
       /* Catalyst has no "resend invitation". Someone who never accepted gets a
@@ -693,7 +742,7 @@ async function handler(req, res) {
         const rows = await query(zcql,
           `SELECT AcademyUsers.ROWID, AcademyUsers.Email, AcademyUsers.Name, AcademyUsers.Status
            FROM AcademyUsers WHERE AcademyUsers.ROWID = ${num(body.id)}`);
-        if (!rows.length) return sendJson(res, 404, { error: 'User not found' });
+        if (!rows.length) return send(404, { error: 'User not found' });
         const row = rows[0];
         const email = String(row.Email || '').toLowerCase();
         const um = app.userManagement();
@@ -709,14 +758,14 @@ async function handler(req, res) {
           sent = 'invite';
         }
         await audit(app, me, null, 'admin:resend', 'user', body.id, `${email} · ${sent === 'reset' ? 'password link' : 'new invitation'}`);
-        return sendJson(res, 200, { ok: true, sent, email });
+        return send(200, { ok: true, sent, email });
       }
 
       if (path === 'admin/user/delete') {
         const who = await query(zcql, `SELECT AcademyUsers.Email, AcademyUsers.AcademyId FROM AcademyUsers WHERE AcademyUsers.ROWID = ${num(body.id)}`);
         await app.datastore().table('AcademyUsers').deleteRow(String(body.id));
         await audit(app, me, who.length ? who[0].AcademyId : null, 'admin:remove-user', 'user', body.id, who.length ? who[0].Email : '');
-        return sendJson(res, 200, { ok: true });
+        return send(200, { ok: true });
       }
 
       /* Read what testers have sent, newest first. */
@@ -724,7 +773,7 @@ async function handler(req, res) {
         const rows = await query(zcql,
           `SELECT Feedback.ROWID, Feedback.AcademyId, Feedback.Email, Feedback.Screen,
                   Feedback.Message, Feedback.Context, Feedback.Status, Feedback.CREATEDTIME FROM Feedback`);
-        return sendJson(res, 200, {
+        return send(200, {
           feedback: rows.map((r) => ({
             id: sid(r.ROWID), academyId: sid(r.AcademyId), email: r.Email,
             screen: r.Screen || '', message: r.Message || '', context: r.Context || '',
@@ -736,7 +785,7 @@ async function handler(req, res) {
       if (path === 'admin/feedback/status') {
         const status = ['new', 'read', 'done'].includes(body.status) ? body.status : 'read';
         await app.datastore().table('Feedback').updateRow({ ROWID: String(body.id), Status: status });
-        return sendJson(res, 200, { ok: true, status });
+        return send(200, { ok: true, status });
       }
 
       /* Newest first; one academy, or everything when none is named. */
@@ -745,7 +794,7 @@ async function handler(req, res) {
         const rows = await query(zcql,
           `SELECT AuditLog.ROWID, AuditLog.AcademyId, AuditLog.Email, AuditLog.Role, AuditLog.Action,
                   AuditLog.Target, AuditLog.TargetId, AuditLog.Summary, AuditLog.CREATEDTIME FROM AuditLog${where}`);
-        return sendJson(res, 200, {
+        return send(200, {
           entries: rows.map((r) => ({
             id: sid(r.ROWID), academyId: sid(r.AcademyId), email: r.Email, role: r.Role,
             action: r.Action, target: r.Target || '', targetId: r.TargetId || '',
@@ -754,7 +803,7 @@ async function handler(req, res) {
         });
       }
 
-      return sendJson(res, 404, { error: `Unknown admin path: ${path}` });
+      return send(404, { error: `Unknown admin path: ${path}` });
     }
 
     /* Feedback is deliberately outside the academy gate below: someone whose
@@ -762,7 +811,7 @@ async function handler(req, res) {
        likely to have something to tell us. */
     if (path === 'feedback') {
       const message = String(body.message || '').trim();
-      if (!message) return sendJson(res, 400, { error: 'Nothing to send.' });
+      if (!message) return send(400, { error: 'Nothing to send.' });
       await app.datastore().table('Feedback').insertRow({
         AcademyId: me.academyId || null,
         Email: me.email,
@@ -771,50 +820,56 @@ async function handler(req, res) {
         Context: String(body.context || '').slice(0, 9000),
         Status: 'new'
       });
-      return sendJson(res, 200, { ok: true });
+      return send(200, { ok: true });
     }
 
     /* ---- academy endpoints ---- */
     if (!me.academyId) {
-      return sendJson(res, 403, {
+      return send(403, {
         error: 'no-academy',
         message: 'This account is not attached to any academy yet.'
       });
     }
     const academy = await loadAcademy(zcql, me.academyId);
-    if (!academy) return sendJson(res, 404, { error: 'Academy not found' });
+    if (!academy) return send(404, { error: 'Academy not found' });
     /* an operator may still open a suspended academy to look into it */
     if (academy.plan === 'SUSPENDED' && !me.actingAs) {
-      return sendJson(res, 403, { error: 'suspended', message: 'This academy is suspended.' });
+      return send(403, { error: 'suspended', message: 'This academy is suspended.' });
+    }
+
+    /* The planner's 30-second check: just the academy's revision, which the
+       academy lookup above has already read — no extra query. */
+    if (path === 'version') {
+      return send(200, { revision: academy.revision || '' });
     }
 
     if (path === 'data') {
       const data = viewFor(me, await readAll(zcql, me.academyId));
-      return sendJson(res, 200, Object.assign({ academy: publicAcademy(academy, me.email), role: me.actingAs ? 'owner' : me.role }, data));
+      return send(200, Object.assign({ academy: publicAcademy(academy, me.email), role: me.actingAs ? 'owner' : me.role }, data));
     }
 
     /* The first-login tour. Finishing or skipping it records the caller's email
        on their academy, so it does not come back on the next device. */
     if (path === 'tutorial') {
       /* an operator visiting an academy is not one of its users */
-      if (me.actingAs) return sendJson(res, 200, { ok: true, tutorialDone: true });
+      if (me.actingAs) return send(200, { ok: true, tutorialDone: true });
       const done = new Set(academy.tutorialDone);
       if (body.done === false) done.delete(me.email); else done.add(me.email);
       const settings = Object.assign({}, academy.settings, { tutorialDone: Array.from(done) });
       await app.datastore().table('Academies').updateRow({
         ROWID: me.academyId, Settings: JSON.stringify(settings)
       });
-      return sendJson(res, 200, { ok: true, tutorialDone: done.has(me.email) });
+      return send(200, { ok: true, tutorialDone: done.has(me.email) });
     }
 
     if (path === 'save') {
-      if (!canWrite(me)) return sendJson(res, 403, READ_ONLY);
+      if (!canWrite(me)) return send(403, READ_ONLY);
       const rec = Object.assign({}, body.record || {});
       const creating = !rec.id || !/^\d+$/.test(String(rec.id));
       let consentChange = null;
       if (body.collection === 'players') {
         if (rec.minor && (!String(rec.guardianName || '').trim() || !String(rec.guardianContact || '').trim())) {
-          return sendJson(res, 400, { error: 'guardian-required',
+          return send(400, { error: 'guardian-required',
             message: 'A player under 18 needs a guardian name and contact.' });
         }
         const prev = creating ? [] : await query(zcql,
@@ -835,30 +890,30 @@ async function handler(req, res) {
       if (body.collection === 'coaches' && rec.email) {
         const email = String(rec.email).trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          return sendJson(res, 400, { error: 'bad-email', message: 'That does not look like an email address.' });
+          return send(400, { error: 'bad-email', message: 'That does not look like an email address.' });
         }
         const clash = await query(zcql,
           `SELECT Coaches.ROWID FROM Coaches WHERE Coaches.AcademyId = ${num(me.academyId)} AND Coaches.Email = ${q(email)}`);
         if (clash.some((c) => creating || sid(c.ROWID) !== sid(rec.id))) {
-          return sendJson(res, 409, { error: 'email-taken', message: 'Another coach in this academy already uses that email.' });
+          return send(409, { error: 'email-taken', message: 'Another coach in this academy already uses that email.' });
         }
       }
       const id = await saveRecord(app, zcql, me.academyId, academy, body.collection, rec);
       await audit(app, me, me.academyId, creating ? 'create' : 'update', body.collection, id, describe(body.collection, rec));
       if (consentChange) await audit(app, me, me.academyId, 'consent', 'players', id, `${rec.name || ''} · ${consentChange}`);
-      return sendJson(res, 200, { id });
+      return send(200, { id });
     }
 
     if (path === 'delete') {
-      if (!canWrite(me)) return sendJson(res, 403, READ_ONLY);
+      if (!canWrite(me)) return send(403, READ_ONLY);
       const was = TABLES[body.collection] ? await describeStored(zcql, body.collection, body.id) : '';
       await deleteRecord(app, zcql, me.academyId, body.collection, body.id);
       await audit(app, me, me.academyId, 'delete', body.collection, body.id, was);
-      return sendJson(res, 200, { ok: true });
+      return send(200, { ok: true });
     }
 
     if (path === 'academy') {
-      if (!canWrite(me)) return sendJson(res, 403, READ_ONLY);
+      if (!canWrite(me)) return send(403, READ_ONLY);
       /* Only rule keys come from the client; the reserved ones are carried over
          from what is stored, whatever the request says. */
       const incoming = body.rules && typeof body.rules === 'object' ? body.rules : academy.rules;
@@ -873,14 +928,14 @@ async function handler(req, res) {
       await audit(app, me, me.academyId, 'settings', 'academy', me.academyId,
         (body.name && body.name !== academy.name ? `renamed to "${body.name}"` : '') +
         (changed.length ? (body.name && body.name !== academy.name ? '; ' : '') + 'rules: ' + changed.join(', ') : ''));
-      return sendJson(res, 200, { ok: true });
+      return send(200, { ok: true });
     }
 
-    return sendJson(res, 404, { error: `Unknown path: ${path}` });
+    return send(404, { error: `Unknown path: ${path}` });
   } catch (error) {
     console.error('api error on path', path, '-', error && error.message, error && error.stack);
     const status = error && error.code === 'LIMIT' ? 409 : 500;
-    sendJson(res, status, { error: (error && error.message) || 'Unexpected error' });
+    send(status, { error: (error && error.message) || 'Unexpected error' });
   }
 }
 

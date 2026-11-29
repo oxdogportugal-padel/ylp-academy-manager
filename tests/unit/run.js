@@ -1,4 +1,4 @@
-const { sdk, api } = require('./_boot.js');
+const { sdk, api, PERF } = require('./_boot.js');
 const { DB, USERS, INVITES, RESETS, setUser, reset } = sdk.__test;
 
 function call(method, payload, asUser) {
@@ -323,6 +323,54 @@ function check(label, cond, detail) {
   check('but can see that consent exists', vIn.consent && !!vIn.consent.at && !vIn.consent.by, vIn.consent);
   const cIn = (await call('GET', { path: 'data' }, COACH_U)).players.find(x => x.id === pIn.id);
   check('the player\'s own coach does get the guardian contact', cIn && cIn.guardianContact === '911', cIn);
+
+  console.log('\nperformance: one call to open, cheap change checks, batched writes');
+  const bootA = await call('GET', { path: 'boot' }, OWNER_A);
+  const sessA = await call('GET', { path: 'session' }, OWNER_A);
+  const dataNow = await call('GET', { path: 'data' }, OWNER_A);
+  check('boot answers what session + data answer', bootA.email === sessA.email && bootA.role === dataNow.role &&
+    bootA.academy.id === dataNow.academy.id && JSON.stringify(bootA.classes) === JSON.stringify(dataNow.classes) &&
+    JSON.stringify(bootA.players) === JSON.stringify(dataNow.players), Object.keys(bootA));
+  const bootNone = await call('GET', { path: 'boot' }, { email_id: 'nobody@nowhere.pt' });
+  check('boot for someone with no academy says so without failing', bootNone.academy === null && !bootNone.error, bootNone);
+  const bootOp = await call('GET', { path: 'boot' }, OPERATOR);
+  check('boot tells an operator they are one', bootOp.isOperator === true && bootOp.academy === null);
+  check('boot lets an operator open a suspended academy', !!(await call('GET', { path: 'boot', asAcademy: b.id }, OPERATOR)).academy);
+  check('boot refuses a suspended academy to its own users', (await call('GET', { path: 'boot' }, OWNER_B)).error === 'suspended');
+  const bootCoach = await call('GET', { path: 'boot' }, { email_id: 'rui@hyve.pt' });
+  check('boot applies the coach view', bootCoach.coachId && bootCoach.requests.length === 0);
+
+  const v1 = (await call('GET', { path: 'version' }, OWNER_A)).revision;
+  await call('GET', { path: 'data' }, OWNER_A);
+  check('reading leaves the revision alone', (await call('GET', { path: 'version' }, OWNER_A)).revision === v1);
+  await call('POST', { path: 'save', collection: 'players', record: { name: 'Rev Test', level: 3 } }, OWNER_A);
+  const v2 = (await call('GET', { path: 'version' }, OWNER_A)).revision;
+  check('a change moves the revision', v2 && v2 !== v1, [v1, v2]);
+  await call('POST', { path: 'save', collection: 'players', record: { name: 'Rev Test 2', level: 3 } }, { email_id: 'cora@hyve.pt' });
+  check('a change by someone else moves it too', (await call('GET', { path: 'version' }, OWNER_A)).revision !== v2);
+  const vB = (await call('GET', { path: 'version', asAcademy: b.id }, OPERATOR)).revision;
+  await call('POST', { path: 'save', collection: 'players', record: { name: 'Only A', level: 3 } }, OWNER_A);
+  check('a change in one academy leaves another\'s revision alone', (await call('GET', { path: 'version', asAcademy: b.id }, OPERATOR)).revision === vB);
+  await call('GET', { path: 'version' }, OWNER_A);
+  check('the change check costs no query beyond the sign-in lookups', PERF[PERF.length - 1].queries <= 3, PERF[PERF.length - 1]);
+
+  const nEnrol = DB.ClassEnrollments.length;
+  let rowsCalls = 0, rowCalls = 0;
+  const realInit = sdk.initialize;
+  sdk.initialize = (r, o) => { const x = realInit(r, o); if (!(o && o.scope === 'admin')) return x;
+    return Object.assign({}, x, { datastore: () => ({ table: (n) => { const t = x.datastore().table(n);
+      return Object.assign({}, t, { insertRows: (a) => { if (n === 'ClassEnrollments') rowsCalls++; return t.insertRows(a); },
+                                    insertRow: (a) => { if (n === 'ClassEnrollments') rowCalls++; return t.insertRow(a); } }); } }) }); };
+  const four = [];
+  for (let i = 0; i < 4; i++) four.push((await call('POST', { path: 'save', collection: 'players', record: { name: 'Batch ' + i, level: 5 } }, OWNER_A)).id);
+  await call('POST', { path: 'save', collection: 'classes', record: { venueId: venueA, coachId: c1.id, day: 5, start: '10:00', duration: 60, level: 5, playerIds: four } }, OWNER_A);
+  sdk.initialize = realInit;
+  check('four players join a class in one batched write', rowsCalls === 1 && rowCalls === 0 && DB.ClassEnrollments.length === nEnrol + 4, { rowsCalls, rowCalls });
+
+  const last = PERF[PERF.length - 1];
+  check('every request logs path, status, time and query count',
+    last.perf === 'save' && last.status === 200 && Number.isFinite(last.ms) && Number.isFinite(last.identityMs) && Number.isFinite(last.queries), last);
+  check('an unauthenticated request is logged too', (await call('GET', { path: 'session' }, null)) && PERF[PERF.length - 1].status === 401);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

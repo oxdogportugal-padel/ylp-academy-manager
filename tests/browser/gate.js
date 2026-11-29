@@ -47,7 +47,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   ok('the planner header is not', !(await shown(p,'header.top')));
   ok('the planner body is not', !(await shown(p,'main')));
   ok('the tab bar is not', !(await shown(p,'#bnav')));
-  ok('no academy data was requested', !(await p.evaluate(()=>window.__API.calls.includes('data'))));
+  ok('no academy data was requested', !(await p.evaluate(()=>window.__API.calls.some(c=>c==='data'||c==='boot'))));
   ok('a Portuguese browser gets Portuguese', /Uma única entrada/.test(await p.locator('.glead').innerText()));
   const fr=await p.evaluate(()=>{const f=document.querySelector('#login-container iframe'), c=document.querySelector('.glogin');
     const r=f.getBoundingClientRect(), cr=c.getBoundingClientRect();
@@ -164,7 +164,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
     window.__API.academy.language='pt'; window.__API.academy.tutorialDone=false; });
   await p.goto(BASE+'/?academy=777',{waitUntil:'load'}); await sleep(900);
   ok('the planner opens instead of the console', !/admin/.test(p.url()) && await shown(p,'header.top'), p.url());
-  ok('every request names the academy', await p.evaluate(()=>(window.__API.mode.asSeen||[]).includes('data')&&(window.__API.mode.asSeen||[]).includes('session')));
+  ok('every request names the academy', await p.evaluate(()=>(window.__API.mode.asSeen||[]).includes('boot')));
   ok('a strip says it is an operator view', await shown(p,'#opbar') && /operador/.test(await p.locator('#opbar').innerText()));
   ok('the tour stays out of the way', !(await shown(p,'.tcard')));
   await p.screenshot({path:`${OUT}/operator-view.png`});
@@ -264,15 +264,14 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   for (const [label,setup,expect] of [
     ['the sign-in check never answers', 'window.__API.mode.hangAuth=true;', /verificar a sua sessão/],
     ['the token never comes',           'window.__API.mode.hangToken=true;', /obter um token/],
-    ['the server never answers "session"', 'window.__API.mode.hangPath="session";', /perguntar quem é/],
-    ['the server never answers "data"',    'window.__API.mode.hangPath="data";',    /carregar a sua academia/] ]) {
+    ['the server never answers the opening call', 'window.__API.mode.hangPath="boot";', /carregar a sua academia/] ]) {
     p=await page(LIM+'window.__API.academy.language="pt";localStorage.setItem("bandeja.lang","pt");'+setup);
     await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(2500);
     const txt=await p.locator('#gate').innerText();
     ok(`${label}: a message replaces the dots`, !(await shown(p,'.gsplash')) && /demorar demasiado/.test(txt), txt.slice(0,200));
     ok(`${label}: and it names the step`, expect.test(txt), txt.slice(0,200));
     ok(`${label}: with a way to try again`, await shown(p,'#gate [data-act="reloadNow"]'));
-    if(label.includes('data')) await p.screenshot({path:`${OUT}/stalled.png`});
+    if(label.includes('opening')) await p.screenshot({path:`${OUT}/stalled.png`});
     await p.context().close();
   }
   p=await page('window.__BANDEJA_LIMITS={auth:60000,token:60000,fetch:60000,watchdog:60000};window.__API.mode.hangAuth=true; setTimeout(function(){ throw new Error("boom in startup"); },1500);');
@@ -342,6 +341,31 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.locator('[data-act="saveModal"]').click(); await sleep(200);
   ok('two coaches cannot share an email', /já usa esse email/.test(await p.locator('#toastEl').innerText()));
   ok('no page errors', p.errs.length===0, p.errs);
+  await p.context().close();
+
+  console.log('\nfewer round trips');
+  p=await page(`window.__BANDEJA_LIMITS={poll:400,fullReload:60000};window.__API.academy.language='pt';window.__API.academy.revision='r1';`);
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  ok('opening is one call', JSON.stringify(await p.evaluate(()=>window.__API.calls.slice(0,1)))==='["boot"]' &&
+    !(await p.evaluate(()=>window.__API.calls.includes('session')||window.__API.calls.includes('data'))), await p.evaluate(()=>window.__API.calls));
+  await p.evaluate(()=>{ window.__API.calls.length=0; }); await sleep(1500);
+  const quiet=await p.evaluate(()=>window.__API.calls.slice());
+  ok('while nothing changes, the planner only asks for the revision', quiet.length>=2 && quiet.every(c=>c==='version'), quiet);
+  await p.evaluate(()=>{ window.__API.db.players.push({id:'99901',name:'Added Elsewhere',level:4}); window.__API.academy.revision='r2'; window.__API.calls.length=0; });
+  await sleep(1200);
+  ok('when someone else changes something, it reloads once', (await p.evaluate(()=>window.__API.calls.filter(c=>c==='data').length))===1);
+  await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="players"]').click(); await sleep(150);
+  ok('and shows the change', /Added Elsewhere/.test(await p.locator('main').innerText()));
+  ok('the sign-in token is fetched once, not before every call', (await p.evaluate(()=>window.__API.mode.tokenCalls))===1, await p.evaluate(()=>window.__API.mode.tokenCalls));
+  await p.evaluate(()=>{ window.__API.mode.unauthOnce=true; window.__API.calls.length=0; }); await sleep(900);
+  ok('an expired token is replaced and the call retried, not sent to sign-in',
+    (await p.evaluate(()=>window.__API.mode.tokenCalls))===2 && await shown(p,'header.top') && !(await shown(p,'#gate')));
+  ok('no page errors', p.errs.length===0, p.errs);
+  await p.context().close();
+  p=await page(`window.__BANDEJA_LIMITS={poll:300,fullReload:600};window.__API.academy.revision='r1';`);
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(800);
+  await p.evaluate(()=>{ window.__API.calls.length=0; }); await sleep(1500);
+  ok('a full reload still happens now and then as a safety net', await p.evaluate(()=>window.__API.calls.includes('data')));
   await p.context().close();
 
   console.log('\nsigned in: the academy language rules');

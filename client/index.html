@@ -8,8 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Order matters: the SDK bundle must load before init.js, which initialises it. -->
-<script src="https://static.zohocdn.com/catalyst/sdk/js/4.6.1/catalystWebSDK.js"></script>
-<script src="/__catalyst/sdk/init.js"></script>
+<link rel="preconnect" href="https://static.zohocdn.com" crossorigin>
+<!-- Deferred so the page (and its splash) draws while the SDK downloads;
+     deferred scripts still run in this order, and the app waits for
+     window.catalyst (waitForSdk) rather than assuming it. -->
+<script defer src="https://static.zohocdn.com/catalyst/sdk/js/4.6.1/catalystWebSDK.js"></script>
+<script defer src="/__catalyst/sdk/init.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1376,7 +1380,14 @@ function rank(req){
     .sort(function(a,b){return b.score-a.score||toMin(a.cls.start)-toMin(b.cls.start);});
 }
 function openRequests(){return S.requests.filter(function(r){return (r.placed||[]).length<r.sessions;});}
+/* computed once per render: the header count, the tab badge and the
+   waiting-list screen all ask for it */
+var FORM_CACHE=null;
 function formable(){
+  if(FORM_CACHE) return FORM_CACHE;
+  return (FORM_CACHE=formableNow());
+}
+function formableNow(){
   var r=rules(),out=[],pool0=openRequests();
   S.venues.forEach(function(v){
     var pool=pool0.filter(function(x){return x.venueId===v.id;}).sort(function(a,b){return a.level-b.level;});
@@ -1437,7 +1448,7 @@ function num(v){ var n=Number(v); return isNaN(n)?0:n; }
    progress is kept in STEP, so a stall shows a sentence naming where it
    stopped (and a way to try again) instead of the dots forever. */
 /* time limits in ms; a test may shorten them through window.__BANDEJA_LIMITS */
-var LIMITS=Object.assign({auth:15000,token:15000,fetch:30000,watchdog:45000},window.__BANDEJA_LIMITS||{});
+var LIMITS=Object.assign({auth:15000,token:15000,fetch:30000,watchdog:45000,poll:30000,fullReload:300000},window.__BANDEJA_LIMITS||{});
 var STEP="start";
 var STEP_LABEL={sdk:"loading the sign-in service",auth:"checking your sign-in",token:"getting a sign-in token",
   session:"asking who you are",data:"loading your academy",render:"drawing the planner"};
@@ -1482,13 +1493,24 @@ function waitForSdk(timeoutMs){
 /* Slate and the function sit on different domains, so the call needs an
    absolute URL and an explicit token — a relative path would resolve to Slate
    and a cookie would not travel. */
-function api(path, payload){
+/* The sign-in token is reused for a few minutes instead of asked for before
+   every request; a 401 with a reused token drops it and tries once more. */
+var TOKEN=null, TOKEN_TTL=240000;
+function authToken(){
+  if(TOKEN&&Date.now()-TOKEN.at<TOKEN_TTL) return Promise.resolve(TOKEN);
+  return within(sdk.auth.generateAuthToken(),LIMITS.token,"token").then(function(t){
+    TOKEN={v:(t&&(t.access_token||(t.content&&t.content.token)))||"",at:Date.now(),fresh:true};
+    return TOKEN;
+  });
+}
+function api(path, payload, retried){
   if(!sdk) return Promise.reject(new Error("The Catalyst SDK is not loaded."));
   var opening=GATE.mode==="splash";
   if(opening) STEP="token:"+path;
-  return within(sdk.auth.generateAuthToken(),LIMITS.token,"token").then(function(t){
-    if(opening) STEP=(path==="data"?"data":path==="session"?"session":path);
-    var token=(t&&(t.access_token||(t.content&&t.content.token)))||"";
+  var reused=!!(TOKEN&&Date.now()-TOKEN.at<TOKEN_TTL);
+  return authToken().then(function(tk){
+    if(opening) STEP=(path==="data"||path==="boot"?"data":path==="session"?"session":path);
+    var token=tk.v;
     var url=FUNCTION_URL, opts={ headers:{ "Authorization":token, "Content-Type":"application/json" } };
     if(payload){ opts.method="POST"; opts.body=JSON.stringify(Object.assign({path:path},AS_ACADEMY?{asAcademy:AS_ACADEMY}:{},payload)); }
     else { opts.method="GET"; url+="?path="+encodeURIComponent(path)+(AS_ACADEMY?"&as="+encodeURIComponent(AS_ACADEMY):""); }
@@ -1500,6 +1522,7 @@ function api(path, payload){
       clearTimeout(killer);
       return res.text().then(function(txt){
         var body={}; try{ body=txt?JSON.parse(txt):{}; }catch(e){ body={error:txt.slice(0,200)}; }
+        if(res.status===401&&reused&&!retried){ TOKEN=null; return api(path,payload,true); }
         if(!res.ok){
           var e=new Error(body.message||body.error||("HTTP "+res.status));
           e.code=body.error; e.status=res.status; throw e;
@@ -1526,10 +1549,16 @@ function failed(what,e){
 }
 
 /* ── read ── */
+/* LAST_REV is the academy revision this copy reflects; the 30-second check
+   compares against it and reloads only when the server's has moved. */
+var LAST_REV=null, LAST_FULL=0;
 function loadAll(){
   if(!sdk) return Promise.resolve();
-  return api("data").then(function(d){
+  return api("data").then(applyData);
+}
+function applyData(d){
     ACADEMY=d.academy; ROLE=d.role;
+    LAST_REV=d.academy.revision||""; LAST_FULL=Date.now();
     READONLY=!ACTING && ["owner","coordinator"].indexOf(ROLE)<0;
     COACH_MODE=!ACTING && ROLE==="coach"; COACH_UNLINKED=!!d.coachUnlinked;
     if(COACH_MODE&&(UI.view==="place"||UI.view==="waitlist")) UI.view="calendar";
@@ -1540,7 +1569,16 @@ function loadAll(){
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
     if(d.academy.language && d.academy.language!==LANG){ setLang(d.academy.language); remember("bandeja.lang",LANG); }
     storage="on"; banner(null); render();
-  });
+}
+/* Every 30 s (and on returning to the tab): one cheap question — has the
+   academy changed? — and a full reload only if it has. Every 5 minutes a full
+   reload regardless, as a safety net. */
+function refresh(){
+  if(storage!=="on"||!sdk) return Promise.resolve();
+  if(Date.now()-LAST_FULL>LIMITS.fullReload) return loadAll().catch(function(){});
+  return api("version").then(function(v){
+    if((v&&v.revision||"")!==LAST_REV) return loadAll();
+  }).catch(function(){});
 }
 
 /* ── write ──
@@ -1686,7 +1724,8 @@ function openApp(){
 }
 
 function start(){
-  return api("session").then(function(sess){
+  /* one call: who you are and, if you have one, your whole academy */
+  return api("boot").then(function(sess){
     IS_OPERATOR=!!sess.isOperator; ME=String(sess.email||"").toLowerCase();
     if(sess.academy&&sess.academy.language){ setLang(sess.academy.language); remember("bandeja.lang",LANG); }
     try{ sessionStorage.removeItem("bandeja.next"); }catch(e){}
@@ -1698,7 +1737,8 @@ function start(){
       return gate("message",{title:t("No academy yet"),
         msg:t("This account is not attached to any academy. Ask your administrator to add you.")});
     }
-    return loadAll().then(function(){
+    applyData(sess);
+    return Promise.resolve().then(function(){
       STEP="render";
       openApp();
       if(!ACTING&&!ACADEMY.tutorialDone&&!recall("bandeja.tour."+ME)) tourStart();
@@ -1734,8 +1774,8 @@ function boot(){
       gate("login");
     });
   });
-  setInterval(function(){ if(!document.hidden&&storage==="on") loadAll().catch(function(){}); },30000);
-  window.addEventListener("focus",function(){ if(storage==="on") loadAll().catch(function(){}); });
+  setInterval(function(){ if(!document.hidden) refresh(); },LIMITS.poll);
+  window.addEventListener("focus",function(){ refresh(); });
 }
 
 function signOut(){
@@ -2479,6 +2519,7 @@ A.ppBook=async function(id){
 
 /* ─────────── render ─────────── */
 function render(){
+  FORM_CACHE=null;
   document.getElementById("acadName").textContent=S.academy.name||t("Academy");
   document.getElementById("byline").textContent=t("by YLP Solutions");
   var so=document.getElementById("signOutBtn"); so.setAttribute("aria-label",t("Sign out")); so.title=t("Sign out");

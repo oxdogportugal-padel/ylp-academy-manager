@@ -41,6 +41,10 @@ key), `CREATORID`, `CREATEDTIME`, `MODIFIEDTIME`.
 Settings text(10000) · Timezone varchar(64) default `Europe/Lisbon` ·
 PlanStatus varchar(20) req default `TRIAL`
 
+`Revision` varchar(40) (added 29 Nov 2026) is stamped with a new random value
+by every audited change in the academy; the planner's 30-second check reads
+only this, and reloads the academy only when it moved.
+
 `Settings` holds the matching rules as JSON. Empty means the app's defaults.
 Two keys in it are platform state, not rules, and only the server writes them:
 `language` (`pt`/`es`/`fr`/`en`, default `pt`, set by the operator) and

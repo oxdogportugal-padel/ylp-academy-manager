@@ -77,7 +77,16 @@ details never go into `AuditLog` summaries.
 
 **Every change is audited.** `save`, `delete`, `academy` and every `admin/*`
 write call `audit()`, which writes `AuditLog` and never blocks the change if
-the log write fails. A new write path gets an `audit()` call too.
+the log write fails. A new write path gets an `audit()` call too. `audit()`
+also stamps `Academies.Revision`; a write that skips it is invisible to other
+open planners until their 5-minute full reload.
+
+**Keep round trips down.** The planner opens with one `boot` call (session +
+data) and polls `version` every 30 s, reloading `data` only when the revision
+moved. Identity lookups run in parallel in `resolveCaller`; multi-row writes
+use `insertRows`. Every request logs one `{"perf":…}` line (path, status, ms,
+identityMs, queries) — read those in Catalyst's function logs before and after
+any change meant to make things faster.
 
 **Nothing renders before sign-in.** The planner and the operator console stay
 behind the gate until the API has answered `session`. There is one sign-in
