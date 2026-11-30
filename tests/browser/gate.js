@@ -124,6 +124,35 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   ok('no page errors', p.errs.length===0, p.errs);
   await p.context().close();
 
+  console.log('\na dropped connection on a phone');
+  const FAST='window.__BANDEJA_LIMITS={retryDelays:[100,200,300],offlineRetry:60000};window.__API.academy.language="pt";';
+  p=await page(FAST+'window.__API.mode.tokenFail=2;',{locale:'pt-PT'});
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(1500);
+  ok('two dropped token requests are retried and the planner opens', await shown(p,'header.top') && !(await shown(p,'#gate')), await p.locator('#gate').innerText().catch(()=>''));
+  await p.context().close();
+  p=await page(FAST+'window.__API.mode.netFail={boot:2};',{locale:'pt-PT'});
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(1500);
+  ok('two dropped opening calls are retried and the planner opens',
+    await shown(p,'header.top') && (await p.evaluate(()=>window.__API.calls.filter(c=>c==='boot').length))===3);
+  await p.context().close();
+  p=await page(FAST+'setTimeout(function(){ Promise.reject(new Error("Load failed")); },50);',{locale:'pt-PT'});
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(1500);
+  ok('an unhandled failure inside the SDK no longer stops the opening', await shown(p,'header.top'));
+  await p.context().close();
+  p=await page(FAST+'if(!sessionStorage.getItem("net-back")) window.__API.mode.netFail={boot:99};',{locale:'pt-PT'});
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(2000);
+  ok('with no connection at all it says so plainly', /Sem ligação à internet/.test(await p.locator('#gate').innerText()), await p.locator('#gate').innerText());
+  await p.screenshot({path:`${OUT}/offline.png`});
+  await p.evaluate(()=>{ sessionStorage.setItem('net-back','1'); window.dispatchEvent(new Event('online')); });
+  await p.waitForLoadState('load'); await sleep(1500);
+  ok('and opens by itself when the connection is back', await shown(p,'header.top') && !(await shown(p,'#gate')));
+  await p.evaluate(()=>{ window.__API.mode.netFail={save:1}; window.__API.calls.length=0; });
+  await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="players"]').click();
+  await p.locator('[data-act="newPlayer"]').click(); await p.fill('#pName','Once Only'); await p.locator('[data-act="saveModal"]').click(); await sleep(1200);
+  ok('a save that hit a dropped connection is not sent twice', (await p.evaluate(()=>window.__API.calls.filter(c=>c==='save').length))===1);
+  ok('and the planner says it was not saved', await shown(p,'#banner.on'));
+  await p.context().close();
+
   console.log('\nno never-ending loops around sign-in');
   /* the console is refused while the planner is accepted: each would send
      the operator to the other, forever */

@@ -314,6 +314,8 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "No internet connection":"Sem ligação à internet",
+  "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"O Bandeja não conseguiu ligar-se à internet, ou a ligação caiu. Abre sozinho assim que a ligação voltar.",
   "Sign-in keeps going round in circles":"A entrada está a andar às voltas",
   "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"O Bandeja parou ao fim de algumas tentativas. Saia e volte a entrar; se continuar a acontecer, envie esta mensagem à YLP Solutions.",
   "Your sign-in was not accepted":"A sua entrada não foi aceite",
@@ -632,6 +634,8 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "No internet connection":"Sin conexión a internet",
+  "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"Bandeja no pudo conectarse a internet o la conexión se cortó. Se abrirá solo en cuanto vuelva la conexión.",
   "Sign-in keeps going round in circles":"El acceso está dando vueltas",
   "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Bandeja lo detuvo tras varios intentos. Cierra sesión y vuelve a entrar; si sigue pasando, envía este mensaje a YLP Solutions.",
   "Your sign-in was not accepted":"Tu acceso no fue aceptado",
@@ -950,6 +954,8 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "No internet connection":"Pas de connexion Internet",
+  "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"Bandeja n'a pas pu joindre Internet, ou la connexion a été coupée. Il s'ouvrira tout seul dès que la connexion reviendra.",
   "Sign-in keeps going round in circles":"La connexion tourne en rond",
   "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Bandeja s'est arrêté après quelques essais. Déconnectez-vous puis reconnectez-vous ; si cela se reproduit, envoyez ce message à YLP Solutions.",
   "Your sign-in was not accepted":"Votre connexion n'a pas été acceptée",
@@ -1475,7 +1481,39 @@ function within(p,ms,step){
                             function(e){ if(done) return; done=true; clearTimeout(timer); reject(e); });
   });
 }
+/* ── flaky networks ──
+   On a phone a request can simply die ("Load failed" in Safari, "Failed to
+   fetch" in Chrome) when the signal drops or the tab is paused. Those are
+   retried a few times before anything is shown; a timeout is not (it has
+   already waited), and neither is any request that changes data. */
+var RETRY_DELAYS=LIMITS.retryDelays||[600,1500,3000];
+function isNetErr(e){
+  if(!e) return false;
+  if(e.code==="network") return true;
+  if(e.code==="timeout"||e.name==="AbortError") return false;
+  if(e.name==="TypeError") return true;
+  return /load failed|failed to fetch|networkerror|network request failed|internet connection|network connection was lost/i.test(String(e.message||e));
+}
+function withRetry(fn){
+  var i=0;
+  return (function attempt(){
+    return Promise.resolve().then(fn).catch(function(e){
+      if(!isNetErr(e)||i>=RETRY_DELAYS.length) throw e;
+      var d=RETRY_DELAYS[i++];
+      return new Promise(function(r){ setTimeout(r,d); }).then(attempt);
+    });
+  })();
+}
+/* only this page's own script errors count; the SDK's are its business */
+function ownError(ev){
+  var m=String(ev&&ev.message||"");
+  if(/^script error\.?$/i.test(m)) return false;
+  var f=String(ev&&ev.filename||"").split("#")[0].split("?")[0];
+  return !f||f===location.href.split("#")[0].split("?")[0];
+}
+var LAST_ERR="";
 function stalled(detail){
+  detail=detail||LAST_ERR;
   /* only while the dots are up: the first, most specific message stays */
   if(GATE.mode!=="splash") return;
   storage="error";
@@ -1484,10 +1522,13 @@ function stalled(detail){
         t("Try again. If it keeps happening, send this message to YLP Solutions."),retry:true});
 }
 window.addEventListener("error",function(ev){
+  if(!ownError(ev)) return;
   if(GATE.mode==="splash") stalled(String(ev&&ev.message||"error").slice(0,160));
 });
+/* a promise nobody handled is most often inside the SDK, which may well
+   recover; remember it for the watchdog's message instead of stopping */
 window.addEventListener("unhandledrejection",function(ev){
-  if(GATE.mode==="splash") stalled(String(ev&&ev.reason&&ev.reason.message||ev&&ev.reason||"error").slice(0,160));
+  LAST_ERR=String(ev&&ev.reason&&ev.reason.message||ev&&ev.reason||"").slice(0,160);
 });
 
 function waitForSdk(timeoutMs){
@@ -1510,7 +1551,7 @@ function waitForSdk(timeoutMs){
 var TOKEN=null, TOKEN_TTL=240000;
 function authToken(){
   if(TOKEN&&Date.now()-TOKEN.at<TOKEN_TTL) return Promise.resolve(TOKEN);
-  return within(sdk.auth.generateAuthToken(),LIMITS.token,"token").then(function(t){
+  return within(withRetry(function(){ return sdk.auth.generateAuthToken(); }),LIMITS.token,"token").then(function(t){
     TOKEN={v:(t&&(t.access_token||(t.content&&t.content.token)))||"",at:Date.now(),fresh:true};
     return TOKEN;
   });
@@ -1530,7 +1571,9 @@ function api(path, payload, retried){
     var ctl=window.AbortController?new AbortController():null;
     if(ctl) opts.signal=ctl.signal;
     var killer=setTimeout(function(){ if(ctl) ctl.abort(); },LIMITS.fetch);
-    return within(fetch(url,opts),LIMITS.fetch+1000,STEP).then(function(res){
+    /* reading is safe to repeat; a save is never sent twice */
+    var send=function(){ return fetch(url,opts).catch(function(e){ if(isNetErr(e)) e.code="network"; throw e; }); };
+    return within(payload?send():withRetry(send),LIMITS.fetch+1000,STEP).then(function(res){
       clearTimeout(killer);
       return res.text().then(function(txt){
         var body={}; try{ body=txt?JSON.parse(txt):{}; }catch(e){ body={error:txt.slice(0,200)}; }
@@ -1784,6 +1827,7 @@ function start(){
        Showing the sign-in box again would loop: sign in, refused, sign in… */
     if(e&&e.status===401){ storage="blocked"; return gate("message",{title:t("Your sign-in was not accepted"),
       msg:t("You are signed in, but the server did not accept the session. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions."),retry:true}); }
+    if(isNetErr(e)) return offline();
     if(e&&(e.code==="timeout"||e.name==="AbortError")) return stalled();
     storage="blocked";
     if(e&&e.code==="no-academy") return gate("message",{title:t("No academy yet"),
@@ -1795,6 +1839,24 @@ function start(){
   });
 }
 
+/* No connection: say so plainly and open by itself once it is back — when
+   the phone reports it is online, when the tab comes back to the front, or
+   every 20 seconds while this message is up. */
+var OFFLINE_TIMER=null;
+function offline(){
+  storage="offline";
+  gate("message",{title:t("No internet connection"),
+    msg:t("Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back."),retry:true});
+  clearInterval(OFFLINE_TIMER);
+  OFFLINE_TIMER=setInterval(reopen,LIMITS.offlineRetry||20000);
+}
+function reopen(){
+  if(storage!=="offline") return;
+  clearInterval(OFFLINE_TIMER);
+  location.reload();
+}
+window.addEventListener("online",reopen);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) reopen(); });
 function boot(){
   var saved=recall("bandeja.lang");
   setLang(saved||browserLang());
@@ -1810,6 +1872,7 @@ function boot(){
     STEP="auth";
     return within(sdk.auth.isUserAuthenticated(),LIMITS.auth,"auth").then(start,function(e){
       if(e&&e.code==="timeout") return stalled();
+      if(isNetErr(e)) return offline();
       gate("login");
     });
   });
@@ -2133,7 +2196,7 @@ function playerForm(p){
       p.consentGiven=document.getElementById("pConsent").checked; p.consentMethod=mval("pConsentMethod");
       closeModal();
       /* the server stamps consent, so read it back */
-      put("players",p).then(function(){ return loadAll(); }).catch(function(){});
+      put("players",p).then(function(){ if(storage!=="error") return loadAll(); }).catch(function(){});
     });
 }
 A.delPlayer=function(id){

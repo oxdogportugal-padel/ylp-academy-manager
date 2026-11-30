@@ -19,7 +19,13 @@
         if(MODE.hangAuth) return new Promise(function(){});
         return MODE.signedIn ? Promise.resolve({content:{email_id:"ana@hyve.pt"}}) : Promise.reject(new Error("not signed in"));
       },
-      generateAuthToken:function(){ MODE.tokenCalls=(MODE.tokenCalls||0)+1; return MODE.hangToken ? new Promise(function(){}) : Promise.resolve({access_token:"tok_abc"}); },
+      generateAuthToken:function(){
+        MODE.tokenCalls=(MODE.tokenCalls||0)+1;
+        if(MODE.hangToken) return new Promise(function(){});
+        /* a dropped connection, the way Safari reports it */
+        if(MODE.tokenFail>0){ MODE.tokenFail--; return Promise.reject(new TypeError("Load failed")); }
+        return Promise.resolve({access_token:"tok_abc"});
+      },
       signIn:function(id,opts){
         MODE.signInCalls=(MODE.signInCalls||[]).concat([{id:id,redirect:opts&&opts.login_redirect}]);
         /* like the real widget: an iframe that arrives with a small fixed height */
@@ -40,6 +46,7 @@
     else { path=new URL(url,location.origin).searchParams.get("path"); }
     CALLS.push(path);
     if(MODE.hangPath===path) return new Promise(function(){});
+    if(MODE.netFail&&MODE.netFail[path]>0){ MODE.netFail[path]--; return Promise.reject(new TypeError("Load failed")); }
     if(MODE.unauthOnce){ MODE.unauthOnce=false; return respond(401,{error:"Not signed in"}); }
     var asA=body.asAcademy||(opts.method!=="POST"?new URL(url,location.origin).searchParams.get("as"):null);
     if(asA) MODE.asSeen=(MODE.asSeen||[]).concat([path]);

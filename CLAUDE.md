@@ -89,6 +89,13 @@ never the sign-in box again. `404.html` forwards only addresses missing their
 trailing slash, never one that already has it. `tests/browser/gate.js`
 recreates each loop.
 
+**Phones drop connections.** A request that dies without an HTTP status
+("Load failed", "Failed to fetch") is retried a few times (`withRetry`) — for
+the sign-in token and read-only calls only, never for a save. A connection
+that stays down shows "no internet connection" and the planner reopens by
+itself when it is back. Only this page's own script errors stop the splash;
+the SDK's are ignored.
+
 **Keep round trips down.** The planner opens with one `boot` call (session +
 data) and polls `version` every 30 s, reloading `data` only when the revision
 moved. Identity lookups run in parallel in `resolveCaller`; multi-row writes
