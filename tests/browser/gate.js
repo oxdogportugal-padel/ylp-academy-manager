@@ -124,6 +124,46 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   ok('no page errors', p.errs.length===0, p.errs);
   await p.context().close();
 
+  console.log('\nno never-ending loops around sign-in');
+  /* the console is refused while the planner is accepted: each would send
+     the operator to the other, forever */
+  p=await page(()=>{ window.__API.mode.operator=true; window.__API.mode.noAcademy=true; window.__API.mode.sessionStatus=401;
+    window.__API.mode.admin=function(path,body,respond){ return respond(200,{academies:[],users:[],feedback:[]}); }; });
+  const navs=[]; p.on('framenavigated',f=>{ if(f===p.mainFrame()) navs.push(f.url()); });
+  await p.goto(BASE+'/admin/',{waitUntil:'load'}); await sleep(5000);
+  const settled=p.url(); await sleep(1500);
+  ok('planner ↔ console bouncing stops by itself', navs.length<=6 && p.url()===settled, navs);
+  ok('and says why, with a way out', /round in circles|andar às voltas/.test(await p.locator('#gate').innerText()) &&
+    (await p.locator('#gate [data-act="signOut"]').count())>=1, await p.locator('#gate').innerText());
+  await p.screenshot({path:`${OUT}/loop-stopped.png`});
+  await p.context().close();
+
+  /* Catalyst says "signed in" but the API refuses: never show the sign-in
+     box again (sign in, refused, sign in…) */
+  p=await page(()=>{ window.__API.academy.language='pt'; window.__API.mode.status=401; },{locale:'pt-PT'});
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(1200);
+  ok('a refused session shows a message, not the sign-in box again',
+    /não foi aceite/.test(await p.locator('#gate').innerText()) && !(await p.evaluate(()=>(window.__API.mode.signInCalls||[]).length)));
+  await p.context().close();
+
+  /* the not-found page must never forward an address to itself */
+  for (const [label,url,expectEnd] of [['a missing folder with its slash','/ghost/admin/','/ghost/admin/'],
+                                       ['the same without the slash','/ghost/admin','/ghost/admin/']]) {
+    p=await page(null);
+    const nv=[]; p.on('framenavigated',f=>{ if(f===p.mainFrame()) nv.push(f.url()); });
+    await p.goto(BASE+url,{waitUntil:'load'}); await sleep(1500);
+    ok(`404 page: ${label} settles`, p.url().endsWith(expectEnd) && nv.length<=2, nv);
+    await p.context().close();
+  }
+
+  /* an ordinary operator sign-in still goes straight through */
+  p=await page(()=>{ window.__API.mode.operator=true; window.__API.mode.noAcademy=true;
+    window.__API.mode.admin=function(path,body,respond){ return respond(200,path==='admin/feedback'?{feedback:[]}:{academies:[],users:[]}); }; });
+  await p.goto(BASE+'/?next=admin',{waitUntil:'load'}); await p.waitForURL(/\/admin\/$/,{timeout:8000}).catch(()=>{}); await sleep(700);
+  ok('a normal operator sign-in still reaches the console', /\/admin\/$/.test(p.url()) && await shown(p,'header.top'));
+  ok('and leaves no hop count behind', await p.evaluate(()=>sessionStorage.getItem('bandeja.hops'))===null);
+  await p.context().close();
+
   console.log('\nafter sign-in Catalyst lands on /app/');
   p=await page(()=>{ window.__API.mode.signedIn=!!sessionStorage.getItem('fake.signedin');
     window.__API.mode.operator=true; window.__API.mode.noAcademy=false;

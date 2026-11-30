@@ -172,6 +172,37 @@ function waitForSdk(ms){
   });
 }
 
+/* ── no redirect loops ──
+   The planner and the console send people to each other (and Catalyst sends
+   them to /app/ after login). Each automatic move is counted for this tab;
+   the third within 30 seconds stops and explains instead of moving again,
+   so two pages that disagree about who you are can never bounce forever.
+   The count clears as soon as a page actually opens. */
+var HOPS_KEY="bandeja.hops";
+function hopsClear(){ try{ sessionStorage.removeItem(HOPS_KEY); }catch(e){} }
+function hop(url){
+  var n=0, now=Date.now();
+  try{
+    var h=JSON.parse(sessionStorage.getItem(HOPS_KEY)||"null");
+    if(h&&now-h.t<30000) n=h.n;
+    sessionStorage.setItem(HOPS_KEY,JSON.stringify({n:n+1,t:now}));
+  }catch(e){}
+  if(n>=2){ hopsClear(); loopStop(); return false; }
+  location.replace(url); return true;
+}
+function loopStop(){
+  var g=document.getElementById("gate");
+  document.body.classList.add("gated");
+  g.dataset.stalled="1";
+  g.innerHTML='<div style="max-width:420px;text-align:center;color:#EBEEE9;padding:0 16px">'+
+    '<h2 style="font-size:22px;margin-bottom:8px">Sign-in keeps going round in circles</h2>'+
+    '<p class="small" style="color:#94A6B0">The console and the planner disagree about who you are, so this stopped after a few tries. '+
+    'Sign out and sign in again; if it keeps happening, note this message.</p>'+
+    '<div class="row" style="justify-content:center;margin-top:14px">'+
+      '<button class="btn honey" data-act="signOut">Sign out</button>'+
+      '<button class="btn" data-act="retry">Try again</button></div></div>';
+}
+
 /* ── no endless splash ── each opening step has a time limit; a stall or a
    script error replaces the dots with a sentence naming the step. */
 /* time limits in ms; a test may shorten them through window.__BANDEJA_LIMITS */
@@ -250,10 +281,10 @@ function load(){
                       api("admin/feedback").catch(function(){ return {feedback:[]}; })]).then(function(res){
     var d=res[0];
     S.academies=d.academies||[]; S.users=d.users||[]; S.feedback=res[1].feedback||[];
-    state="ready"; banner(null); render();
+    state="ready"; banner(null); hopsClear(); render();
   }).catch(function(e){
-    if(e.status===403){ location.replace("../"); return; }
-    if(e.status===401){ location.replace("../?next=admin"); return; }
+    if(e.status===403){ hop("../"); return; }
+    if(e.status===401){ hop("../?next=admin"); return; }
     state="error"; banner("Could not read the data — "+((e&&e.message)||"unknown error")); render();
   });
 }
@@ -563,19 +594,19 @@ document.addEventListener("click",function(ev){
    in PlatformAdmins regardless — the redirect is so the page never shows them
    an empty console, not what keeps them out. */
 waitForSdk().then(function(c){
-  if(!c){ location.replace("../?next=admin"); return; }
+  if(!c){ hop("../?next=admin"); return; }
   sdk=c;
   STEP="checking your sign-in";
   return within(sdk.auth.isUserAuthenticated(),LIMITS.auth).then(function(){
     return api("session").then(function(sess){
       me=sess.email||"";
-      if(!sess.isOperator){ location.replace("../"); return; }
+      if(!sess.isOperator){ hop("../"); return; }
       return load();
     });
-  },function(e){ if(e&&e.code==="timeout") return stalled(); location.replace("../?next=admin"); })
+  },function(e){ if(e&&e.code==="timeout") return stalled(); hop("../?next=admin"); })
   .catch(function(e){
-    if(e && e.status===401){ location.replace("../?next=admin"); return; }
-    if(e && e.status===403){ location.replace("../"); return; }
+    if(e && e.status===401){ hop("../?next=admin"); return; }
+    if(e && e.status===403){ hop("../"); return; }
     state="error"; document.body.classList.remove("gated");
     banner("Could not reach the API — "+((e&&e.message)||"unknown error")); render();
   });

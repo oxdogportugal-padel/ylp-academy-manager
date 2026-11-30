@@ -9,7 +9,9 @@
      plain way back to the planner. -->
 <script>
 (function(){
-  var p=location.pathname.replace(/\/+$/,"");
+  /* Only an address WITHOUT the trailing slash is forwarded. If this page is
+     ever served for /admin/ itself, forwarding again would reload forever. */
+  var p=location.pathname;
   if(/\/admin$/.test(p)) return location.replace(p+"/"+location.search+location.hash);
   if(/\/app$/.test(p))   return location.replace(p.replace(/\/app$/,"/")+location.search+location.hash);
 })();

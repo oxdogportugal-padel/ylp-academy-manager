@@ -314,6 +314,10 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "Sign-in keeps going round in circles":"A entrada está a andar às voltas",
+  "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"O Bandeja parou ao fim de algumas tentativas. Saia e volte a entrar; se continuar a acontecer, envie esta mensagem à YLP Solutions.",
+  "Your sign-in was not accepted":"A sua entrada não foi aceite",
+  "You are signed in, but the server did not accept the session. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Tem sessão iniciada, mas o servidor não a aceitou. Saia e volte a entrar; se continuar a acontecer, envie esta mensagem à YLP Solutions.",
   "Your account is not linked to a coach yet.":"A sua conta ainda não está associada a um treinador.",
   "Ask your academy to add your sign-in email to your coach profile. Your classes will appear here.":"Peça à sua academia para adicionar o seu email de entrada ao seu perfil de treinador. As suas aulas aparecerão aqui.",
   "You have no classes yet.":"Ainda não tem aulas.",
@@ -628,6 +632,10 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "Sign-in keeps going round in circles":"El acceso está dando vueltas",
+  "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Bandeja lo detuvo tras varios intentos. Cierra sesión y vuelve a entrar; si sigue pasando, envía este mensaje a YLP Solutions.",
+  "Your sign-in was not accepted":"Tu acceso no fue aceptado",
+  "You are signed in, but the server did not accept the session. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Has iniciado sesión, pero el servidor no la aceptó. Cierra sesión y vuelve a entrar; si sigue pasando, envía este mensaje a YLP Solutions.",
   "Your account is not linked to a coach yet.":"Tu cuenta aún no está vinculada a un entrenador.",
   "Ask your academy to add your sign-in email to your coach profile. Your classes will appear here.":"Pide a tu academia que añada tu email de acceso a tu perfil de entrenador. Tus clases aparecerán aquí.",
   "You have no classes yet.":"Aún no tienes clases.",
@@ -942,6 +950,10 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "Sign-in keeps going round in circles":"La connexion tourne en rond",
+  "Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Bandeja s'est arrêté après quelques essais. Déconnectez-vous puis reconnectez-vous ; si cela se reproduit, envoyez ce message à YLP Solutions.",
+  "Your sign-in was not accepted":"Votre connexion n'a pas été acceptée",
+  "You are signed in, but the server did not accept the session. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions.":"Vous êtes connecté, mais le serveur n'a pas accepté la session. Déconnectez-vous puis reconnectez-vous ; si cela se reproduit, envoyez ce message à YLP Solutions.",
   "Your account is not linked to a coach yet.":"Votre compte n'est pas encore associé à un entraîneur.",
   "Ask your academy to add your sign-in email to your coach profile. Your classes will appear here.":"Demandez à votre académie d'ajouter votre e-mail de connexion à votre profil d'entraîneur. Vos cours apparaîtront ici.",
   "You have no classes yet.":"Vous n'avez pas encore de cours.",
@@ -1631,6 +1643,29 @@ function saveAcademy(next){
    operators back once they are in. */
 /* ?next=admin does not survive the sign-in round trip (Catalyst lands on
    /app/, which forwards here without it), so it is also kept for this tab. */
+/* ── no redirect loops ──
+   The planner and the console send people to each other (and Catalyst sends
+   them to /app/ after login). Each automatic move is counted for this tab;
+   the third within 30 seconds stops and explains instead of moving again,
+   so two pages that disagree about who you are can never bounce forever.
+   The count clears as soon as a page actually opens. */
+var HOPS_KEY="bandeja.hops";
+function hopsClear(){ try{ sessionStorage.removeItem(HOPS_KEY); }catch(e){} }
+function hop(url){
+  var n=0, now=Date.now();
+  try{
+    var h=JSON.parse(sessionStorage.getItem(HOPS_KEY)||"null");
+    if(h&&now-h.t<30000) n=h.n;
+    sessionStorage.setItem(HOPS_KEY,JSON.stringify({n:n+1,t:now}));
+  }catch(e){}
+  if(n>=2){ hopsClear(); loopStop(); return false; }
+  location.replace(url); return true;
+}
+function loopStop(){
+  storage="blocked";
+  gate("message",{title:t("Sign-in keeps going round in circles"),
+    msg:t("Bandeja stopped it after a few tries. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions."),retry:true});
+}
 var WANTS_ADMIN=/[?&]next=admin\b/.test(location.search);
 try{
   if(WANTS_ADMIN) sessionStorage.setItem("bandeja.next","admin");
@@ -1690,7 +1725,7 @@ function gate(mode,opts){
     inner='<div class="gsplash" aria-live="polite"><span class="gdot"></span><span class="gdot"></span><span class="gdot"></span>'+
       '<span class="vh">'+t("Loading…")+'</span></div>';
   } else if(mode==="login"){
-    storage="signedout";
+    storage="signedout"; hopsClear();
     /* Zoho's widget brings its own heading and its own white frame, so the
        card is just a light surface for it — no second title, no dark border. */
     inner='<p class="glead">'+t("One sign-in for everyone. Your account decides which academy opens.")+'</p>'+
@@ -1716,6 +1751,7 @@ function gate(mode,opts){
   }
 }
 function openApp(){
+  hopsClear();
   var g=document.getElementById("gate");
   if(g) g.innerHTML="";
   GATE={mode:null,opts:null};
@@ -1731,7 +1767,7 @@ function start(){
     try{ sessionStorage.removeItem("bandeja.next"); }catch(e){}
     ACTING=!!sess.actingAs;
     if(!ACTING){ AS_ACADEMY=null; try{ sessionStorage.removeItem("bandeja.as"); }catch(e){} }
-    if(IS_OPERATOR&&!ACTING&&(WANTS_ADMIN||!sess.academy)){ location.replace("./admin/"); return; }
+    if(IS_OPERATOR&&!ACTING&&(WANTS_ADMIN||!sess.academy)){ hop("./admin/"); return; }
     if(!sess.academy){
       storage="blocked";
       return gate("message",{title:t("No academy yet"),
@@ -1744,7 +1780,10 @@ function start(){
       if(!ACTING&&!ACADEMY.tutorialDone&&!recall("bandeja.tour."+ME)) tourStart();
     });
   }).catch(function(e){
-    if(e&&e.status===401) return gate("login");
+    /* Catalyst said we are signed in, yet the API refused the session.
+       Showing the sign-in box again would loop: sign in, refused, sign in… */
+    if(e&&e.status===401){ storage="blocked"; return gate("message",{title:t("Your sign-in was not accepted"),
+      msg:t("You are signed in, but the server did not accept the session. Sign out and sign in again; if it keeps happening, send this message to YLP Solutions."),retry:true}); }
     if(e&&(e.code==="timeout"||e.name==="AbortError")) return stalled();
     storage="blocked";
     if(e&&e.code==="no-academy") return gate("message",{title:t("No academy yet"),

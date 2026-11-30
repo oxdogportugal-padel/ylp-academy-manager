@@ -47,6 +47,7 @@
 
     if(MODE.status) return respond(MODE.status,{error:MODE.code||"blocked",message:"forced"});
 
+    if(path==="session"&&MODE.sessionStatus) return respond(MODE.sessionStatus,{error:"Not signed in"});
     if(path==="session"){
       return respond(200,{email:"ana@hyve.pt",name:"Ana",isOperator:!!MODE.operator,role:"owner",actingAs:acting,
         academy:(MODE.noAcademy&&!acting)?null:JSON.parse(JSON.stringify(A))});

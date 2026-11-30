@@ -81,6 +81,14 @@ the log write fails. A new write path gets an `audit()` call too. `audit()`
 also stamps `Academies.Revision`; a write that skips it is invisible to other
 open planners until their 5-minute full reload.
 
+**No automatic redirect without `hop()`.** The planner and the console send
+people to each other; every automatic move between them goes through `hop()`
+(in both pages), which stops at the third move within 30 s and explains
+instead. A refused session after Catalyst said "signed in" shows a message,
+never the sign-in box again. `404.html` forwards only addresses missing their
+trailing slash, never one that already has it. `tests/browser/gate.js`
+recreates each loop.
+
 **Keep round trips down.** The planner opens with one `boot` call (session +
 data) and polls `version` every 30 s, reloading `data` only when the revision
 moved. Identity lookups run in parallel in `resolveCaller`; multi-row writes
