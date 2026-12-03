@@ -197,8 +197,10 @@ with its time and query count.
 dashboard instead of the calendar; new academies get an interactive guided
 setup (club → coach → players → first class → place a player) that points at
 the real buttons and moves on when each step is done. Navigation has icons
-and a Home tab; the header figures moved to Home. The illustrated guide in
-`manual/` predates this and should be regenerated.
+and a Home tab; the header figures moved to Home. The Portuguese guide,
+`manual/Bandeja-Guia.pdf`, covers all of this: `LANG_UI=pt node
+manual/shots.js` then `python3 manual/build_pt.py`. The English
+`Bandeja-Guide.pdf` still shows the November screens.
 
 ## Still outstanding
 

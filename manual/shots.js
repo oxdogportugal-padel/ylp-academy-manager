@@ -10,8 +10,9 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', 'client');
 const FAKE = path.join(__dirname, '..', 'tests', 'fake', 'fakeapi.js');
-const OUT = path.join(__dirname, 'shots');
 const LANG = process.env.LANG_UI || 'en';
+/* English shots stay in shots/; any other language gets shots-<lang>/ */
+const OUT = path.join(__dirname, LANG === 'en' ? 'shots' : 'shots-' + LANG);
 const PORT = 8961, BASE = `http://localhost:${PORT}`;
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -36,8 +37,8 @@ function mockSignIn() {
       const el = document.getElementById(id); if (!el) return;
       el.style.minHeight = '0';
       el.innerHTML =
-        '<label class="f"><span>Email</span><input class="inp" value="coordinator@academy.pt"></label>' +
-        '<label class="f"><span>Password</span><input class="inp" type="password" value="0123456789"></label>' +
+        '<label class="f"><span>' + (window.__LBL || ['Email', 'Password'])[0] + '</span><input class="inp" value="coordinator@academy.pt"></label>' +
+        '<label class="f"><span>' + (window.__LBL || ['Email', 'Password'])[1] + '</span><input class="inp" type="password" value="0123456789"></label>' +
         '<button class="btn honey" style="width:100%;justify-content:center;margin-top:6px">→</button>';
     };
   }, 10);
@@ -45,9 +46,14 @@ function mockSignIn() {
 
 (async () => {
   await new Promise((r) => srv.listen(PORT, r));
-  const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}).catch(() => chromium.launch());
+  /* the browser process language decides how <input type=time> reads (19:00 vs 07:00 PM) */
+  const UI_LOCALE = LANG === 'en' ? 'en-GB' : LANG + '-' + LANG.toUpperCase();
+  const launch = { args: ['--lang=' + UI_LOCALE], env: Object.assign({}, process.env, { LANG: UI_LOCALE.replace('-', '_') + '.UTF-8', LANGUAGE: UI_LOCALE.replace('-', '_') }) };
+  const browser = await chromium.launch(Object.assign(launch, process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})).catch(() => chromium.launch(launch));
   const mk = async (opts, setup) => {
-    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, colorScheme: 'light' }, opts || {}));
+    /* the guide's own language and region, so times read 19:00, not 07:00 PM */
+    const locale = LANG === 'en' ? 'en-GB' : LANG + '-' + LANG.toUpperCase();
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, colorScheme: 'light', locale }, opts || {}));
     const p = await ctx.newPage();
     await p.addInitScript({ path: FAKE });
     await p.addInitScript(`window.__API.academy.name='Riverside Padel Academy';window.__API.academy.language=${JSON.stringify(LANG)};localStorage.setItem('bandeja.lang',${JSON.stringify(LANG)});`);
@@ -72,7 +78,9 @@ function mockSignIn() {
   };
 
   // sign-in
-  let p = await mk({ viewport: { width: 1100, height: 760 } }, mockSignIn);
+  const LBL = { pt: ['Endereço de email', 'Palavra-passe'], es: ['Correo electrónico', 'Contraseña'], fr: ['Adresse e-mail', 'Mot de passe'] }[LANG];
+  let p = await mk({ viewport: { width: 1100, height: 760 }, locale: LANG === 'en' ? 'en-GB' : LANG + '-' + LANG.toUpperCase() },
+    'window.__LBL=' + JSON.stringify(LBL || null) + ';(' + mockSignIn.toString() + ')();');
   await sleep(500); await shot(p, 'signin'); await p.context().close();
 
   // first-login tour
@@ -81,12 +89,22 @@ function mockSignIn() {
   await p.locator('#tourNext').click(); await sleep(250); await shot(p, 'tour-step');
   await p.keyboard.press('Escape'); await sleep(200);
 
+  // Home on an empty academy, and the guided setup
+  await p.locator('#tabs [data-id="home"]').click(); await sleep(250);
+  await shot(p, 'home-empty');
+  await p.locator('[data-act="onbStart"]').click(); await sleep(500);
+  await shot(p, 'onb-step');
+  await p.locator('[data-act="onbExit"]').click(); await sleep(250);
+
   // empty academy: the checklist
   await p.locator('#tabs [data-id="manage"]').click(); await sleep(200);
+  await p.locator('.sub [data-id="academy"]').click(); await sleep(200);
   await shot(p, 'checklist', 'main .card');
 
   // seeded week
   const nav = await seed(p);
+  await p.locator(`${nav} [data-id="home"]`).click(); await sleep(400);
+  await p.screenshot({ path: path.join(OUT, 'home.png'), fullPage: true }); console.log('  home');
   await p.locator(`${nav} [data-id="calendar"]`).click(); await sleep(400);
   await p.screenshot({ path: path.join(OUT, 'calendar.png'), fullPage: true }); console.log('  calendar');
   await p.locator('.ev', { hasText: '18:30' }).first().click(); await sleep(300);
@@ -130,6 +148,18 @@ function mockSignIn() {
   await shot(p, 'settings', 'main .card');
   await p.locator('[data-act="sub"][data-id="players"]').click(); await sleep(200);
   await shot(p, 'manage-players', 'main .wrap');
+  /* an under-18 with guardian and consent — invented names only */
+  await p.locator('[data-act="newPlayer"]').click(); await sleep(250);
+  await p.fill('#pName', 'Tomás R.'); await p.check('#pMinor'); await p.fill('#pGName', 'Rita R.');
+  await p.fill('#pGContact', '912 345 678'); await p.check('#pConsent'); await p.selectOption('#pConsentMethod', 'signed form');
+  await shot(p, 'player-minor', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  await p.locator('.sub [data-id="coaches"]').click(); await sleep(200);
+  await p.locator('[data-act="editCoach"]').first().click(); await sleep(250);
+  await p.fill('#cEmail', 'alex.reed@academy.pt');
+  await shot(p, 'coach-email', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  await p.locator('.sub [data-id="academy"]').click(); await sleep(150);
   await p.locator('[data-act="editAcademy"]').first().click(); await sleep(250);
   await shot(p, 'rules', '#modalBox');
   await p.context().close();
