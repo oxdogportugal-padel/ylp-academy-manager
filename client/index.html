@@ -224,6 +224,76 @@ body.touring #bnav{z-index:71}
 .tdots i.done{background:var(--ink2)}
 .tdots i.on{background:var(--honey)}
 @media(max-width:767px){ .tcard{bottom:calc(70px + env(safe-area-inset-bottom))} }
+/* ── design refresh (Dec 2026) ── */
+main{padding:22px 0 70px}
+.card{border-radius:14px}
+.listrow{border-radius:10px}
+.sub button{border-radius:99px;padding:7px 14px}
+nav.tabs{gap:4px}
+nav.tabs button{border:none;border-radius:99px;padding:8px 14px;color:rgba(255,255,255,.75)}
+nav.tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav.tabs button.on{background:#fff;color:#12222B}
+.ticon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* home */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:6px}
+.hello h2{font-size:30px;line-height:1.1;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow);color:var(--ink);font:inherit}
+.kpi:not([disabled]){cursor:pointer}
+.kpi:not([disabled]):hover{border-color:var(--ink2)}
+.kpi[disabled]{cursor:default;opacity:1}
+.kpil{font-size:12.5px;color:var(--ink2)}
+.kpiv{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpisub{font-size:12px;color:var(--ink2)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.hcard{padding:16px 16px 10px}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.hhead h3{font-size:19px}
+.hrow{width:100%;display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:10px;border:none;background:transparent;color:inherit;text-align:left;font:inherit}
+.hrow:hover{background:var(--sunken)}
+.hrow.next{background:var(--honeyBg)}
+.hrow small{color:var(--ink2);font-weight:400}
+.hnext{padding:1px 7px;font-size:11px;margin-left:4px}
+.htime{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:18px;min-width:50px;line-height:1}
+.htime small{display:block;font-size:11.5px;font-weight:500;margin-top:2px}
+.hseats{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.hseats.full{color:var(--turfInk);font-weight:600}
+.hseats.low{color:var(--alertInk)}
+.arow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.hhead+.arow{border-top:none}
+.adot{width:9px;height:9px;border-radius:50%;flex:none}
+.adot.good{background:var(--turf)}.adot.warn{background:var(--honey)}.adot.bad{background:var(--alert)}.adot.info{background:var(--ink2)}
+.mrow{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}
+.mrow.today .mname{font-weight:700}
+.mtrack{height:8px;border-radius:99px;background:var(--turfBg);overflow:hidden}
+.mtrack i{display:block;height:100%;background:var(--turf);border-radius:99px}
+.mfig{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.hquick{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.qa{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;font-weight:500;text-align:left}
+.qa:hover{border-color:var(--ink2);border-style:solid}
+.qa b{color:var(--honey);font-size:18px;line-height:1}
+.hero{background:var(--head);color:#EBEEE9;border:none;padding:22px 22px 20px;margin:16px 0}
+.hero h2{font-size:26px;margin:4px 0 6px}
+.hero p{opacity:.85;margin:0;max-width:560px}
+.hero .eyebrow{color:var(--honey);opacity:1}
+.hmeter{height:8px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:14px;max-width:420px;overflow:hidden}
+.hmeter i{display:block;height:100%;background:var(--honey);border-radius:99px}
+.btn.ghost{background:transparent;color:#EBEEE9;border-color:rgba(255,255,255,.3)}
+.btn.ghost:hover{border-color:#fff}
+/* guided setup */
+.onbhi{position:relative;z-index:2;animation:onbpulse 1.4s infinite;outline:3px solid var(--honey)!important;outline-offset:2px}
+@keyframes onbpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,154,43,.55)}60%{box-shadow:0 0 0 12px rgba(224,154,43,0)}}
+@media (prefers-reduced-motion: reduce){.onbhi{animation:none}}
+.ocard{position:fixed;z-index:45;right:20px;bottom:20px;width:min(410px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--honey);border-radius:14px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+@media(max-width:767px){
+  .ocard{left:16px;right:16px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
+  .hello h2{font-size:25px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpiv{font-size:28px}
+  .hero{padding:18px}
+  .hquick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .qa{min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 11px;font-size:13px;line-height:1.25}
+}
 @media(min-width:768px){.only-m{display:none!important}}
 @media(max-width:767px){.only-d{display:none!important}}
 /* ── bottom tab bar: phones get a fixed bar so no tab can be cut off ── */
@@ -281,7 +351,6 @@ body.touring #bnav{z-index:71}
           <span class="hmark only-m"><svg viewBox="0 0 120 100" width="27" height="23" role="img" aria-label="Bandeja" focusable="false"><circle cx="60" cy="38" r="21" fill="currentColor"></circle><path d="M14 44 Q60 90 106 44" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"></path></svg></span>
         </div>
       </div>
-      <div class="stats" id="stats"></div>
     </div>
     <nav class="tabs only-d" id="tabs"></nav>
   </div>
@@ -290,6 +359,7 @@ body.touring #bnav{z-index:71}
 <nav class="bottomnav" id="bnav" aria-label="Sections"></nav>
 <div id="modalRoot"></div>
 <div id="tourRoot"></div>
+<div id="onbRoot"></div>
 
 <script>
 (function(){
@@ -314,6 +384,47 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "Home":"Início",
+  "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"O Início mostra como está a academia e o que precisa de si. Pode rever esta visita a qualquer momento em Gerir.",
+  "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"A seguir, o Bandeja guia-o na configuração da academia, um passo real de cada vez. Pode rever esta visita a qualquer momento em Gerir.",
+  "Good morning":"Bom dia",
+  "Good afternoon":"Boa tarde",
+  "Good evening":"Boa noite",
+  "Today":"Hoje",
+  "No classes today.":"Sem aulas hoje.",
+  "{n} new class(es) could open from the waiting list":"{n} aula(s) nova(s) pode(m) abrir a partir da lista de espera",
+  "See":"Ver",
+  "{n} class(es) with one player or none":"{n} aula(s) com um jogador ou nenhum",
+  "{n} player(s) not in any class":"{n} jogador(es) sem nenhuma aula",
+  "{n} coach(es) cannot see their own classes yet":"{n} treinador(es) ainda sem acesso às próprias aulas",
+  "Needs attention":"Precisa de atenção",
+  "Nothing needs you right now.":"Nada precisa de si agora.",
+  "Seats filled by day":"Lugares ocupados por dia",
+  "Guided setup":"Configuração guiada",
+  "Let's get {academy} ready":"Vamos preparar a {academy}",
+  "Almost there":"Quase pronto",
+  "A few minutes, one step at a time: Bandeja shows you where to click and moves on when each step is done.":"Uns minutos, um passo de cada vez: o Bandeja mostra onde clicar e avança quando cada passo estiver feito.",
+  "Start guided setup":"Começar a configuração guiada",
+  "Continue guided setup":"Continuar a configuração guiada",
+  "Look around with a sample week":"Explorar com uma semana de exemplo",
+  "My classes this week":"As minhas aulas esta semana",
+  "My players":"Os meus jogadores",
+  "Seats filled":"Lugares ocupados",
+  "Classes this week":"Aulas esta semana",
+  "{n} club(s)":"{n} clube(s)",
+  "Players in a class":"Jogadores com aula",
+  "{n} class(es) could open":"{n} aula(s) pode(m) abrir",
+  "Add your club":"Adicione o seu clube",
+  "Press “New club”, then give it a name and the number of courts the academy uses there.":"Carregue em “Novo clube” e indique o nome e o número de campos que a academia usa lá.",
+  "Press “New coach”: name, certification level and the clubs they teach at.":"Carregue em “Novo treinador”: nome, nível de certificação e os clubes onde dá aulas.",
+  "Press “Paste a list” and paste names from a spreadsheet or a message, one per line, with the level after a comma.":"Carregue em “Colar lista” e cole nomes de uma folha de cálculo ou mensagem, um por linha, com o nível depois de uma vírgula.",
+  "Create the first class":"Crie a primeira aula",
+  "Press “New class”: club, coach, day, time, length and level.":"Carregue em “Nova aula”: clube, treinador, dia, hora, duração e nível.",
+  "Fill in who is joining, their level and when they can play, press “Find matching classes” and book one.":"Indique quem vai entrar, o nível e quando pode jogar, carregue em “Procurar aulas compatíveis” e inscreva-o numa.",
+  "Your academy is set up. Well done!":"A sua academia está configurada. Muito bem!",
+  "Finish later":"Terminar depois",
+  "Show me where":"Mostrar onde",
+  "Skip this step":"Saltar este passo",
   "No internet connection":"Sem ligação à internet",
   "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"O Bandeja não conseguiu ligar-se à internet, ou a ligação caiu. Abre sozinho assim que a ligação voltar.",
   "Sign-in keeps going round in circles":"A entrada está a andar às voltas",
@@ -410,7 +521,6 @@ var I18N={
   "Manage":"Gerir",
   "Your clubs, coaches, players and classes, and the academy's rules: level scale, tolerance, class size and which coach may teach which level.":"Os seus clubes, treinadores, jogadores e aulas, e as regras da academia: escala de níveis, tolerância, tamanho das aulas e que treinador pode dar que nível.",
   "Ready to start":"Pronto para começar",
-  "Follow the checklist: a club, a coach, your players, then the first class. Prefer to look around first? Load a sample week. You can reopen this tour any time from Manage.":"Siga a lista: um clube, um treinador, os seus jogadores e depois a primeira aula. Prefere explorar primeiro? Carregue uma semana de exemplo. Pode rever esta visita a qualquer momento em Gerir.",
   "Step {a} of {b}":"Passo {a} de {b}",
   "Skip tour":"Saltar visita",
   "Back":"Voltar",
@@ -539,9 +649,6 @@ var I18N={
   "Confirm":"Confirmar",
   "Class opened.":"Aula aberta.",
   "Edit academy":"Editar academia",
-  "peak courts":"campos no pico",
-  "open seats":"lugares livres",
-  "classes to open":"aulas a abrir",
   "Filters":"Filtros",
   "on":"ativos",
   "clear":"limpar",
@@ -634,6 +741,47 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "Home":"Inicio",
+  "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"El Inicio muestra cómo va la academia y qué necesita de ti. Puedes volver a ver este recorrido cuando quieras desde Gestionar.",
+  "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"A continuación, Bandeja te guía en la configuración de la academia, un paso real cada vez. Puedes volver a ver este recorrido cuando quieras desde Gestionar.",
+  "Good morning":"Buenos días",
+  "Good afternoon":"Buenas tardes",
+  "Good evening":"Buenas noches",
+  "Today":"Hoy",
+  "No classes today.":"Hoy no hay clases.",
+  "{n} new class(es) could open from the waiting list":"{n} clase(s) nueva(s) podría(n) abrirse desde la lista de espera",
+  "See":"Ver",
+  "{n} class(es) with one player or none":"{n} clase(s) con un jugador o ninguno",
+  "{n} player(s) not in any class":"{n} jugador(es) sin ninguna clase",
+  "{n} coach(es) cannot see their own classes yet":"{n} entrenador(es) aún no ve(n) sus clases",
+  "Needs attention":"Necesita atención",
+  "Nothing needs you right now.":"Nada necesita tu atención ahora.",
+  "Seats filled by day":"Plazas ocupadas por día",
+  "Guided setup":"Configuración guiada",
+  "Let's get {academy} ready":"Vamos a preparar {academy}",
+  "Almost there":"Casi listo",
+  "A few minutes, one step at a time: Bandeja shows you where to click and moves on when each step is done.":"Unos minutos, un paso cada vez: Bandeja te muestra dónde pulsar y avanza cuando cada paso está hecho.",
+  "Start guided setup":"Empezar la configuración guiada",
+  "Continue guided setup":"Continuar la configuración guiada",
+  "Look around with a sample week":"Explorar con una semana de ejemplo",
+  "My classes this week":"Mis clases esta semana",
+  "My players":"Mis jugadores",
+  "Seats filled":"Plazas ocupadas",
+  "Classes this week":"Clases esta semana",
+  "{n} club(s)":"{n} club(es)",
+  "Players in a class":"Jugadores con clase",
+  "{n} class(es) could open":"{n} clase(s) podría(n) abrirse",
+  "Add your club":"Añade tu club",
+  "Press “New club”, then give it a name and the number of courts the academy uses there.":"Pulsa “Nuevo club” e indica el nombre y el número de pistas que la academia usa allí.",
+  "Press “New coach”: name, certification level and the clubs they teach at.":"Pulsa “Nuevo entrenador”: nombre, nivel de certificación y los clubes donde da clases.",
+  "Press “Paste a list” and paste names from a spreadsheet or a message, one per line, with the level after a comma.":"Pulsa “Pegar lista” y pega nombres de una hoja de cálculo o un mensaje, uno por línea, con el nivel después de una coma.",
+  "Create the first class":"Crea la primera clase",
+  "Press “New class”: club, coach, day, time, length and level.":"Pulsa “Nueva clase”: club, entrenador, día, hora, duración y nivel.",
+  "Fill in who is joining, their level and when they can play, press “Find matching classes” and book one.":"Indica quién se apunta, su nivel y cuándo puede jugar, pulsa “Buscar clases compatibles” y resérvale una.",
+  "Your academy is set up. Well done!":"Tu academia está configurada. ¡Bien hecho!",
+  "Finish later":"Terminar más tarde",
+  "Show me where":"Muéstrame dónde",
+  "Skip this step":"Saltar este paso",
   "No internet connection":"Sin conexión a internet",
   "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"Bandeja no pudo conectarse a internet o la conexión se cortó. Se abrirá solo en cuanto vuelva la conexión.",
   "Sign-in keeps going round in circles":"El acceso está dando vueltas",
@@ -730,7 +878,6 @@ var I18N={
   "Manage":"Gestionar",
   "Your clubs, coaches, players and classes, and the academy's rules: level scale, tolerance, class size and which coach may teach which level.":"Tus clubes, entrenadores, jugadores y clases, y las reglas de la academia: escala de niveles, tolerancia, tamaño de clase y qué entrenador puede dar qué nivel.",
   "Ready to start":"Listo para empezar",
-  "Follow the checklist: a club, a coach, your players, then the first class. Prefer to look around first? Load a sample week. You can reopen this tour any time from Manage.":"Sigue la lista: un club, un entrenador, tus jugadores y luego la primera clase. ¿Prefieres echar un vistazo antes? Carga una semana de ejemplo. Puedes volver a ver este recorrido cuando quieras desde Gestionar.",
   "Step {a} of {b}":"Paso {a} de {b}",
   "Skip tour":"Saltar recorrido",
   "Back":"Atrás",
@@ -859,9 +1006,6 @@ var I18N={
   "Confirm":"Confirmar",
   "Class opened.":"Clase abierta.",
   "Edit academy":"Editar academia",
-  "peak courts":"pistas en el pico",
-  "open seats":"plazas libres",
-  "classes to open":"clases por abrir",
   "Filters":"Filtros",
   "on":"activos",
   "clear":"quitar",
@@ -954,6 +1098,47 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "Home":"Accueil",
+  "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"L'Accueil montre comment va l'académie et ce qui a besoin de vous. Vous pouvez revoir cette visite à tout moment depuis Gérer.",
+  "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"Ensuite, Bandeja vous guide dans la configuration de l'académie, une vraie étape à la fois. Vous pouvez revoir cette visite à tout moment depuis Gérer.",
+  "Good morning":"Bonjour",
+  "Good afternoon":"Bon après-midi",
+  "Good evening":"Bonsoir",
+  "Today":"Aujourd'hui",
+  "No classes today.":"Pas de cours aujourd'hui.",
+  "{n} new class(es) could open from the waiting list":"{n} nouveau(x) cours possible(s) à partir de la liste d'attente",
+  "See":"Voir",
+  "{n} class(es) with one player or none":"{n} cours avec un joueur ou aucun",
+  "{n} player(s) not in any class":"{n} joueur(s) sans aucun cours",
+  "{n} coach(es) cannot see their own classes yet":"{n} entraîneur(s) sans accès à ses cours pour l'instant",
+  "Needs attention":"À traiter",
+  "Nothing needs you right now.":"Rien ne vous attend pour l'instant.",
+  "Seats filled by day":"Places occupées par jour",
+  "Guided setup":"Configuration guidée",
+  "Let's get {academy} ready":"Préparons {academy}",
+  "Almost there":"Presque prêt",
+  "A few minutes, one step at a time: Bandeja shows you where to click and moves on when each step is done.":"Quelques minutes, une étape à la fois : Bandeja vous montre où cliquer et avance dès que chaque étape est faite.",
+  "Start guided setup":"Commencer la configuration guidée",
+  "Continue guided setup":"Continuer la configuration guidée",
+  "Look around with a sample week":"Explorer avec une semaine d'exemple",
+  "My classes this week":"Mes cours cette semaine",
+  "My players":"Mes joueurs",
+  "Seats filled":"Places occupées",
+  "Classes this week":"Cours cette semaine",
+  "{n} club(s)":"{n} club(s)",
+  "Players in a class":"Joueurs inscrits",
+  "{n} class(es) could open":"{n} cours possible(s) à ouvrir",
+  "Add your club":"Ajoutez votre club",
+  "Press “New club”, then give it a name and the number of courts the academy uses there.":"Appuyez sur « Nouveau club », puis indiquez son nom et le nombre de terrains que l'académie y utilise.",
+  "Press “New coach”: name, certification level and the clubs they teach at.":"Appuyez sur « Nouvel entraîneur » : nom, niveau de certification et clubs où il enseigne.",
+  "Press “Paste a list” and paste names from a spreadsheet or a message, one per line, with the level after a comma.":"Appuyez sur « Coller une liste » et collez des noms depuis un tableur ou un message, un par ligne, avec le niveau après une virgule.",
+  "Create the first class":"Créez le premier cours",
+  "Press “New class”: club, coach, day, time, length and level.":"Appuyez sur « Nouveau cours » : club, entraîneur, jour, heure, durée et niveau.",
+  "Fill in who is joining, their level and when they can play, press “Find matching classes” and book one.":"Indiquez qui s'inscrit, son niveau et ses disponibilités, appuyez sur « Trouver des cours compatibles » et réservez-en un.",
+  "Your academy is set up. Well done!":"Votre académie est configurée. Bravo !",
+  "Finish later":"Terminer plus tard",
+  "Show me where":"Me montrer où",
+  "Skip this step":"Passer cette étape",
   "No internet connection":"Pas de connexion Internet",
   "Bandeja could not reach the internet, or the connection dropped. It will open by itself as soon as the connection is back.":"Bandeja n'a pas pu joindre Internet, ou la connexion a été coupée. Il s'ouvrira tout seul dès que la connexion reviendra.",
   "Sign-in keeps going round in circles":"La connexion tourne en rond",
@@ -1050,7 +1235,6 @@ var I18N={
   "Manage":"Gérer",
   "Your clubs, coaches, players and classes, and the academy's rules: level scale, tolerance, class size and which coach may teach which level.":"Vos clubs, entraîneurs, joueurs et cours, et les règles de l'académie : échelle de niveaux, tolérance, taille des cours et quel entraîneur peut enseigner quel niveau.",
   "Ready to start":"Prêt à commencer",
-  "Follow the checklist: a club, a coach, your players, then the first class. Prefer to look around first? Load a sample week. You can reopen this tour any time from Manage.":"Suivez la liste : un club, un entraîneur, vos joueurs, puis le premier cours. Vous préférez d'abord explorer ? Chargez une semaine d'exemple. Vous pouvez revoir cette visite à tout moment depuis Gérer.",
   "Step {a} of {b}":"Étape {a} sur {b}",
   "Skip tour":"Passer la visite",
   "Back":"Retour",
@@ -1179,9 +1363,6 @@ var I18N={
   "Confirm":"Confirmer",
   "Class opened.":"Cours ouvert.",
   "Edit academy":"Modifier l'académie",
-  "peak courts":"terrains au pic",
-  "open seats":"places libres",
-  "classes to open":"cours à ouvrir",
   "Filters":"Filtres",
   "on":"actifs",
   "clear":"effacer",
@@ -1309,7 +1490,7 @@ var DEFAULT_RULES={
 /* ─────────── state ─────────── */
 var S={ academy:{name:"My Padel Academy", rules:clone(DEFAULT_RULES)},
         venues:[], coaches:[], players:[], classes:[], requests:[] };
-var UI={ view:"calendar", sub:"academy", venueId:null, day:0, showFilters:false,
+var UI={ view:"home", sub:"academy", venueId:null, day:0, showFilters:false,
          filters:{minLvl:null,maxLvl:null,coachId:"",duration:"",onlyFree:false} };
 var storage="off", booted=false;
 var A={};          /* actions, keyed by data-act */
@@ -1714,13 +1895,13 @@ try{
   if(WANTS_ADMIN) sessionStorage.setItem("bandeja.next","admin");
   else if(sessionStorage.getItem("bandeja.next")==="admin") WANTS_ADMIN=true;
 }catch(e){}
-var IS_OPERATOR=false, ME="", ACTING=false;
+var IS_OPERATOR=false, ME="", NAME="", ACTING=false;
 /* Coaches and viewers look but do not change. The server refuses their writes
    regardless; this only keeps the buttons that would fail out of sight. */
 var READONLY=false;
 /* A coach sees only their own classes; the server sends nothing else. */
 var COACH_MODE=false, COACH_UNLINKED=false;
-function tabsFor(){ return COACH_MODE?TABS.filter(function(x){return x[0]==="calendar"||x[0]==="manage";}):TABS; }
+function tabsFor(){ return COACH_MODE?TABS.filter(function(x){return x[0]==="home"||x[0]==="calendar"||x[0]==="manage";}):TABS; }
 var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoach","newPlayer","editPlayer","delPlayer",
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy"];
@@ -1805,7 +1986,7 @@ function openApp(){
 function start(){
   /* one call: who you are and, if you have one, your whole academy */
   return api("boot").then(function(sess){
-    IS_OPERATOR=!!sess.isOperator; ME=String(sess.email||"").toLowerCase();
+    IS_OPERATOR=!!sess.isOperator; ME=String(sess.email||"").toLowerCase(); NAME=String(sess.name||"");
     if(sess.academy&&sess.academy.language){ setLang(sess.academy.language); remember("bandeja.lang",LANG); }
     try{ sessionStorage.removeItem("bandeja.next"); }catch(e){}
     ACTING=!!sess.actingAs;
@@ -1821,6 +2002,7 @@ function start(){
       STEP="render";
       openApp();
       if(!ACTING&&!ACADEMY.tutorialDone&&!recall("bandeja.tour."+ME)) tourStart();
+      else if(recall("bandeja.onb")==="1"&&!READONLY&&!setupDone()) onbStart();
     });
   }).catch(function(e){
     /* Catalyst said we are signed in, yet the API refused the session.
@@ -1899,7 +2081,7 @@ var TOUR=null;
 function tourSteps(){
   var name=esc(S.academy.name||t("your academy"));
   return [
-    {view:null, title:t("Welcome to Bandeja"),
+    {view:"home", title:t("Welcome to Bandeja"),
      text:t("A short tour of how {academy} gets planned: where classes live, how a new player finds a place, and what happens when there is none yet.",{academy:name})},
     {view:"calendar", title:t("Calendar"),
      text:t("Every class of the week, club by club. Colour is the level, height is the length, the dots are the seats. Tap a class to see its players, move it or cancel it. On a computer you can drag it to another time.")},
@@ -1909,8 +2091,9 @@ function tourSteps(){
      text:t("Players still waiting for a place. When enough of them match in level and time, and a court and a coach are free, Bandeja suggests a new class to open.")},
     {view:"manage", title:t("Manage"),
      text:t("Your clubs, coaches, players and classes, and the academy's rules: level scale, tolerance, class size and which coach may teach which level.")},
-    {view:"manage", title:t("Ready to start"),
-     text:t("Follow the checklist: a club, a coach, your players, then the first class. Prefer to look around first? Load a sample week. You can reopen this tour any time from Manage.")}
+    {view:"home", title:t("Ready to start"),
+     text:(READONLY||setupDone())?t("Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.")
+       :t("Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.")}
   ];
 }
 function tourVisible(){ return tourSteps().filter(function(s){ return !s.view||tabsFor().some(function(x){return x[0]===s.view;}); }); }
@@ -1957,7 +2140,15 @@ function tourEnd(){
   render();
 }
 A.tourStart=function(){ tourStart(); };
-A.tourNext=function(){ if(!TOUR) return; if(TOUR.i>=tourVisible().length-1){ UI.view="manage"; UI.sub="academy"; return tourEnd(); } TOUR.i++; tourRender(); };
+A.tourNext=function(){
+  if(!TOUR) return;
+  if(TOUR.i>=tourVisible().length-1){
+    UI.view="home"; tourEnd();
+    if(!READONLY&&!setupDone()) onbStart();
+    return;
+  }
+  TOUR.i++; tourRender();
+};
 A.tourBack=function(){ if(TOUR&&TOUR.i>0){ TOUR.i--; tourRender(); } };
 A.tourSkip=function(){ tourEnd(); };
 document.addEventListener("keydown",function(ev){
@@ -2013,7 +2204,7 @@ function toast(msg,undoFn){
 
 /* ─────────── modal ─────────── */
 var modalSave=null;
-function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;onbSync();}
 function openModal(title,bodyHtml,footHtml,onSave){
   modalSave=onSave||null;
   document.getElementById("modalRoot").innerHTML=
@@ -2021,6 +2212,7 @@ function openModal(title,bodyHtml,footHtml,onSave){
     '<div class="mhead"><h3>'+esc(title)+'</h3><button class="btn icon" data-act="closeModal">✕</button></div>'+
     '<div class="pad" id="modalBody">'+bodyHtml+'</div>'+
     '<div class="mfoot">'+footHtml+'</div></div></div>';
+  onbSync();
 }
 function mval(id){var el=document.getElementById(id);return el?el.value:"";}
 function mnum(id){var v=parseFloat(mval(id));return isNaN(v)?0:v;}
@@ -2499,7 +2691,8 @@ A.importPlayers=function(){
       toast(t("Adding {n} player(s)…",{n:p.rows.length}));
       for(var i=0;i<p.rows.length;i++)
         await put("players",{id:uid("p"),name:p.rows[i].name,level:p.rows[i].level,contact:"",notes:""});
-      UI.view="manage"; UI.sub="players"; render();
+      /* during the guided setup the guide decides where to go next */
+      if(!ONB){ UI.view="manage"; UI.sub="players"; } render();
       toast(t("{n} player(s) added.",{n:p.rows.length}));
     });
 };
@@ -2619,6 +2812,232 @@ A.ppBook=async function(id){
   render();
 };
 
+/* ─────────── home ───────────
+   The first screen: how the academy is doing and what needs someone today.
+   Numbers are stat tiles (label · value · one line of context); seats filled
+   per weekday is a meter list. Everything on it links to where it is fixed. */
+function todayIdx(){ return (new Date().getDay()+6)%7; }
+function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function greeting(){
+  var h=new Date().getHours();
+  return h<12?t("Good morning"):h<20?t("Good afternoon"):t("Good evening");
+}
+function longDate(){
+  var d=new Date(), loc={pt:"pt-PT",es:"es-ES",fr:"fr-FR",en:"en-GB"}[LANG]||"pt-PT";
+  var s; try{ s=d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"}); }catch(e){ s=DAYF[todayIdx()]; }
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function homeNumbers(){
+  var seats=0, filled=0, inClass={};
+  S.classes.forEach(function(c){ seats+=capOf(c); filled+=(c.playerIds||[]).length;
+    (c.playerIds||[]).forEach(function(id){ inClass[id]=1; }); });
+  return { seats:seats, filled:filled, pct:seats?Math.round(filled/seats*100):0,
+           active:Object.keys(inClass).length, inClass:inClass, waiting:openRequests().length };
+}
+function kpi(label,value,sub,act,id){
+  return '<button class="kpi" '+(act?'data-act="'+act+'"'+(id?' data-id="'+id+'"':''):'disabled')+'>'+
+    '<span class="kpil">'+esc(label)+'</span><span class="kpiv">'+value+'</span>'+
+    (sub?'<span class="kpisub">'+esc(sub)+'</span>':'')+'</button>';
+}
+function classRow(c,isNext){
+  var co=byId(S.coaches,c.coachId), v=byId(S.venues,c.venueId), n=(c.playerIds||[]).length, cap=capOf(c);
+  return '<button class="hrow'+(isNext?' next':'')+'" data-act="openClassDetail" data-id="'+c.id+'">'+
+    '<span class="htime">'+c.start+'<small>'+hhmm(endOf(c))+'</small></span>'+lvlTag(c.level,26)+
+    '<span class="grow"><b>'+esc(co?co.name:"—")+'</b>'+(S.venues.length>1&&v?'<small> · '+esc(v.name)+'</small>':'')+
+    (isNext?' <span class="chip warn hnext">'+t("Next")+'</span>':'')+'</span>'+
+    '<span class="hseats'+(n>=cap?' full':n<=1?' low':'')+'">'+t("{a} of {b}",{a:n,b:cap})+'</span></button>';
+}
+function todayCard(){
+  var d=todayIdx(), now=nowMin();
+  var list=S.classes.filter(function(c){return c.day===d;}).sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+  var nextId=null; for(var i=0;i<list.length;i++){ if(toMin(list[i].start)+list[i].duration>now){ nextId=list[i].id; break; } }
+  return '<section class="card pad hcard"><div class="hhead"><h3>'+t("Today")+'</h3>'+
+    '<button class="btn sm" data-act="tab" data-id="calendar">'+t("Calendar")+' →</button></div>'+
+    (list.length? list.map(function(c){return classRow(c,c.id===nextId);}).join("")
+      : '<p class="muted small" style="margin:6px 0 0">'+t("No classes today.")+'</p>')+'</section>';
+}
+function attentionItems(){
+  var out=[], n=homeNumbers();
+  var toOpen=formable().length;
+  if(toOpen) out.push({tone:"good",text:t("{n} new class(es) could open from the waiting list",{n:toOpen}),btn:t("See"),act:"tab",id:"waitlist"});
+  var weak=S.classes.filter(function(c){return (c.playerIds||[]).length<=1;}).length;
+  if(weak) out.push({tone:"warn",text:t("{n} class(es) with one player or none",{n:weak}),btn:t("See"),act:"goSub",id:"classes"});
+  var idle=S.players.filter(function(p){return !n.inClass[p.id];}).length;
+  if(idle&&S.classes.length) out.push({tone:"info",text:t("{n} player(s) not in any class",{n:idle}),btn:t("See"),act:"goSub",id:"players"});
+  var minors=S.players.filter(function(p){return p.minor&&!p.consent;}).length;
+  if(minors) out.push({tone:"bad",text:t("{n} player(s) under 18 without recorded consent.",{n:minors}),btn:t("See"),act:"goSub",id:"players"});
+  var unlinked=S.coaches.filter(function(c){return !c.email;}).length;
+  if(unlinked&&S.classes.length) out.push({tone:"info",text:t("{n} coach(es) cannot see their own classes yet",{n:unlinked}),btn:t("See"),act:"goSub",id:"coaches"});
+  return out;
+}
+function attentionCard(){
+  var items=attentionItems();
+  return '<section class="card pad hcard"><div class="hhead"><h3>'+t("Needs attention")+'</h3></div>'+
+    (items.length? items.map(function(x){
+      return '<div class="arow"><span class="adot '+x.tone+'" aria-hidden="true"></span><span class="grow">'+esc(x.text)+'</span>'+
+        '<button class="btn sm" data-act="'+x.act+'" data-id="'+x.id+'">'+x.btn+'</button></div>';
+    }).join("") : '<p class="muted small" style="margin:6px 0 0">✓ '+t("Nothing needs you right now.")+'</p>')+'</section>';
+}
+function weekCard(){
+  var rows=DAYS.map(function(dn,d){
+    var cls=S.classes.filter(function(c){return c.day===d;}), seats=0, filled=0;
+    cls.forEach(function(c){ seats+=capOf(c); filled+=(c.playerIds||[]).length; });
+    var pct=seats?Math.round(filled/seats*100):0;
+    return '<div class="mrow'+(d===todayIdx()?' today':'')+'" title="'+esc(DAYF[d])+': '+esc(t("{a} of {b}",{a:filled,b:seats}))+'">'+
+      '<span class="mname">'+dn+'</span>'+
+      '<span class="mtrack"><i style="width:'+pct+'%"></i></span>'+
+      '<span class="mfig">'+(seats?filled+'/'+seats:'—')+'</span></div>';
+  }).join("");
+  return '<section class="card pad hcard"><div class="hhead"><h3>'+t("Seats filled by day")+'</h3></div>'+rows+'</section>';
+}
+function quickCard(){
+  if(READONLY) return "";
+  return '<section class="hquick">'+
+    '<button class="qa" data-act="tab" data-id="place"><b>＋</b>'+t("Place a player")+'</button>'+
+    '<button class="qa" data-act="newClass"><b>＋</b>'+t("New class")+'</button>'+
+    '<button class="qa" data-act="importPlayers"><b>＋</b>'+t("Paste a list")+'</button></section>';
+}
+function setupHero(){
+  var st=onbSteps(), done=st.filter(function(s){return s.done();}).length;
+  if(READONLY||done===st.length) return "";
+  var fresh=done===0;
+  return '<section class="card hero">'+
+    '<div class="herotxt"><div class="eyebrow">'+t("Guided setup")+'</div>'+
+      '<h2>'+(fresh?t("Let's get {academy} ready",{academy:esc(S.academy.name||t("your academy"))}):t("Almost there"))+'</h2>'+
+      '<p>'+t("A few minutes, one step at a time: Bandeja shows you where to click and moves on when each step is done.")+'</p>'+
+      '<div class="hmeter" aria-label="'+esc(t("{a} of {b}",{a:done,b:st.length}))+'"><i style="width:'+Math.round(done/st.length*100)+'%"></i></div>'+
+      '<div class="tiny" style="opacity:.8;margin-top:6px">'+t("{a} of {b}",{a:done,b:st.length})+'</div>'+
+      '<div class="row mt"><button class="btn honey" data-act="onbStart">'+(fresh?t("Start guided setup"):t("Continue guided setup"))+'</button>'+
+      (hasRealData()?'':'<button class="btn ghost" data-act="loadDemo">'+t("Look around with a sample week")+'</button>')+
+    '</div></div></section>';
+}
+function viewHome(){
+  var hi='<div class="hello"><div><div class="muted small">'+esc(longDate())+'</div>'+
+    '<h2>'+greeting()+(NAME?', '+esc(NAME.split(" ")[0]):'')+'</h2></div></div>';
+  if(COACH_UNLINKED||(READONLY&&!S.venues.length)) return hi+emptyStart();
+  if(COACH_MODE){
+    var nC=homeNumbers();
+    return hi+'<div class="kpis">'+
+      kpi(t("My classes this week"),S.classes.length,"","tab","calendar")+
+      kpi(t("My players"),S.players.length,"")+
+      kpi(t("Seats filled"),nC.pct+'%',t("{a} of {b}",{a:nC.filled,b:nC.seats}))+'</div>'+
+      '<div class="hgrid">'+todayCard()+weekCard()+'</div>';
+  }
+  /* an empty academy: the guided setup first, the plain checklist under it
+     for anyone who would rather do it alone */
+  if(!S.venues.length&&!S.classes.length) return hi+setupHero()+setupChecklist();
+  var n=homeNumbers();
+  return hi+setupHero()+
+    '<div class="kpis">'+
+      kpi(t("Seats filled"),n.pct+'%',t("{a} of {b}",{a:n.filled,b:n.seats}),"tab","calendar")+
+      kpi(t("Classes this week"),S.classes.length,t("{n} club(s)",{n:S.venues.length}),"goSub","classes")+
+      kpi(t("Players in a class"),n.active,t("{a} of {b}",{a:n.active,b:S.players.length}),"goSub","players")+
+      kpi(t("Waiting list"),n.waiting,formable().length?t("{n} class(es) could open",{n:formable().length}):"","tab","waitlist")+
+    '</div>'+quickCard()+
+    '<div class="hgrid">'+todayCard()+attentionCard()+weekCard()+'</div>';
+}
+A.goSub=function(sub){ UI.view="manage"; UI.sub=sub; render(); scrollTo(0,0); };
+
+/* ─────────── guided setup ───────────
+   Not slides: each step sends you to the real screen, makes the button to
+   press pulse, and moves on by itself once the data shows the step is done
+   (a club exists, a coach exists…). It steps aside while a form is open and
+   can be picked up again from Home at any time. */
+var ONB=null, ONB_LOCK=false;
+function onbSteps(){
+  return [
+    {key:"club", view:"manage", sub:"venues", target:'[data-act="newVenue"]',
+     title:t("Add your club"), text:t("Press “New club”, then give it a name and the number of courts the academy uses there."),
+     done:function(){ return S.venues.length>0; }},
+    {key:"coach", view:"manage", sub:"coaches", target:'[data-act="newCoach"]',
+     title:t("Add a coach"), text:t("Press “New coach”: name, certification level and the clubs they teach at."),
+     done:function(){ return S.coaches.length>0; }},
+    {key:"players", view:"manage", sub:"players", target:'[data-act="importPlayers"]',
+     title:t("Add your players"), text:t("Press “Paste a list” and paste names from a spreadsheet or a message, one per line, with the level after a comma."),
+     done:function(){ return S.players.length>0; }},
+    {key:"class", view:"calendar", target:'[data-act="newClass"]',
+     title:t("Create the first class"), text:t("Press “New class”: club, coach, day, time, length and level."),
+     done:function(){ return S.classes.length>0; }},
+    {key:"place", view:"place", target:'[data-act="ppSearch"]',
+     title:t("Place a player"), text:t("Fill in who is joining, their level and when they can play, press “Find matching classes” and book one."),
+     done:function(){ return S.classes.some(function(c){ return (c.playerIds||[]).length>0; }); }}
+  ];
+}
+function onbNext(from){
+  var st=onbSteps();
+  for(var i=from||0;i<st.length;i++) if(!st[i].done()&&!(ONB&&ONB.skipped[st[i].key])) return i;
+  return -1;
+}
+function onbGo(){
+  var s=onbSteps()[ONB.i];
+  UI.view=s.view; if(s.sub) UI.sub=s.sub;
+  ONB_LOCK=true; render(); ONB_LOCK=false;
+  var el=document.querySelector(s.target);
+  if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function onbStart(){
+  closeModal();
+  if(TOUR) tourEnd();
+  ONB={i:0,skipped:{}};
+  ONB.i=onbNext(0);
+  if(ONB.i<0){ ONB=null; return; }
+  remember("bandeja.onb","1");
+  onbGo();
+}
+function onbFinish(complete){
+  ONB=null; remember("bandeja.onb","");
+  document.getElementById("onbRoot").innerHTML="";
+  Array.prototype.forEach.call(document.querySelectorAll(".onbhi"),function(e){e.classList.remove("onbhi");});
+  if(complete){
+    if(ACADEMY) ACADEMY.tutorialDone=true;
+    remember("bandeja.tour."+ME,"1");
+    if(sdk) api("tutorial",{done:true}).catch(function(){});
+    UI.view="home"; render();
+    toast(t("Your academy is set up. Well done!"));
+  }
+}
+/* runs after every render and whenever a form opens or closes */
+function onbSync(){
+  var root=document.getElementById("onbRoot");
+  if(!ONB||!root) return;
+  var st=onbSteps(), s=st[ONB.i];
+  if(s&&s.done()){
+    var nx=onbNext(ONB.i+1);
+    if(nx<0) return onbFinish(true);
+    toast("✓ "+s.title);
+    ONB.i=nx;
+    if(!ONB_LOCK) return onbGo();
+    s=st[ONB.i];
+  }
+  var modal=!!document.getElementById("modalRoot").innerHTML;
+  Array.prototype.forEach.call(document.querySelectorAll(".onbhi"),function(e){e.classList.remove("onbhi");});
+  var here=(UI.view===s.view)&&(!s.sub||UI.sub===s.sub);
+  var el=here?document.querySelector(s.target):null;
+  if(el&&!modal) el.classList.add("onbhi");
+  root.innerHTML=modal?"":
+    '<div class="ocard" role="dialog" aria-live="polite" aria-labelledby="onbTitle">'+
+      '<div class="tdots" aria-hidden="true">'+st.map(function(x,i){return '<i class="'+(i===ONB.i?"on":x.done()?"done":"")+'"></i>';}).join("")+'</div>'+
+      '<div class="tiny muted">'+t("Guided setup")+' · '+t("Step {a} of {b}",{a:ONB.i+1,b:st.length})+'</div>'+
+      '<h3 id="onbTitle" style="font-size:20px;margin-top:2px">'+s.title+'</h3>'+
+      '<p style="margin:6px 0 0">'+s.text+'</p>'+
+      '<div class="row mt" style="justify-content:space-between">'+
+        '<button class="btn icon" data-act="onbExit">'+t("Finish later")+'</button>'+
+        '<span class="row" style="gap:8px">'+
+          (here?'':'<button class="btn honey" data-act="onbShow">'+t("Show me where")+'</button>')+
+          '<button class="btn" data-act="onbSkip">'+t("Skip this step")+'</button>'+
+        '</span></div></div>';
+}
+A.onbStart=function(){ onbStart(); };
+A.onbShow=function(){ if(ONB) onbGo(); };
+A.onbSkip=function(){
+  if(!ONB) return;
+  var st=onbSteps(); ONB.skipped[st[ONB.i].key]=1;
+  var nx=onbNext(ONB.i+1);
+  if(nx<0) return onbFinish(setupDone());
+  ONB.i=nx; onbGo();
+};
+A.onbExit=function(){ onbFinish(false); UI.view="home"; render(); };
+
 /* ─────────── render ─────────── */
 function render(){
   FORM_CACHE=null;
@@ -2632,25 +3051,19 @@ function render(){
   ob.innerHTML=ACTING?esc(t("Operator view of {academy}. Changes here are real.",{academy:S.academy.name||""}))+
     '<button data-act="backToConsole">'+t("Back to console")+'</button>':"";
   var eb=document.getElementById("editAcBtn"); eb.title=t("Edit academy"); eb.setAttribute("aria-label",eb.title);
-  renderStats(); renderTabs();
+  renderTabs();
   var v=document.getElementById("view");
-  if(UI.view==="calendar") v.innerHTML=viewCalendar();
+  if(UI.view==="home") v.innerHTML=viewHome();
+  else if(UI.view==="calendar") v.innerHTML=viewCalendar();
   else if(UI.view==="place") v.innerHTML=viewPlace();
   else if(UI.view==="waitlist") v.innerHTML=viewWaitlist();
   else v.innerHTML=viewManage();
-}
-function renderStats(){
-  var v=venue(), n=formable().length;
-  var peak=0;
-  if(v){ for(var d=0;d<7;d++) for(var m=DAY_START;m<DAY_END;m+=30) peak=Math.max(peak,courtsInUse(v.id,d,m,30)); }
-  var seats=visibleClasses().reduce(function(a,c){return a+(capOf(c)-(c.playerIds||[]).length);},0);
-  document.getElementById("stats").innerHTML=
-    '<div class="stat"><b>'+peak+'<span style="opacity:.5;font-size:15px">/'+(v?v.courts:0)+'</span></b><span>'+t("peak courts")+'</span></div>'+
-    '<div class="stat"><b>'+seats+'</b><span>'+t("open seats")+'</span></div>'+
-    '<div class="stat"><b style="'+(n?"color:var(--honey)":"")+'">'+n+'</b><span>'+t("classes to open")+'</span></div>';
+  onbSync();
 }
 /* id, desktop label, phone label, icon path */
 var TABS=[
+  ["home","Home","Home",
+    '<path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9.2V20h13V9.2"/><path d="M10 20v-5.5h4V20"/>'],
   ["calendar","Calendar","Calendar",
     '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>'],
   ["place","Place a player","Place",
@@ -2663,7 +3076,7 @@ var TABS=[
 function renderTabs(){
   var n=formable().length;
   document.getElementById("tabs").innerHTML=tabsFor().map(function(x){
-    return '<button class="'+(UI.view===x[0]?"on":"")+'" data-act="tab" data-id="'+x[0]+'">'+t(x[1])+
+    return '<button class="'+(UI.view===x[0]?"on":"")+'" data-act="tab" data-id="'+x[0]+'"><svg class="ticon" viewBox="0 0 24 24" aria-hidden="true">'+x[3]+'</svg>'+t(x[1])+
       (x[0]==="waitlist"&&n?' <span class="badge">'+n+'</span>':"")+'</button>';
   }).join("");
   document.getElementById("bnav").innerHTML=tabsFor().map(function(x){

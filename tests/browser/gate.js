@@ -269,6 +269,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
     D.classes.push({id:'4',venueId:'1',coachId:'2',day:0,start:'18:00',duration:90,level:3,capacity:null,playerIds:['3']});
     D.requests.push({id:'5',name:'B. Costa',level:3,venueId:'1',sessions:1,windows:[{day:1,from:'18:00',to:'21:00'}],placed:[]}); });
   await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  await p.locator('#tabs [data-id="calendar"]').click(); await sleep(150);
   ok('a viewer sees the week', await p.locator('.ev').count()===1);
   ok('marked "Só leitura" in the header', /Só leitura/.test(await p.locator('#roChip').innerText()));
   const WRITES=['newClass','editClass','delClass','moveClass','newVenue','editVenue','delVenue','newPlayer','editPlayer','delPlayer',
@@ -367,8 +368,10 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
     D.requests.push({id:'51',name:'Waiting W',level:3,venueId:'1',sessions:1,windows:[{day:1,from:'18:00',to:'21:00'}],placed:[]});`;
   p=await page(`window.__API.academy.language='pt';window.__API.mode.role='coach';window.__API.mode.coachId='21';`+SEED);
   await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
-  ok('only Calendar and Manage are offered', JSON.stringify(await p.$$eval('#tabs [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["calendar","manage"]');
-  ok('on the phone tab bar too', JSON.stringify(await p.$$eval('#bnav [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["calendar","manage"]');
+  ok('only Home, Calendar and Manage are offered', JSON.stringify(await p.$$eval('#tabs [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["home","calendar","manage"]');
+  ok('on the phone tab bar too', JSON.stringify(await p.$$eval('#bnav [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["home","calendar","manage"]');
+  ok('their home is about their own classes', /As minhas aulas esta semana/.test(await p.locator('main').innerText()));
+  await p.locator('#tabs [data-id="calendar"]').click(); await sleep(150);
   ok('their class is on the calendar, the other is not', await p.locator('.ev').count()===1);
   await p.locator('#tabs [data-id="manage"]').click(); await sleep(150);
   await p.locator('[data-act="sub"][data-id="players"]').click(); await sleep(150);
@@ -494,7 +497,11 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.locator('#tourNext').click(); await sleep(300);
   ok('finishing closes it', !(await shown(p,'.tcard')));
   ok('finishing is recorded on the server', await p.evaluate(()=>window.__API.calls.includes('tutorial')&&window.__API.academy.tutorialDone===true));
-  ok('it ends on Manage, where the checklist is', await p.evaluate(()=>document.querySelector('#tabs .on').dataset.id)==='manage');
+  ok('on an empty academy it hands over to the guided setup', await shown(p,'.ocard'));
+  await p.locator('[data-act="onbExit"]').click(); await sleep(200);
+  ok('"finish later" puts the guide away and goes Home', !(await shown(p,'.ocard')) && await p.evaluate(()=>document.querySelector('#tabs .on').dataset.id)==='home');
+  await p.locator('#tabs [data-id="manage"]').click(); await sleep(150);
+  await p.locator('.sub [data-id="academy"]').click(); await sleep(150);
   await p.locator('[data-act="tourStart"]').click(); await sleep(250);
   ok('it can be replayed from Manage', await shown(p,'.tcard'));
   await p.keyboard.press('Escape'); await sleep(200);

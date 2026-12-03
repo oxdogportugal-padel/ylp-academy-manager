@@ -193,6 +193,13 @@ request windows are written in one batch each; the sign-in token is reused
 for 4 minutes; the Zoho SDK loads deferred. Every request logs a `perf` line
 with its time and query count.
 
+**Home and guided setup (3 Dec 2026).** The planner opens on a Home
+dashboard instead of the calendar; new academies get an interactive guided
+setup (club → coach → players → first class → place a player) that points at
+the real buttons and moves on when each step is done. Navigation has icons
+and a Home tab; the header figures moved to Home. The illustrated guide in
+`manual/` predates this and should be regenerated.
+
 ## Still outstanding
 
 1. **Portuguese edition of the guide** — the screenshots can already be

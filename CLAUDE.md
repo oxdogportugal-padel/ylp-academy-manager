@@ -103,6 +103,15 @@ use `insertRows`. Every request logs one `{"perf":…}` line (path, status, ms,
 identityMs, queries) — read those in Catalyst's function logs before and after
 any change meant to make things faster.
 
+**Home first; the guided setup is data-driven.** The planner opens on Home
+(`viewHome`): stat tiles, today's classes, a "needs attention" list where
+every row links to where it is fixed, and seats filled per weekday. The
+guided setup (`onbSteps`) is five real steps, each finished when the data
+says so (`done()`), not by a Next button; it hides while a form is open and
+resumes from Home or after a reload. An action that navigates after saving
+must leave navigation alone while `ONB` is running. `tests/browser/home.js`
+walks the whole setup through the real screens.
+
 **Nothing renders before sign-in.** The planner and the operator console stay
 behind the gate until the API has answered `session`. There is one sign-in
 page, the planner's; the console (`/admin/`, `client/admin/index.html`)
