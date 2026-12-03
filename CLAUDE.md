@@ -176,6 +176,14 @@ and nothing else touches persistence. Porting storage means replacing those
 four with `fetch` calls against the API. Don't introduce a framework or a
 bundler to the POC; the single file is why it deploys in seconds.
 
+**Look.** Colours, font and radius are tokens on `:root` (light) and
+redefined for dark mode; `client/admin/index.html` carries a copy of the same
+block, so change both. `--brand` (green) is for the action that does the
+thing, honey is the Bandeja mark and attention, level colours (`RAMP`) belong
+to the data only. The "Fresh look" layer at the end of the planner's
+stylesheet holds the current design: a light sidebar from 1024px, a light top
+bar below that, the bottom tab bar on phones.
+
 ---
 
 ## Deploying

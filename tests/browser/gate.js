@@ -214,11 +214,12 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
     p=await page(()=>{ window.__API.academy.language='pt'; }, vp);
     await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(800);
     const b=await p.evaluate(()=>{const e=document.querySelector('#signOutBtn'); const r=e.getBoundingClientRect();
-      return {w:r.width,h:r.height,top:r.top,right:r.right,vw:innerWidth,label:e.getAttribute('aria-label'),
+      return {w:r.width,h:r.height,top:r.top,right:r.right,vw:innerWidth,vh:innerHeight,label:e.getAttribute('aria-label'),
               inHeader:!!e.closest('header.top'),
               overlaps:[...document.querySelectorAll('.stat,.acadname > span:not(.grow)')].some(s=>{const q=s.getBoundingClientRect();
                 return q.width>0&&!(q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom);})};});
-    ok(`${label}: a sign-out button is in the header`, b.inHeader && b.w>0 && b.top<120 && b.right<=b.vw, b);
+    /* phones: top bar; computers: foot of the sidebar — either way on screen without scrolling */
+    ok(`${label}: a sign-out button is in the header`, b.inHeader && b.w>0 && b.top>=0 && b.top+b.h<=b.vh && b.right<=b.vw && (label!=='phone'||b.top<120), b);
     ok(`${label}: it is labelled in the academy's language`, b.label==='Sair', b);
     ok(`${label}: it is big enough to tap`, b.h>=34, b);
     ok(`${label}: it covers nothing else in the header`, !b.overlaps, b);
