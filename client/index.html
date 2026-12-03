@@ -280,6 +280,15 @@ nav.tabs button.on{background:#fff;color:#12222B}
 .hmeter i{display:block;height:100%;background:var(--honey);border-radius:99px}
 .btn.ghost{background:transparent;color:#EBEEE9;border-color:rgba(255,255,255,.3)}
 .btn.ghost:hover{border-color:#fff}
+/* in-app guide */
+.guidehi{position:relative;z-index:2;outline:3px solid var(--honey)!important;outline-offset:3px;border-radius:10px;animation:onbpulse 1.4s infinite}
+@media (prefers-reduced-motion: reduce){.guidehi{animation:none}}
+.gchapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.gch{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font:inherit;box-shadow:var(--shadow)}
+.gch:hover{border-color:var(--ink2)}
+.gch b{display:block;font-family:'Barlow Semi Condensed',sans-serif;font-size:17px}
+.gnum{flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--sunken);font-weight:700;color:var(--ink2)}
+.gch.done .gnum{background:var(--turf);color:#fff}
 /* guided setup */
 .onbhi{position:relative;z-index:2;animation:onbpulse 1.4s infinite;outline:3px solid var(--honey)!important;outline-offset:2px}
 @keyframes onbpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,154,43,.55)}60%{box-shadow:0 0 0 12px rgba(224,154,43,0)}}
@@ -360,6 +369,7 @@ nav.tabs button.on{background:#fff;color:#12222B}
 <div id="modalRoot"></div>
 <div id="tourRoot"></div>
 <div id="onbRoot"></div>
+<div id="guideRoot"></div>
 
 <script>
 (function(){
@@ -384,6 +394,55 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "Interactive Guided Tour":"Visita guiada interativa",
+  "What needs you today, at a glance.":"O que precisa de si hoje, de relance.",
+  "The week in numbers":"A semana em números",
+  "Seats filled, classes this week, players with a class and the waiting list. Tap a number to open its screen.":"Lugares ocupados, aulas da semana, jogadores com aula e a lista de espera. Toque num número para abrir o ecrã respetivo.",
+  "Today's classes, with the next one highlighted. Green seats mean full, red means nearly empty.":"As aulas de hoje, com a próxima destacada. Lugares a verde: cheia; a vermelho: quase vazia.",
+  "Everything worth a look, each with a button that takes you to where it is fixed.":"Tudo o que merece atenção, cada um com um botão que leva onde se resolve.",
+  "Where there is room in the week, day by day.":"Onde há espaço na semana, dia a dia.",
+  "Reading the week and moving classes.":"Ler a semana e mudar aulas.",
+  "The week":"A semana",
+  "Colour is the level, height is the length, the dots are the seats. Side-by-side cards are classes at the same time on different courts.":"A cor é o nível, a altura é a duração, os pontos são os lugares. Cartões lado a lado são aulas à mesma hora em campos diferentes.",
+  "A class":"Uma aula",
+  "Tap a class to see its players, add or remove someone, or move it to another time. On a computer you can also drag it.":"Toque numa aula para ver os jogadores, adicionar ou retirar alguém, ou mudá-la de hora. No computador também a pode arrastar.",
+  "Show only a level range, one coach, one length, or only classes with free seats.":"Mostre só um intervalo de níveis, um treinador, uma duração, ou só aulas com lugares livres.",
+  "Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.":"Clube, treinador, dia, hora, duração e nível. Se algo não encaixar, o Bandeja avisa antes de guardar.",
+  "From a phone call to a booked seat.":"De um telefonema a um lugar inscrito.",
+  "Name, level, club, how many classes a week, and the days and hours that work.":"Nome, nível, clube, quantas aulas por semana e os dias e horas possíveis.",
+  "Bandeja ranks the classes that fit, with a percentage and the reasons. The reasons let you disagree with the number.":"O Bandeja ordena as aulas que servem, com uma percentagem e as razões. As razões deixam-no discordar do número.",
+  "Book, or wait":"Inscrever, ou esperar",
+  "Book in one tap. Whatever cannot be placed goes to the waiting list, and Bandeja remembers what is still owed.":"Inscreva com um toque. O que não ficar colocado vai para a lista de espera, e o Bandeja lembra-se do que ainda falta.",
+  "Turning waiting players into new classes.":"Transformar quem espera em aulas novas.",
+  "When enough waiting players match in level and time, and a court and a coach are free, a class to open appears here. One tap opens it.":"Quando há jogadores à espera compatíveis em nível e horário, e um campo e um treinador livres, aparece aqui uma aula para abrir. Um toque abre-a.",
+  "The list":"A lista",
+  "Everyone still waiting, with what they want and when they can play.":"Todos os que ainda esperam, com o que querem e quando podem jogar.",
+  "Clubs, coaches and players":"Clubes, treinadores e jogadores",
+  "The people and places behind the week.":"As pessoas e os lugares por trás da semana.",
+  "Each club and how many courts the academy really uses there.":"Cada clube e quantos campos a academia realmente usa lá.",
+  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nome, certificação e clubes. Acrescente o email de entrada para que vejam só as suas aulas.",
+  "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Cole uma lista inteira de uma vez. Jogadores menores de 18 anos precisam de um encarregado de educação e do consentimento registado.",
+  "Every class in one list, to check or change quickly.":"Todas as aulas numa lista, para ver ou alterar depressa.",
+  "Your academy's rules":"As regras da academia",
+  "The settings every recommendation follows.":"As definições que todas as recomendações seguem.",
+  "The rules":"As regras",
+  "Level scale, tolerance, class size, lengths and what each coach grade may teach.":"Escala de níveis, tolerância, tamanho das aulas, durações e até que nível cada grau de treinador pode dar.",
+  "Change them":"Alterá-las",
+  "Level tolerance is the one to think about: at 1, a level 5 player is offered classes at 4, 5 and 6.":"A tolerância de nível é a que merece reflexão: com 1, um jogador de nível 5 vê aulas de 4, 5 e 6.",
+  "Help":"Ajuda",
+  "Feedback, the short tour, signing out.":"Sugestões, a visita rápida, sair.",
+  "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"Algo confuso, em falta ou que não funciona? Vai diretamente para quem constrói o Bandeja.",
+  "The short tour":"A visita rápida",
+  "Six slides on the main screens, any time.":"Seis passos pelos ecrãs principais, sempre que quiser.",
+  "Always one tap away, at the top.":"Sempre à distância de um toque, no topo.",
+  "Your academy is not fully set up yet.":"A sua academia ainda não está totalmente configurada.",
+  "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Escolha um capítulo: o Bandeja leva-o a cada ecrã e mostra as suas partes, uma de cada vez.",
+  "Start from the beginning":"Começar do início",
+  "{n} stop(s)":"{n} passo(s)",
+  "Download the guide (PDF)":"Descarregar o guia (PDF)",
+  "This part appears once your academy has some data.":"Esta parte aparece quando a academia tiver alguns dados.",
+  "Next chapter":"Capítulo seguinte",
+  "That's the whole guide. Well done!":"É o guia todo. Muito bem!",
   "Home":"Início",
   "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"O Início mostra como está a academia e o que precisa de si. Pode rever esta visita a qualquer momento em Gerir.",
   "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"A seguir, o Bandeja guia-o na configuração da academia, um passo real de cada vez. Pode rever esta visita a qualquer momento em Gerir.",
@@ -741,6 +800,55 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "Interactive Guided Tour":"Visita guiada interactiva",
+  "What needs you today, at a glance.":"Lo que necesita tu atención hoy, de un vistazo.",
+  "The week in numbers":"La semana en cifras",
+  "Seats filled, classes this week, players with a class and the waiting list. Tap a number to open its screen.":"Plazas ocupadas, clases de la semana, jugadores con clase y la lista de espera. Toca un número para abrir su pantalla.",
+  "Today's classes, with the next one highlighted. Green seats mean full, red means nearly empty.":"Las clases de hoy, con la próxima destacada. Plazas en verde: completa; en rojo: casi vacía.",
+  "Everything worth a look, each with a button that takes you to where it is fixed.":"Todo lo que merece atención, cada cosa con un botón que lleva a donde se resuelve.",
+  "Where there is room in the week, day by day.":"Dónde hay hueco en la semana, día a día.",
+  "Reading the week and moving classes.":"Leer la semana y mover clases.",
+  "The week":"La semana",
+  "Colour is the level, height is the length, the dots are the seats. Side-by-side cards are classes at the same time on different courts.":"El color es el nivel, la altura es la duración y los puntos son las plazas. Tarjetas una al lado de otra son clases a la misma hora en pistas distintas.",
+  "A class":"Una clase",
+  "Tap a class to see its players, add or remove someone, or move it to another time. On a computer you can also drag it.":"Toca una clase para ver sus jugadores, añadir o quitar a alguien o moverla de hora. En el ordenador también puedes arrastrarla.",
+  "Show only a level range, one coach, one length, or only classes with free seats.":"Muestra solo un rango de niveles, un entrenador, una duración o solo clases con plazas libres.",
+  "Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.":"Club, entrenador, día, hora, duración y nivel. Si algo no encaja, Bandeja te avisa antes de guardar.",
+  "From a phone call to a booked seat.":"De una llamada a una plaza reservada.",
+  "Name, level, club, how many classes a week, and the days and hours that work.":"Nombre, nivel, club, cuántas clases por semana y los días y horas que le van bien.",
+  "Bandeja ranks the classes that fit, with a percentage and the reasons. The reasons let you disagree with the number.":"Bandeja ordena las clases que encajan, con un porcentaje y los motivos. Los motivos te permiten discrepar del número.",
+  "Book, or wait":"Reservar o esperar",
+  "Book in one tap. Whatever cannot be placed goes to the waiting list, and Bandeja remembers what is still owed.":"Reserva con un toque. Lo que no se pueda colocar va a la lista de espera, y Bandeja recuerda lo que aún falta.",
+  "Turning waiting players into new classes.":"Convertir a quienes esperan en clases nuevas.",
+  "When enough waiting players match in level and time, and a court and a coach are free, a class to open appears here. One tap opens it.":"Cuando suficientes jugadores en espera coinciden en nivel y horario, y hay una pista y un entrenador libres, aparece aquí una clase para abrir. Un toque la abre.",
+  "The list":"La lista",
+  "Everyone still waiting, with what they want and when they can play.":"Todos los que aún esperan, con lo que quieren y cuándo pueden jugar.",
+  "Clubs, coaches and players":"Clubes, entrenadores y jugadores",
+  "The people and places behind the week.":"Las personas y los lugares detrás de la semana.",
+  "Each club and how many courts the academy really uses there.":"Cada club y cuántas pistas usa realmente la academia allí.",
+  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nombre, certificación y clubes. Añade su email de acceso para que vean solo sus clases.",
+  "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Pega una lista entera de una vez. Los jugadores menores de 18 años necesitan un tutor y su consentimiento registrado.",
+  "Every class in one list, to check or change quickly.":"Todas las clases en una lista, para revisar o cambiar rápido.",
+  "Your academy's rules":"Las reglas de la academia",
+  "The settings every recommendation follows.":"Los ajustes que siguen todas las recomendaciones.",
+  "The rules":"Las reglas",
+  "Level scale, tolerance, class size, lengths and what each coach grade may teach.":"Escala de niveles, tolerancia, tamaño de clase, duraciones y hasta qué nivel puede dar cada grado de entrenador.",
+  "Change them":"Cambiarlas",
+  "Level tolerance is the one to think about: at 1, a level 5 player is offered classes at 4, 5 and 6.":"La tolerancia de nivel es la que merece pensarse: con 1, a un jugador de nivel 5 se le ofrecen clases de 4, 5 y 6.",
+  "Help":"Ayuda",
+  "Feedback, the short tour, signing out.":"Comentarios, el recorrido rápido, cerrar sesión.",
+  "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"¿Algo confuso, que falta o que no funciona? Llega directamente a quienes desarrollan Bandeja.",
+  "The short tour":"El recorrido rápido",
+  "Six slides on the main screens, any time.":"Seis pasos por las pantallas principales, cuando quieras.",
+  "Always one tap away, at the top.":"Siempre a un toque, arriba.",
+  "Your academy is not fully set up yet.":"Tu academia aún no está configurada del todo.",
+  "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Elige un capítulo: Bandeja te lleva a cada pantalla y te muestra sus partes, una a una.",
+  "Start from the beginning":"Empezar desde el principio",
+  "{n} stop(s)":"{n} parada(s)",
+  "Download the guide (PDF)":"Descargar la guía (PDF)",
+  "This part appears once your academy has some data.":"Esta parte aparece cuando la academia tenga algunos datos.",
+  "Next chapter":"Siguiente capítulo",
+  "That's the whole guide. Well done!":"Esa es toda la guía. ¡Bien hecho!",
   "Home":"Inicio",
   "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"El Inicio muestra cómo va la academia y qué necesita de ti. Puedes volver a ver este recorrido cuando quieras desde Gestionar.",
   "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"A continuación, Bandeja te guía en la configuración de la academia, un paso real cada vez. Puedes volver a ver este recorrido cuando quieras desde Gestionar.",
@@ -1098,6 +1206,55 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "Interactive Guided Tour":"Visite guidée interactive",
+  "What needs you today, at a glance.":"Ce qui vous attend aujourd'hui, en un coup d'œil.",
+  "The week in numbers":"La semaine en chiffres",
+  "Seats filled, classes this week, players with a class and the waiting list. Tap a number to open its screen.":"Places occupées, cours de la semaine, joueurs inscrits et liste d'attente. Touchez un chiffre pour ouvrir son écran.",
+  "Today's classes, with the next one highlighted. Green seats mean full, red means nearly empty.":"Les cours du jour, le prochain mis en avant. Places en vert : complet ; en rouge : presque vide.",
+  "Everything worth a look, each with a button that takes you to where it is fixed.":"Tout ce qui mérite un coup d'œil, chacun avec un bouton qui mène là où ça se règle.",
+  "Where there is room in the week, day by day.":"Où il reste de la place dans la semaine, jour par jour.",
+  "Reading the week and moving classes.":"Lire la semaine et déplacer des cours.",
+  "The week":"La semaine",
+  "Colour is the level, height is the length, the dots are the seats. Side-by-side cards are classes at the same time on different courts.":"La couleur indique le niveau, la hauteur la durée, les points les places. Des cartes côte à côte sont des cours à la même heure sur des terrains différents.",
+  "A class":"Un cours",
+  "Tap a class to see its players, add or remove someone, or move it to another time. On a computer you can also drag it.":"Touchez un cours pour voir ses joueurs, en ajouter ou en retirer, ou le déplacer. Sur ordinateur, vous pouvez aussi le faire glisser.",
+  "Show only a level range, one coach, one length, or only classes with free seats.":"Affichez seulement une plage de niveaux, un entraîneur, une durée, ou les cours avec des places libres.",
+  "Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.":"Club, entraîneur, jour, heure, durée et niveau. Si quelque chose ne colle pas, Bandeja vous le dit avant d'enregistrer.",
+  "From a phone call to a booked seat.":"D'un appel à une place réservée.",
+  "Name, level, club, how many classes a week, and the days and hours that work.":"Nom, niveau, club, nombre de cours par semaine, et les jours et heures possibles.",
+  "Bandeja ranks the classes that fit, with a percentage and the reasons. The reasons let you disagree with the number.":"Bandeja classe les cours qui conviennent, avec un pourcentage et les raisons. Les raisons vous permettent de contester le chiffre.",
+  "Book, or wait":"Réserver, ou attendre",
+  "Book in one tap. Whatever cannot be placed goes to the waiting list, and Bandeja remembers what is still owed.":"Réservez en un geste. Ce qui ne peut pas être placé va en liste d'attente, et Bandeja se souvient de ce qui reste dû.",
+  "Turning waiting players into new classes.":"Transformer l'attente en nouveaux cours.",
+  "When enough waiting players match in level and time, and a court and a coach are free, a class to open appears here. One tap opens it.":"Quand assez de joueurs en attente correspondent en niveau et en horaire, et qu'un terrain et un entraîneur sont libres, un cours à ouvrir apparaît ici. Un geste l'ouvre.",
+  "The list":"La liste",
+  "Everyone still waiting, with what they want and when they can play.":"Tous ceux qui attendent encore, avec ce qu'ils veulent et quand ils peuvent jouer.",
+  "Clubs, coaches and players":"Clubs, entraîneurs et joueurs",
+  "The people and places behind the week.":"Les personnes et les lieux derrière la semaine.",
+  "Each club and how many courts the academy really uses there.":"Chaque club et le nombre de terrains que l'académie y utilise vraiment.",
+  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nom, certification et clubs. Ajoutez leur e-mail de connexion pour qu'ils ne voient que leurs cours.",
+  "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Collez toute une liste d'un coup. Les joueurs de moins de 18 ans ont besoin d'un responsable légal et d'un consentement enregistré.",
+  "Every class in one list, to check or change quickly.":"Tous les cours dans une liste, pour vérifier ou modifier vite.",
+  "Your academy's rules":"Les règles de l'académie",
+  "The settings every recommendation follows.":"Les réglages que suivent toutes les recommandations.",
+  "The rules":"Les règles",
+  "Level scale, tolerance, class size, lengths and what each coach grade may teach.":"Échelle de niveaux, tolérance, taille des cours, durées et jusqu'à quel niveau chaque grade d'entraîneur peut enseigner.",
+  "Change them":"Les modifier",
+  "Level tolerance is the one to think about: at 1, a level 5 player is offered classes at 4, 5 and 6.":"La tolérance de niveau est celle à bien choisir : à 1, un joueur de niveau 5 se voit proposer des cours de 4, 5 et 6.",
+  "Help":"Aide",
+  "Feedback, the short tour, signing out.":"Avis, la visite rapide, se déconnecter.",
+  "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"Quelque chose de confus, de manquant ou de cassé ? Cela va directement à l'équipe de Bandeja.",
+  "The short tour":"La visite rapide",
+  "Six slides on the main screens, any time.":"Six étapes sur les écrans principaux, à tout moment.",
+  "Always one tap away, at the top.":"Toujours à portée de main, en haut.",
+  "Your academy is not fully set up yet.":"Votre académie n'est pas encore entièrement configurée.",
+  "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Choisissez un chapitre : Bandeja vous emmène sur chaque écran et vous en montre les parties, une à une.",
+  "Start from the beginning":"Commencer depuis le début",
+  "{n} stop(s)":"{n} étape(s)",
+  "Download the guide (PDF)":"Télécharger le guide (PDF)",
+  "This part appears once your academy has some data.":"Cette partie apparaît dès que l'académie a quelques données.",
+  "Next chapter":"Chapitre suivant",
+  "That's the whole guide. Well done!":"C'est tout le guide. Bravo !",
   "Home":"Accueil",
   "Home shows how the academy is doing and what needs you. You can reopen this tour any time from Manage.":"L'Accueil montre comment va l'académie et ce qui a besoin de vous. Vous pouvez revoir cette visite à tout moment depuis Gérer.",
   "Next, Bandeja guides you through setting up the academy, one real step at a time. You can reopen this tour any time from Manage.":"Ensuite, Bandeja vous guide dans la configuration de l'académie, une vraie étape à la fois. Vous pouvez revoir cette visite à tout moment depuis Gérer.",
@@ -2152,6 +2309,11 @@ A.tourNext=function(){
 A.tourBack=function(){ if(TOUR&&TOUR.i>0){ TOUR.i--; tourRender(); } };
 A.tourSkip=function(){ tourEnd(); };
 document.addEventListener("keydown",function(ev){
+  if(GUIDE&&!document.getElementById("modalRoot").innerHTML){
+    if(ev.key==="Escape"){ ev.preventDefault(); return A.guideClose(); }
+    if(ev.key==="ArrowRight") return A.guideNext();
+    if(ev.key==="ArrowLeft") return A.guideBack();
+  }
   if(!TOUR) return;
   if(ev.key==="Escape"){ ev.preventDefault(); tourEnd(); }
   else if(ev.key==="ArrowRight") A.tourNext();
@@ -3038,6 +3200,159 @@ A.onbSkip=function(){
 };
 A.onbExit=function(){ onbFinish(false); UI.view="home"; render(); };
 
+/* ─────────── interactive guided tour (Manage › guide) ───────────
+   The user guide, inside the app. Each chapter walks over the real screens
+   stop by stop: the card explains, the part it is about pulses, and the
+   person can try it right there. Chapters adapt to the role: coaches do not
+   get Place or Waiting list, read-only users skip stops about buttons they
+   do not have. Finished chapters are remembered per browser. */
+var GUIDE=null;
+function guideChapters(){
+  var all=[
+    {key:"home", title:t("Home"), desc:t("What needs you today, at a glance."), stops:[
+      {view:"home", target:".kpis", title:t("The week in numbers"),
+       text:t("Seats filled, classes this week, players with a class and the waiting list. Tap a number to open its screen.")},
+      {view:"home", target:".hgrid .hcard:nth-child(1)", title:t("Today"),
+       text:t("Today's classes, with the next one highlighted. Green seats mean full, red means nearly empty.")},
+      {view:"home", target:".hgrid .hcard:nth-child(2)", title:t("Needs attention"),
+       text:t("Everything worth a look, each with a button that takes you to where it is fixed.")},
+      {view:"home", target:".hgrid .hcard:nth-child(3)", title:t("Seats filled by day"),
+       text:t("Where there is room in the week, day by day.")}]},
+    {key:"calendar", title:t("Calendar"), desc:t("Reading the week and moving classes."), stops:[
+      {view:"calendar", target:".cal, .daystrip", title:t("The week"),
+       text:t("Colour is the level, height is the length, the dots are the seats. Side-by-side cards are classes at the same time on different courts.")},
+      {view:"calendar", target:".ev, .daycard", title:t("A class"),
+       text:t("Tap a class to see its players, add or remove someone, or move it to another time. On a computer you can also drag it.")},
+      {view:"calendar", target:'[data-act="toggleFilters"]', title:t("Filters"),
+       text:t("Show only a level range, one coach, one length, or only classes with free seats.")},
+      {view:"calendar", target:'[data-act="newClass"]', write:true, title:t("New class"),
+       text:t("Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.")}]},
+    {key:"place", title:t("Place a player"), desc:t("From a phone call to a booked seat."), writer:true, stops:[
+      {view:"place", target:"#ppName", title:t("Who is joining?"),
+       text:t("Name, level, club, how many classes a week, and the days and hours that work.")},
+      {view:"place", target:'[data-act="ppSearch"]', title:t("Find matching classes"),
+       text:t("Bandeja ranks the classes that fit, with a percentage and the reasons. The reasons let you disagree with the number.")},
+      {view:"place", target:null, title:t("Book, or wait"),
+       text:t("Book in one tap. Whatever cannot be placed goes to the waiting list, and Bandeja remembers what is still owed.")}]},
+    {key:"waitlist", title:t("Waiting list"), desc:t("Turning waiting players into new classes."), writer:true, stops:[
+      {view:"waitlist", target:"main h3", title:t("Classes waiting to happen"),
+       text:t("When enough waiting players match in level and time, and a court and a coach are free, a class to open appears here. One tap opens it.")},
+      {view:"waitlist", target:'.stackwrap, [data-act="newRequest"]', title:t("The list"),
+       text:t("Everyone still waiting, with what they want and when they can play.")}]},
+    {key:"people", title:t("Clubs, coaches and players"), desc:t("The people and places behind the week."), stops:[
+      {view:"manage", sub:"venues", target:'[data-act="newVenue"]', write:true, title:t("Clubs"),
+       text:t("Each club and how many courts the academy really uses there.")},
+      {view:"manage", sub:"coaches", target:'[data-act="newCoach"]', write:true, title:t("Coaches"),
+       text:t("Name, certification and clubs. Add their sign-in email so they see only their own classes.")},
+      {view:"manage", sub:"players", target:'[data-act="importPlayers"], #plist, main .wrap .sub + div', title:t("Players"),
+       text:t("Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.")},
+      {view:"manage", sub:"classes", target:".stackwrap", title:t("Classes"),
+       text:t("Every class in one list, to check or change quickly.")}]},
+    {key:"rules", title:t("Your academy's rules"), desc:t("The settings every recommendation follows."), stops:[
+      {view:"manage", sub:"academy", target:".gset", title:t("The rules"),
+       text:t("Level scale, tolerance, class size, lengths and what each coach grade may teach.")},
+      {view:"manage", sub:"academy", target:'[data-act="editAcademy"]', write:true, title:t("Change them"),
+       text:t("Level tolerance is the one to think about: at 1, a level 5 player is offered classes at 4, 5 and 6.")}]},
+    {key:"help", title:t("Help"), desc:t("Feedback, the short tour, signing out."), stops:[
+      {view:"manage", sub:"academy", target:'[data-act="feedback"]', title:t("Send feedback"),
+       text:t("Something confusing, missing or broken? It goes straight to the people building Bandeja.")},
+      {view:"manage", sub:"academy", target:'[data-act="tourStart"]', title:t("The short tour"),
+       text:t("Six slides on the main screens, any time.")},
+      {view:"manage", sub:"academy", target:"#signOutBtn", title:t("Sign out"),
+       text:t("Always one tap away, at the top.")}]}
+  ];
+  var tabs=tabsFor().map(function(x){return x[0];});
+  return all.filter(function(c){ return !(c.writer&&(READONLY||COACH_MODE)); }).map(function(c){
+    var stops=c.stops.filter(function(s){ return !(s.write&&READONLY)&&tabs.indexOf(s.view)>=0; });
+    return Object.assign({},c,{stops:stops});
+  }).filter(function(c){ return c.stops.length; });
+}
+function guideSeen(){ try{ return JSON.parse(recall("bandeja.guide")||"[]"); }catch(e){ return []; } }
+function firstVisible(sel){
+  if(!sel) return null;
+  var list=document.querySelectorAll(sel);
+  for(var i=0;i<list.length;i++){ var r=list[i].getBoundingClientRect(); if(r.width>0&&r.height>0) return list[i]; }
+  return null;
+}
+function viewGuide(){
+  var seen=guideSeen(), ch=guideChapters();
+  var setup=(!READONLY&&!onbSteps().every(function(s){return s.done();}))
+    ? '<div class="note warn mb"><div><b>'+t("Guided setup")+'</b> — '+t("Your academy is not fully set up yet.")+
+      ' <button class="btn sm honey" data-act="onbStart">'+t("Continue guided setup")+'</button></div></div>' : '';
+  return '<div class="row mb" style="justify-content:space-between;align-items:flex-end">'+
+      '<div><h3 style="font-size:21px">'+t("Interactive Guided Tour")+'</h3>'+
+      '<div class="muted small">'+t("Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.")+'</div></div>'+
+      '<button class="btn primary" data-act="guideStart" data-id="0">▶ '+t("Start from the beginning")+'</button></div>'+
+    setup+
+    '<div class="gchapters">'+ch.map(function(c,i){
+      var done=seen.indexOf(c.key)>=0;
+      return '<button class="gch'+(done?' done':'')+'" data-act="guideStart" data-id="'+i+'">'+
+        '<span class="gnum">'+(done?'✓':(i+1))+'</span>'+
+        '<span class="grow"><b>'+esc(c.title)+'</b><span class="small muted">'+esc(c.desc)+'</span></span>'+
+        '<span class="tiny muted">'+t("{n} stop(s)",{n:c.stops.length})+'</span></button>';
+    }).join("")+'</div>'+
+    (LANG==="pt"?'<div class="mt"><a class="btn sm" style="text-decoration:none" href="./guia/Bandeja-Guia.pdf" target="_blank" rel="noopener">⬇ '+t("Download the guide (PDF)")+'</a></div>':'');
+}
+function guideGo(){
+  var c=guideChapters()[GUIDE.c], s=c.stops[GUIDE.i];
+  closeModal();
+  UI.view=s.view; if(s.sub) UI.sub=s.sub;
+  render();
+  var el=firstVisible(s.target);
+  if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"});
+}
+/* runs after every render: the highlight survives redraws, the card stays */
+function guideSync(){
+  var root=document.getElementById("guideRoot");
+  if(!root) return;
+  if(!GUIDE){ root.innerHTML=""; return; }
+  var ch=guideChapters(), c=ch[GUIDE.c], s=c&&c.stops[GUIDE.i];
+  if(!s){ GUIDE=null; root.innerHTML=""; return; }
+  Array.prototype.forEach.call(document.querySelectorAll(".guidehi"),function(e){e.classList.remove("guidehi");});
+  var here=(UI.view===s.view)&&(!s.sub||UI.sub===s.sub);
+  var el=here?firstVisible(s.target):null;
+  if(el) el.classList.add("guidehi");
+  var last=GUIDE.i===c.stops.length-1, lastCh=GUIDE.c===ch.length-1;
+  root.innerHTML='<div class="ocard gcard2" role="dialog" aria-live="polite" aria-labelledby="guideTitle">'+
+    '<div class="tdots" aria-hidden="true">'+c.stops.map(function(x,i){return '<i class="'+(i===GUIDE.i?"on":i<GUIDE.i?"done":"")+'"></i>';}).join("")+'</div>'+
+    '<div class="tiny muted">'+esc(c.title)+' · '+t("Step {a} of {b}",{a:GUIDE.i+1,b:c.stops.length})+'</div>'+
+    '<h3 id="guideTitle" style="font-size:20px;margin-top:2px">'+s.title+'</h3>'+
+    '<p style="margin:6px 0 0">'+s.text+'</p>'+
+    (here&&s.target&&!el?'<p class="tiny muted" style="margin:6px 0 0">'+t("This part appears once your academy has some data.")+'</p>':'')+
+    '<div class="row mt" style="justify-content:space-between">'+
+      '<button class="btn icon" data-act="guideClose">'+t("Close")+'</button>'+
+      '<span class="row" style="gap:8px">'+
+        (here?'':'<button class="btn" data-act="guideShow">'+t("Show me where")+'</button>')+
+        (GUIDE.i>0?'<button class="btn" data-act="guideBack">'+t("Back")+'</button>':'')+
+        '<button class="btn honey" data-act="guideNext" id="guideNext">'+
+          (!last?t("Next"):lastCh?t("Done"):t("Next chapter")+' →')+'</button>'+
+      '</span></div></div>';
+}
+function guideMarkSeen(key){
+  var seen=guideSeen(); if(seen.indexOf(key)<0){ seen.push(key); remember("bandeja.guide",JSON.stringify(seen)); }
+}
+function guideEnd(){
+  GUIDE=null;
+  Array.prototype.forEach.call(document.querySelectorAll(".guidehi"),function(e){e.classList.remove("guidehi");});
+  UI.view="manage"; UI.sub="guide"; render();
+}
+A.guideStart=function(i){
+  if(TOUR) tourEnd();
+  if(ONB) onbFinish(false);
+  GUIDE={c:+i||0,i:0}; guideGo();
+};
+A.guideNext=function(){
+  if(!GUIDE) return;
+  var ch=guideChapters(), c=ch[GUIDE.c];
+  if(GUIDE.i<c.stops.length-1){ GUIDE.i++; return guideGo(); }
+  guideMarkSeen(c.key);
+  if(GUIDE.c<ch.length-1){ GUIDE={c:GUIDE.c+1,i:0}; return guideGo(); }
+  toast(t("That's the whole guide. Well done!")); guideEnd();
+};
+A.guideBack=function(){ if(GUIDE&&GUIDE.i>0){ GUIDE.i--; guideGo(); } };
+A.guideShow=function(){ if(GUIDE) guideGo(); };
+A.guideClose=function(){ guideEnd(); };
+
 /* ─────────── render ─────────── */
 function render(){
   FORM_CACHE=null;
@@ -3059,6 +3374,7 @@ function render(){
   else if(UI.view==="waitlist") v.innerHTML=viewWaitlist();
   else v.innerHTML=viewManage();
   onbSync();
+  guideSync();
 }
 /* id, desktop label, phone label, icon path */
 var TABS=[
@@ -3306,7 +3622,7 @@ function viewWaitlist(){
 }
 
 function viewManage(){
-  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"]];
+  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["guide","Interactive Guided Tour"]];
   var h='<div class="sub">'+subs.map(function(s){return '<button class="'+(UI.sub===s[0]?"on":"")+'" data-act="sub" data-id="'+s[0]+'">'+t(s[1])+'</button>';}).join("")+'</div>';
   var r=rules();
 
@@ -3347,6 +3663,7 @@ function viewManage(){
     '</div>';
     return h;
   }
+  if(UI.sub==="guide") return h+viewGuide();
   if(UI.sub==="venues"){
     h+=crudHead(t("Clubs"),"newVenue",t("New club"));
     h+= S.venues.length? S.venues.map(function(v){

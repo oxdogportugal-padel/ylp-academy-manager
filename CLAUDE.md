@@ -112,6 +112,13 @@ resumes from Home or after a reload. An action that navigates after saving
 must leave navigation alone while `ONB` is running. `tests/browser/home.js`
 walks the whole setup through the real screens.
 
+**The guide lives in the app too.** Gerir › Visita guiada interativa
+(`guideChapters`) walks the real screens stop by stop, mirroring
+`manual/build_pt.py`. A new screen or a renamed control needs its stop
+updated; stops about write actions carry `write:true` so read-only users skip
+them. After rebuilding the PDF, copy it to `client/guia/Bandeja-Guia.pdf`,
+which is what the in-app download serves.
+
 **Nothing renders before sign-in.** The planner and the operator console stay
 behind the gate until the API has answered `session`. There is one sign-in
 page, the planner's; the console (`/admin/`, `client/admin/index.html`)

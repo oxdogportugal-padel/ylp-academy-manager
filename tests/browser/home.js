@@ -134,6 +134,55 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   ok('"Finish later" puts it away; Home offers to continue', !(await shown(p,'.ocard')) && /configuração guiada/i.test(await p.locator('.hero').innerText()));
   await p.context().close();
 
+  console.log('\ninteractive guided tour, under Gerir');
+  p=await page(SEED);
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  await p.locator('#tabs [data-id="manage"]').click(); await sleep(150);
+  await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
+  ok('Gerir has "Visita guiada interativa"', /Visita guiada interativa/.test(await p.locator('.sub [data-id="guide"]').innerText()));
+  ok('seven chapters for an owner', await p.locator('.gch').count()===7);
+  ok('the PDF can be downloaded', (await p.locator('a[href$="Bandeja-Guia.pdf"]').count())===1);
+  await p.screenshot({path:`${OUT}/guide-menu.png`});
+  await p.locator('.gch').first().click(); await sleep(500);
+  const g=async()=>p.evaluate(()=>({title:(document.querySelector('#guideTitle')||{}).textContent,
+    view:(document.querySelector('#tabs .on')||{dataset:{}}).dataset.id,
+    hi:(()=>{const e=document.querySelector('.guidehi'); return e?e.className:'';})()}));
+  let st=await g();
+  ok('chapter 1 opens Home and points at the numbers', st.title==='A semana em números' && st.view==='home' && /kpis/.test(st.hi), st);
+  await p.screenshot({path:`${OUT}/guide-stop.png`});
+  await p.locator('#guideNext').click(); await sleep(300);
+  st=await g();
+  ok('Next moves to the next part', st.title==='Hoje' && /hcard/.test(st.hi), st);
+  await p.locator('[data-act="guideBack"]').click(); await sleep(300);
+  ok('Back goes back', (await g()).title==='A semana em números');
+  for(let i=0;i<4;i++){ await p.locator('#guideNext').click(); await sleep(250); }
+  st=await g();
+  ok('the end of a chapter leads into the next one, on its own screen', st.title==='A semana' && st.view==='calendar' && /cal/.test(st.hi), st);
+  await p.keyboard.press('Escape'); await sleep(250);
+  ok('Escape closes it and returns to the chapter list', !(await shown(p,'.gcard2')) && await shown(p,'.gchapters'));
+  ok('the finished chapter is ticked', (await p.locator('.gch.done').count())===1 && /✓/.test(await p.locator('.gch').first().innerText()));
+  await p.locator('.gch').nth(3).click(); await sleep(400);
+  ok('any chapter can be opened directly', (await g()).view==='waitlist');
+  await p.locator('[data-act="guideClose"]').click(); await sleep(200);
+  ok('no page errors', p.errs.length===0, p.errs);
+  await p.context().close();
+
+  p=await page(SEED+'window.__API.mode.role="viewer";');
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
+  const vch=await p.locator('.gch b').allInnerTexts();
+  ok('a viewer gets no Place or Waiting list chapters', !vch.some(x=>/Colocar|Lista de espera/.test(x)) && vch.length===5, vch);
+  ok('and the calendar chapter skips "New class"', /3 passos/.test(await p.locator('.gch',{hasText:'Calendário'}).innerText()));
+  await p.context().close();
+
+  p=await page('');
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
+  ok('an unfinished setup is offered from the guide too', await p.locator('.note [data-act="onbStart"]').count()===1);
+  await p.locator('.gch').first().click(); await sleep(400);
+  ok('on an empty academy a missing part is explained, not left blank', /aparece quando a academia tiver alguns dados/.test(await p.locator('.gcard2').innerText()));
+  await p.context().close();
+
   console.log(`${pass} passed, ${fail} failed`);
   await browser.close(); srv.close(); process.exit(fail?1:0);
 })();

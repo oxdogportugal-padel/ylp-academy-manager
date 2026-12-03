@@ -122,4 +122,4 @@ Open the repository's **Actions** tab: the run tests, then deploys.
 
 The zip uploads used so far remain a fallback: the function folder with
 `node_modules`, and the `client` folder's `index.html`, `admin.html`,
-`404.html`, `admin/index.html` and `app/index.html`.
+`404.html`, `admin/index.html`, `app/index.html` and `guia/Bandeja-Guia.pdf`.

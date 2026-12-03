@@ -200,7 +200,9 @@ the real buttons and moves on when each step is done. Navigation has icons
 and a Home tab; the header figures moved to Home. The Portuguese guide,
 `manual/Bandeja-Guia.pdf`, covers all of this: `LANG_UI=pt node
 manual/shots.js` then `python3 manual/build_pt.py`. The English
-`Bandeja-Guide.pdf` still shows the November screens.
+`Bandeja-Guide.pdf` still shows the November screens. The same guide is
+interactive inside the app, under Gerir › Visita guiada interativa, with the
+PDF downloadable from there (`client/guia/`).
 
 ## Still outstanding
 

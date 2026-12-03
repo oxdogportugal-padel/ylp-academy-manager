@@ -18,7 +18,7 @@ const re = /\bt\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')/g;
 let m;
 while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1] : m[2].replace(/"/g, '\\"')) + '"'));
 /* keys that reach t() through a variable rather than a literal */
-['Home', 'Calendar', 'Place a player', 'Place', 'Waiting list', 'Waiting', 'Manage',
+['Home', 'Calendar', 'Place a player', 'Interactive Guided Tour', 'Place', 'Waiting list', 'Waiting', 'Manage',
  'Academy', 'Clubs', 'Coaches', 'Players', 'Classes',
  'Player', 'Level', 'Club', 'Wants', 'Booked', 'Availability', 'Day', 'Time', 'Seats', 'Coach',
  'save', 'delete',
