@@ -204,6 +204,16 @@ manual/shots.js` then `python3 manual/build_pt.py`. The English
 interactive inside the app, under Gerir › Visita guiada interativa, with the
 PDF downloadable from there (`client/guia/`).
 
+- **Dated sessions (December 2026).** The calendar shows real weeks (‹ › and
+  back to today). Opening a class opens one dated session: the coach or office
+  marks Here / No-show / Excused ("Everyone here" in one tap; coaches only in
+  their own classes), can cancel just that day, and sees make-up guests.
+  Make-up classes are owed per the academy rule, listed at the top of the
+  waiting list with "Find a session" (free seat, level within tolerance, before
+  expiry). Holidays and club closures are under Gerir › Dias fechados. Server:
+  `sessions.js` (pure) plus the `attendance`, `closure`, `closure/delete`,
+  `makeup/book|unbook|delete` endpoints. Three new tables, Development only.
+
 ## Still outstanding
 
 1. **Portuguese edition of the guide** — the screenshots can already be
@@ -211,7 +221,8 @@ PDF downloadable from there (`client/guia/`).
 2. **Promote to Production** — a console action, not a CLI one — and change
    both `ZAID` and `APP_URL` at the top of `functions/api/index.js`. `APP_URL`
    is where invitations send people after they set a password; without it they
-   land on the empty project domain.
+   land on the empty project domain. Create `Closures`, `Attendance` and
+   `Makeups` there first (`docs/catalyst-schema.md`), App User revoked.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

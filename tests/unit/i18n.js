@@ -19,7 +19,12 @@ let m;
 while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1] : m[2].replace(/"/g, '\\"')) + '"'));
 /* keys that reach t() through a variable rather than a literal */
 ['Home', 'Calendar', 'Place a player', 'Interactive Guided Tour', 'Place', 'Waiting list', 'Waiting', 'Manage',
- 'Academy', 'Clubs', 'Coaches', 'Players', 'Classes',
+ 'Academy', 'Clubs', 'Coaches', 'Players', 'Classes', 'Closed days',
+ /* MARK_LABEL, MARK_HINT, MAKEUP_RULE_LABEL */
+ 'Here', 'No-show', 'Excused', 'Came to the session', 'Did not come and did not let us know', 'Let us know in advance',
+ 'Only when the player lets us know', 'For any absence', 'Never',
+ /* REFUSAL */
+ 'No seat left in that session.', 'This make-up class has expired.', 'That session has already happened.', 'This make-up class is already booked.', 'The player is already in that session.', 'That date is not a day this class runs.', 'A closure can cover at most a year.',
  'Player', 'Level', 'Club', 'Wants', 'Booked', 'Availability', 'Day', 'Time', 'Seats', 'Coach',
  'save', 'delete',
  /* STEP_LABEL: the opening steps named when the splash stalls */

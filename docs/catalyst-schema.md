@@ -31,6 +31,13 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Requests | `5361000000048360` |
 | RequestWindows | `5361000000048719` |
 | CourtAllocations | `5361000000049116` |
+| Closures | `5361000000097024` |
+| Attendance | `5361000000100005` |
+| Makeups | `5361000000099009` |
+
+`Closures`, `Attendance` and `Makeups` (dated sessions, December 2026) exist in
+Development only so far; create them in Production with the same columns when
+promoting. As on every table, App User permissions are revoked on all three.
 
 Every table also carries the four Catalyst system columns: `ROWID` (primary
 key), `CREATORID`, `CREATEDTIME`, `MODIFIEDTIME`.
@@ -113,6 +120,38 @@ Courts int req
 
 Court time as a contract, not a building. No rows for a club means the whole
 club is available all week.
+
+### Dated sessions
+
+A class is the weekly template; a *session* is one date of it. Dates are
+stored as **int YYYYMMDD** (20261209): ZCQL compares them as numbers (checked
+with a probe row), and the API sends them to the browser as `"2026-12-09"`.
+Weekday 0 is Monday, as in `Classes.DayOfWeek`. The pure helpers live in
+`functions/api/sessions.js`.
+
+**Closures** — AcademyId bigint req indexed · ClubId bigint · ClassId bigint ·
+FromDate int req · ToDate int req indexed · Reason varchar(255) · OwesMakeup int
+
+Scope: `ClassId` set → that class only (one cancelled session is a one-day
+closure); else `ClubId` set → every class at that club; neither → the whole
+academy. `OwesMakeup` 1 means the players of each affected session are owed a
+make-up.
+
+**Attendance** — AcademyId bigint req indexed · ClassId bigint req indexed ·
+SessionDate int req indexed · PlayerId bigint req · Status varchar(20) req
+(`present` | `absent` | `excused`) · MarkedBy varchar(255)
+
+**Makeups** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+FromClassId bigint · FromDate int req indexed · Reason varchar(20) req
+(`absent` | `excused` | `cancelled`) · ClosureId bigint · Status varchar(20)
+req (`open` | `booked`) · ToClassId bigint · ToDate int · ExpiresOn int
+
+One row per session owed. Whether an absence earns one is the academy setting
+`makeupOnAbsence` (`excused` default, `any`, `none`); `makeupValidDays`
+(default 30) sets `ExpiresOn`. A booked make-up takes a seat in that session:
+seats that day = capacity − roster + roster players marked away − guests.
+Column descriptions were left empty: Create_Column refused descriptions
+containing `|` or `=`.
 
 ## Seeded
 

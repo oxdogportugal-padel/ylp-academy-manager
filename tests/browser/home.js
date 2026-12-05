@@ -140,7 +140,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.locator('#tabs [data-id="manage"]').click(); await sleep(150);
   await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
   ok('Gerir has "Visita guiada interativa"', /Visita guiada interativa/.test(await p.locator('.sub [data-id="guide"]').innerText()));
-  ok('seven chapters for an owner', await p.locator('.gch').count()===7);
+  ok('eight chapters for an owner', await p.locator('.gch').count()===8);
   ok('the PDF can be downloaded', (await p.locator('a[href$="Bandeja-Guia.pdf"]').count())===1);
   await p.screenshot({path:`${OUT}/guide-menu.png`});
   await p.locator('.gch').first().click(); await sleep(500);
@@ -161,7 +161,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.keyboard.press('Escape'); await sleep(250);
   ok('Escape closes it and returns to the chapter list', !(await shown(p,'.gcard2')) && await shown(p,'.gchapters'));
   ok('the finished chapter is ticked', (await p.locator('.gch.done').count())===1 && /✓/.test(await p.locator('.gch').first().innerText()));
-  await p.locator('.gch').nth(3).click(); await sleep(400);
+  await p.locator('.gch').nth(4).click(); await sleep(400);
   ok('any chapter can be opened directly', (await g()).view==='waitlist');
   await p.locator('[data-act="guideClose"]').click(); await sleep(200);
   ok('no page errors', p.errs.length===0, p.errs);
@@ -171,7 +171,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
   await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
   const vch=await p.locator('.gch b').allInnerTexts();
-  ok('a viewer gets no Place or Waiting list chapters', !vch.some(x=>/Colocar|Lista de espera/.test(x)) && vch.length===5, vch);
+  ok('a viewer gets no Place or Waiting list chapters', !vch.some(x=>/Colocar|Lista de espera/.test(x)) && vch.length===6, vch);
   ok('and the calendar chapter skips "New class"', /3 passos/.test(await p.locator('.gch',{hasText:'Calendário'}).innerText()));
   await p.context().close();
 

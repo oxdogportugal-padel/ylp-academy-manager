@@ -132,6 +132,7 @@ only forward old or slash-less addresses to `/admin/`.
 ```
 functions/api/        Advanced I/O function — HTTP handlers
   matching-engine.js  pure domain logic (do not add imports)
+  sessions.js         pure date/attendance/make-up rules (no imports either)
   repository.js       tenant-scoped Data Store access — the security boundary
   setup.js            applies schema.sql; idempotent, safe to re-run
 client/
@@ -147,8 +148,16 @@ schema.sql            source of truth for the schema
   allowed). Levels are opinions that change — write to `player_levels` on every
   change, never just overwrite.
 - **Classes** are weekly recurring slots: weekday, start time, duration, level,
-  seats. Dated occurrences (attendance, cancellations, make-ups) are a later
-  layer and not in the POC.
+  seats. A **session** is one date of a class. Attendance (`Attendance`),
+  cancellations and holidays (`Closures`: one class, one club or the whole
+  academy over a date range) and make-up classes (`Makeups`) hang off sessions.
+  Dates are int YYYYMMDD in the Data Store and "YYYY-MM-DD" in the browser.
+  Whether an absence earns a make-up and how long it lasts are academy settings
+  (`makeupOnAbsence`, `makeupValidDays`); a cancellation decides it per closure.
+  Make-ups are computed by the server, so the planner's session actions go
+  through `act()` (api, then reload) rather than `put`. Coaches may write
+  attendance for their own classes only (`coachOwns`) — the one write a
+  read-only role makes; everything else in sessions is owner/coordinator.
 - **A player fits a class** when the level gap is within tolerance and a seat is
   free. Ranking then weighs time-window match, how close the current group's
   average level is, and seats left.

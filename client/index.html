@@ -550,6 +550,36 @@ body.gated, body.gated #gate{background:var(--gate)}
   table.stack tr{border-radius:var(--r)}
 }
 @media (prefers-reduced-motion: reduce){.kpi,.btn,.qa,.inp{transition:none}.kpi:hover{transform:none}}
+
+/* ── Dated sessions: week navigation, attendance, cancelled days, make-ups ── */
+.weeknav{display:inline-flex;align-items:center;gap:4px;margin-right:6px}
+.weeknav .wklabel{min-width:132px;font-weight:600}
+.dnum{font-weight:500;color:var(--ink2)}
+.today .dnum{color:var(--brandInk)}
+.daystrip button .dnum{display:block;font-size:12px}
+.daystrip button.istoday:not(.on){border-color:var(--brand)}
+.daystrip button.on .dnum{color:inherit;opacity:.8}
+.sess{margin-top:14px;padding:12px 14px;border-radius:var(--r);background:var(--sunken);border:1px solid var(--line)}
+.sesshead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sesshead .grow{font-weight:700}
+.prow{flex-wrap:wrap}
+.prow.guest{background:var(--honeyBg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:none;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;padding:6px 9px;min-height:34px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button.present.on{background:var(--turfBg);color:var(--turfInk)}
+.seg button.absent.on{background:var(--alertBg);color:var(--alertInk)}
+.seg button.excused.on{background:var(--honeyBg);color:var(--honeyInk)}
+@media (max-width:560px){ .seg button span{display:none} .seg button{padding:6px 11px} }
+.check{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-weight:500}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand)}
+.ev.closed,.daycard.closed{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 6px,transparent 6px 12px)!important;opacity:.55;filter:grayscale(.6)}
+.ev.closed i,.daycard.closed .tiny{font-weight:700}
+.hrow.shut{opacity:.6}
+.hrow.shut b{text-decoration:line-through}
+.mkrow{flex-wrap:wrap;gap:8px}
+.mkrow .grow{min-width:180px}
 </style>
 </head>
 <body class="gated">
@@ -606,6 +636,125 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "No seat left in that session.":"Já não há lugar nessa sessão.",
+  "This make-up class has expired.":"Esta aula de compensação já expirou.",
+  "That session has already happened.":"Essa sessão já aconteceu.",
+  "This make-up class is already booked.":"Esta aula de compensação já está marcada.",
+  "The player is already in that session.":"O jogador já está nessa sessão.",
+  "That date is not a day this class runs.":"Nessa data esta aula não acontece.",
+  "A closure can cover at most a year.":"Um fecho pode durar no máximo um ano.",
+  "Make-up classes":"Aulas de compensação",
+  "A missed session earns a make-up":"Uma falta dá direito a compensação",
+  "Days to use it":"Dias para a usar",
+  "Cancelled sessions are decided one by one, when you cancel them.":"Nas sessões canceladas decide-se caso a caso, ao cancelar.",
+  "Delete this class?":"Apagar esta aula?",
+  "Every {day}":"Todas as {day}",
+  "make-up":"compensação",
+  "Take back":"Desmarcar",
+  "Delete class":"Apagar aula",
+  "Cancelled":"Cancelada",
+  "Attendance taken":"Presenças marcadas",
+  "{n} session(s) this week without attendance":"Sessões esta semana sem presenças: {n}",
+  "Take it":"Marcar",
+  "{n} make-up class(es) to book":"{n} aula(s) de compensação por marcar",
+  "Attendance and make-ups":"Presenças e compensações",
+  "Who came, cancelled sessions and the classes owed.":"Quem veio, sessões canceladas e as aulas em dívida.",
+  "Real dates":"Datas reais",
+  "The calendar shows a real week. Use the arrows to go forward or back; tap the week to come back to today.":"O calendário mostra uma semana real. Use as setas para avançar ou recuar; toque na semana para voltar a hoje.",
+  "Taking attendance":"Marcar presenças",
+  "Open a class: each player has Here, No-show and Excused. “Everyone here” marks the rest in one tap. Coaches can do it from their phone.":"Abra uma aula: cada jogador tem Presente, Faltou e Avisou. “Todos presentes” marca os restantes num toque. Os treinadores podem fazê-lo no telemóvel.",
+  "Cancelling one session":"Cancelar uma sessão",
+  "In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.":"Na mesma janela, “Cancelar esta sessão” cancela só esse dia e pode dar aos jogadores uma aula de compensação.",
+  "What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.":"O que está em dívida e até quando. “Procurar sessão” lista as sessões com lugar livre ao nível do jogador; um toque marca.",
+  "Closed days":"Dias fechados",
+  "Holidays or a club closed for works: every session in those days shows as cancelled.":"Férias ou um clube em obras: todas as sessões nesses dias aparecem como canceladas.",
+  "Always one tap away.":"Sempre à distância de um toque.",
+  "{n} class(es)":"{n} aula(s)",
+  "{n} days":"{n} dias",
+  "This week":"Esta semana",
+  "Next week":"Próxima semana",
+  "Last week":"Semana passada",
+  "Week":"Semana",
+  "Previous week":"Semana anterior",
+  "Back to this week":"Voltar a esta semana",
+  "Past":"Passada",
+  "Upcoming":"Próxima",
+  "This session is cancelled.":"Esta sessão está cancelada.",
+  "{club} is closed.":"{club} está fechado.",
+  "The academy is closed.":"A academia está fechada.",
+  "Its players are owed a make-up class.":"Os jogadores têm direito a uma aula de compensação.",
+  "Undo the cancellation":"Anular o cancelamento",
+  "Closed days are managed in Manage › Closed days.":"Os dias fechados gerem-se em Gerir › Dias fechados.",
+  "{a} of {b} seat(s) taken that day":"{a} de {b} lugar(es) ocupados nesse dia",
+  "{n} make-up(s)":"Compensações: {n}",
+  "Everyone here":"Todos presentes",
+  "Who came is marked on the day. Before it, you can note who has let you know they will miss it.":"Quem veio marca-se no próprio dia. Antes, pode registar quem avisou que vai faltar.",
+  "Cancel this session":"Cancelar esta sessão",
+  "Attendance":"Presenças",
+  "Who came is marked on the day itself.":"Quem veio marca-se no próprio dia.",
+  "Everyone is already marked.":"Já estão todos marcados.",
+  "Make-up class owed: it is on the waiting list.":"Aula de compensação em dívida: está na lista de espera.",
+  "The make-up class it had earned was taken back.":"A aula de compensação que tinha ganho foi retirada.",
+  "Attendance saved.":"Presenças guardadas.",
+  "Cancel this session?":"Cancelar esta sessão?",
+  "Only this day. The class carries on the other weeks.":"Só este dia. A aula continua nas outras semanas.",
+  "Reason (optional)":"Motivo (opcional)",
+  "e.g. coach ill, rain, court repairs":"ex.: treinador doente, chuva, obras no campo",
+  "The {n} player(s) of this class are owed a make-up class":"O(s) {n} jogador(es) desta aula tem direito a compensação",
+  "Cancel the session":"Cancelar a sessão",
+  "Session cancelled. {n} make-up class(es) owed.":"Sessão cancelada. {n} aula(s) de compensação em dívida.",
+  "Session cancelled.":"Sessão cancelada.",
+  "Reopened. {n} unused make-up class(es) withdrawn.":"Reaberta. {n} aula(s) de compensação por usar retirada(s).",
+  "Reopened.":"Reaberta.",
+  "let us know":"avisou",
+  "did not come":"faltou",
+  "session cancelled":"sessão cancelada",
+  "Missed {date}":"Faltou a {date}",
+  "Booked: {date}":"Marcada: {date}",
+  "Use by {date}":"Usar até {date}",
+  "Find a session":"Procurar sessão",
+  "Not owed after all":"Afinal não é devida",
+  "Owed for sessions a player missed or that were cancelled. Book each into a session with a free seat at their level.":"Devidas por sessões a que o jogador faltou ou que foram canceladas. Marque cada uma numa sessão com lugar livre ao seu nível.",
+  "{n} make-up class(es) expired unused.":"Aulas de compensação expiradas sem uso: {n}.",
+  "Make-up class for {name}":"Aula de compensação para {name}",
+  "Sessions with a free seat at level {a}–{b}, until {date}.":"Sessões com lugar livre no nível {a}–{b}, até {date}.",
+  "{n} seat(s) free":"{n} lugar(es) livre(s)",
+  "No session with a free seat at this level in the next four weeks.":"Nenhuma sessão com lugar livre neste nível nas próximas quatro semanas.",
+  "Make-up class booked.":"Aula de compensação marcada.",
+  "Booking taken back. The make-up class is owed again.":"Marcação desfeita. A aula de compensação volta a estar em dívida.",
+  "Not owed after all?":"Afinal não é devida?",
+  "{name} will no longer be owed this make-up class.":"{name} deixa de ter direito a esta aula de compensação.",
+  "Removed.":"Removida.",
+  "one session":"uma sessão",
+  "Whole academy":"Toda a academia",
+  "make-ups owed":"compensações devidas",
+  "Reopen":"Reabrir",
+  "New closure":"Novo fecho",
+  "Holidays, a club closed for works, a cancelled session. Closed sessions show as cancelled in the calendar and take no attendance or make-ups.":"Férias, um clube em obras, uma sessão cancelada. As sessões fechadas aparecem canceladas no calendário e não levam presenças nem compensações.",
+  "No closed days ahead.":"Sem dias fechados à vista.",
+  "Recent":"Recentes",
+  "From":"De",
+  "To (inclusive)":"Até (inclusive)",
+  "What closes":"O que fecha",
+  "e.g. Christmas holidays":"ex.: férias de Natal",
+  "Players are owed a make-up class for each session missed":"Os jogadores têm direito a compensação por cada sessão perdida",
+  "Usually off for holidays already in the price, on for closures the academy did not plan.":"Normalmente desligado para férias já incluídas no preço, ligado para fechos que a academia não planeou.",
+  "Close these days":"Fechar estes dias",
+  "Check the dates.":"Verifique as datas.",
+  "Closed. {n} make-up class(es) owed.":"Fechado. {n} aula(s) de compensação em dívida.",
+  "Closed.":"Fechado.",
+  "{n} booked make-up(s) need a new session.":"Compensações marcadas que precisam de nova sessão: {n}.",
+  "Reopen these days?":"Reabrir estes dias?",
+  "Sessions in this period happen again. Make-up classes it owed and nobody booked are withdrawn.":"As sessões neste período voltam a acontecer. As compensações devidas e não marcadas são retiradas.",
+  "Here":"Presente",
+  "No-show":"Faltou",
+  "Excused":"Avisou",
+  "Came to the session":"Veio à sessão",
+  "Did not come and did not let us know":"Não veio e não avisou",
+  "Let us know in advance":"Avisou com antecedência",
+  "Only when the player lets us know":"Só quando o jogador avisa",
+  "For any absence":"Por qualquer falta",
+  "Never":"Nunca",
   "Interactive Guided Tour":"Visita guiada interativa",
   "What needs you today, at a glance.":"O que precisa de si hoje, de relance.",
   "The week in numbers":"A semana em números",
@@ -646,7 +795,6 @@ var I18N={
   "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"Algo confuso, em falta ou que não funciona? Vai diretamente para quem constrói o Bandeja.",
   "The short tour":"A visita rápida",
   "Six slides on the main screens, any time.":"Seis passos pelos ecrãs principais, sempre que quiser.",
-  "Always one tap away, at the top.":"Sempre à distância de um toque, no topo.",
   "Your academy is not fully set up yet.":"A sua academia ainda não está totalmente configurada.",
   "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Escolha um capítulo: o Bandeja leva-o a cada ecrã e mostra as suas partes, uma de cada vez.",
   "Start from the beginning":"Começar do início",
@@ -850,7 +998,6 @@ var I18N={
   "Seats (blank = academy default {n})":"Lugares (vazio = padrão da academia, {n})",
   "Class level":"Nível da aula",
   "Press Save again to schedule it anyway.":"Carregue de novo em Guardar para a marcar mesmo assim.",
-  "Cancel this class?":"Cancelar esta aula?",
   "{day} {time}, {n} player(s) will lose their seat.":"{day} {time}: {n} jogador(es) fica(m) sem lugar.",
   "Players":"Jogadores",
   "{a} of {b}":"{a} de {b}",
@@ -860,7 +1007,6 @@ var I18N={
   "Accepts levels {a}–{b}.":"Aceita níveis {a}–{b}.",
   "Move to…":"Mudar para…",
   "Class":"Aula",
-  "Cancel class":"Cancelar aula",
   "Edit":"Editar",
   "Done":"Concluído",
   "Move this class":"Mudar esta aula",
@@ -1012,6 +1158,125 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "No seat left in that session.":"No queda plaza en esa sesión.",
+  "This make-up class has expired.":"Esta clase de recuperación ha caducado.",
+  "That session has already happened.":"Esa sesión ya se celebró.",
+  "This make-up class is already booked.":"Esta clase de recuperación ya está reservada.",
+  "The player is already in that session.":"El jugador ya está en esa sesión.",
+  "That date is not a day this class runs.":"Esa fecha no es un día de esta clase.",
+  "A closure can cover at most a year.":"Un cierre puede durar como máximo un año.",
+  "Make-up classes":"Clases de recuperación",
+  "A missed session earns a make-up":"Una falta da derecho a recuperación",
+  "Days to use it":"Días para usarla",
+  "Cancelled sessions are decided one by one, when you cancel them.":"En las sesiones canceladas se decide una a una, al cancelarlas.",
+  "Delete this class?":"¿Eliminar esta clase?",
+  "Every {day}":"Todos los {day}",
+  "make-up":"recuperación",
+  "Take back":"Anular",
+  "Delete class":"Eliminar clase",
+  "Cancelled":"Cancelada",
+  "Attendance taken":"Asistencia registrada",
+  "{n} session(s) this week without attendance":"{n} sesión(es) esta semana sin asistencia",
+  "Take it":"Marcar",
+  "{n} make-up class(es) to book":"{n} clase(s) de recuperación por reservar",
+  "Attendance and make-ups":"Asistencia y recuperaciones",
+  "Who came, cancelled sessions and the classes owed.":"Quién vino, sesiones canceladas y las clases debidas.",
+  "Real dates":"Fechas reales",
+  "The calendar shows a real week. Use the arrows to go forward or back; tap the week to come back to today.":"El calendario muestra una semana real. Use las flechas para avanzar o retroceder; toque la semana para volver a hoy.",
+  "Taking attendance":"Registrar asistencia",
+  "Open a class: each player has Here, No-show and Excused. “Everyone here” marks the rest in one tap. Coaches can do it from their phone.":"Abra una clase: cada jugador tiene Presente, No vino y Avisó. “Todos presentes” marca al resto de un toque. Los entrenadores pueden hacerlo desde el móvil.",
+  "Cancelling one session":"Cancelar una sesión",
+  "In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.":"En la misma ventana, “Cancelar esta sesión” cancela solo ese día y puede dar a sus jugadores una clase de recuperación.",
+  "What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.":"Lo que se debe y hasta cuándo. “Buscar sesión” lista las sesiones con plaza libre al nivel del jugador; un toque la reserva.",
+  "Closed days":"Días cerrados",
+  "Holidays or a club closed for works: every session in those days shows as cancelled.":"Vacaciones o un club en obras: todas las sesiones de esos días aparecen como canceladas.",
+  "Always one tap away.":"Siempre a un toque.",
+  "{n} class(es)":"{n} clase(s)",
+  "{n} days":"{n} días",
+  "This week":"Esta semana",
+  "Next week":"Próxima semana",
+  "Last week":"Semana pasada",
+  "Week":"Semana",
+  "Previous week":"Semana anterior",
+  "Back to this week":"Volver a esta semana",
+  "Past":"Pasada",
+  "Upcoming":"Próxima",
+  "This session is cancelled.":"Esta sesión está cancelada.",
+  "{club} is closed.":"{club} está cerrado.",
+  "The academy is closed.":"La academia está cerrada.",
+  "Its players are owed a make-up class.":"Sus jugadores tienen derecho a una clase de recuperación.",
+  "Undo the cancellation":"Deshacer la cancelación",
+  "Closed days are managed in Manage › Closed days.":"Los días cerrados se gestionan en Gestionar › Días cerrados.",
+  "{a} of {b} seat(s) taken that day":"{a} de {b} plaza(s) ocupadas ese día",
+  "{n} make-up(s)":"{n} recuperación(es)",
+  "Everyone here":"Todos presentes",
+  "Who came is marked on the day. Before it, you can note who has let you know they will miss it.":"Quién vino se marca el mismo día. Antes, puede anotar quién avisó de que faltará.",
+  "Cancel this session":"Cancelar esta sesión",
+  "Attendance":"Asistencia",
+  "Who came is marked on the day itself.":"Quién vino se marca el mismo día.",
+  "Everyone is already marked.":"Ya están todos marcados.",
+  "Make-up class owed: it is on the waiting list.":"Clase de recuperación debida: está en la lista de espera.",
+  "The make-up class it had earned was taken back.":"Se retiró la clase de recuperación que había ganado.",
+  "Attendance saved.":"Asistencia guardada.",
+  "Cancel this session?":"¿Cancelar esta sesión?",
+  "Only this day. The class carries on the other weeks.":"Solo este día. La clase sigue las demás semanas.",
+  "Reason (optional)":"Motivo (opcional)",
+  "e.g. coach ill, rain, court repairs":"p. ej.: entrenador enfermo, lluvia, obras en la pista",
+  "The {n} player(s) of this class are owed a make-up class":"Los {n} jugador(es) de esta clase tienen derecho a recuperación",
+  "Cancel the session":"Cancelar la sesión",
+  "Session cancelled. {n} make-up class(es) owed.":"Sesión cancelada. {n} clase(s) de recuperación debidas.",
+  "Session cancelled.":"Sesión cancelada.",
+  "Reopened. {n} unused make-up class(es) withdrawn.":"Reabierta. {n} clase(s) de recuperación sin usar retirada(s).",
+  "Reopened.":"Reabierta.",
+  "let us know":"avisó",
+  "did not come":"no vino",
+  "session cancelled":"sesión cancelada",
+  "Missed {date}":"Faltó el {date}",
+  "Booked: {date}":"Reservada: {date}",
+  "Use by {date}":"Usar antes del {date}",
+  "Find a session":"Buscar sesión",
+  "Not owed after all":"Al final no se debe",
+  "Owed for sessions a player missed or that were cancelled. Book each into a session with a free seat at their level.":"Debidas por sesiones a las que el jugador faltó o que se cancelaron. Reserve cada una en una sesión con plaza libre a su nivel.",
+  "{n} make-up class(es) expired unused.":"{n} clase(s) de recuperación caducada(s) sin usar.",
+  "Make-up class for {name}":"Clase de recuperación para {name}",
+  "Sessions with a free seat at level {a}–{b}, until {date}.":"Sesiones con plaza libre en nivel {a}–{b}, hasta el {date}.",
+  "{n} seat(s) free":"{n} plaza(s) libre(s)",
+  "No session with a free seat at this level in the next four weeks.":"Ninguna sesión con plaza libre a este nivel en las próximas cuatro semanas.",
+  "Make-up class booked.":"Clase de recuperación reservada.",
+  "Booking taken back. The make-up class is owed again.":"Reserva anulada. La clase de recuperación vuelve a deberse.",
+  "Not owed after all?":"¿Al final no se debe?",
+  "{name} will no longer be owed this make-up class.":"{name} dejará de tener derecho a esta clase de recuperación.",
+  "Removed.":"Eliminada.",
+  "one session":"una sesión",
+  "Whole academy":"Toda la academia",
+  "make-ups owed":"recuperaciones debidas",
+  "Reopen":"Reabrir",
+  "New closure":"Nuevo cierre",
+  "Holidays, a club closed for works, a cancelled session. Closed sessions show as cancelled in the calendar and take no attendance or make-ups.":"Vacaciones, un club en obras, una sesión cancelada. Las sesiones cerradas aparecen canceladas en el calendario y no llevan asistencia ni recuperaciones.",
+  "No closed days ahead.":"No hay días cerrados próximamente.",
+  "Recent":"Recientes",
+  "From":"Desde",
+  "To (inclusive)":"Hasta (incluido)",
+  "What closes":"Qué cierra",
+  "e.g. Christmas holidays":"p. ej.: vacaciones de Navidad",
+  "Players are owed a make-up class for each session missed":"Los jugadores tienen derecho a recuperación por cada sesión perdida",
+  "Usually off for holidays already in the price, on for closures the academy did not plan.":"Normalmente desactivado para vacaciones ya incluidas en el precio, activado para cierres que la academia no planeó.",
+  "Close these days":"Cerrar estos días",
+  "Check the dates.":"Revise las fechas.",
+  "Closed. {n} make-up class(es) owed.":"Cerrado. {n} clase(s) de recuperación debidas.",
+  "Closed.":"Cerrado.",
+  "{n} booked make-up(s) need a new session.":"{n} recuperación(es) reservada(s) necesita(n) nueva sesión.",
+  "Reopen these days?":"¿Reabrir estos días?",
+  "Sessions in this period happen again. Make-up classes it owed and nobody booked are withdrawn.":"Las sesiones de este periodo vuelven a celebrarse. Se retiran las recuperaciones debidas sin reservar.",
+  "Here":"Presente",
+  "No-show":"No vino",
+  "Excused":"Avisó",
+  "Came to the session":"Vino a la sesión",
+  "Did not come and did not let us know":"No vino y no avisó",
+  "Let us know in advance":"Avisó con antelación",
+  "Only when the player lets us know":"Solo cuando el jugador avisa",
+  "For any absence":"Por cualquier falta",
+  "Never":"Nunca",
   "Interactive Guided Tour":"Visita guiada interactiva",
   "What needs you today, at a glance.":"Lo que necesita tu atención hoy, de un vistazo.",
   "The week in numbers":"La semana en cifras",
@@ -1052,7 +1317,6 @@ var I18N={
   "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"¿Algo confuso, que falta o que no funciona? Llega directamente a quienes desarrollan Bandeja.",
   "The short tour":"El recorrido rápido",
   "Six slides on the main screens, any time.":"Seis pasos por las pantallas principales, cuando quieras.",
-  "Always one tap away, at the top.":"Siempre a un toque, arriba.",
   "Your academy is not fully set up yet.":"Tu academia aún no está configurada del todo.",
   "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Elige un capítulo: Bandeja te lleva a cada pantalla y te muestra sus partes, una a una.",
   "Start from the beginning":"Empezar desde el principio",
@@ -1256,7 +1520,6 @@ var I18N={
   "Seats (blank = academy default {n})":"Plazas (vacío = valor de la academia, {n})",
   "Class level":"Nivel de la clase",
   "Press Save again to schedule it anyway.":"Pulsa Guardar otra vez para programarla igualmente.",
-  "Cancel this class?":"¿Cancelar esta clase?",
   "{day} {time}, {n} player(s) will lose their seat.":"{day} {time}: {n} jugador(es) se queda(n) sin plaza.",
   "Players":"Jugadores",
   "{a} of {b}":"{a} de {b}",
@@ -1266,7 +1529,6 @@ var I18N={
   "Accepts levels {a}–{b}.":"Admite niveles {a}–{b}.",
   "Move to…":"Mover a…",
   "Class":"Clase",
-  "Cancel class":"Cancelar clase",
   "Edit":"Editar",
   "Done":"Hecho",
   "Move this class":"Mover esta clase",
@@ -1418,6 +1680,125 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "No seat left in that session.":"Plus de place dans cette séance.",
+  "This make-up class has expired.":"Ce rattrapage a expiré.",
+  "That session has already happened.":"Cette séance a déjà eu lieu.",
+  "This make-up class is already booked.":"Ce rattrapage est déjà réservé.",
+  "The player is already in that session.":"Le joueur est déjà dans cette séance.",
+  "That date is not a day this class runs.":"Ce cours n'a pas lieu à cette date.",
+  "A closure can cover at most a year.":"Une fermeture peut durer au plus un an.",
+  "Make-up classes":"Cours de rattrapage",
+  "A missed session earns a make-up":"Une absence donne droit à un rattrapage",
+  "Days to use it":"Jours pour l'utiliser",
+  "Cancelled sessions are decided one by one, when you cancel them.":"Pour les séances annulées, on décide au cas par cas, en les annulant.",
+  "Delete this class?":"Supprimer ce cours ?",
+  "Every {day}":"Chaque {day}",
+  "make-up":"rattrapage",
+  "Take back":"Annuler la réservation",
+  "Delete class":"Supprimer le cours",
+  "Cancelled":"Annulé",
+  "Attendance taken":"Présences notées",
+  "{n} session(s) this week without attendance":"{n} séance(s) cette semaine sans présences",
+  "Take it":"Noter",
+  "{n} make-up class(es) to book":"{n} cours de rattrapage à réserver",
+  "Attendance and make-ups":"Présences et rattrapages",
+  "Who came, cancelled sessions and the classes owed.":"Qui est venu, les séances annulées et les cours dus.",
+  "Real dates":"Dates réelles",
+  "The calendar shows a real week. Use the arrows to go forward or back; tap the week to come back to today.":"Le calendrier montre une vraie semaine. Utilisez les flèches pour avancer ou reculer ; touchez la semaine pour revenir à aujourd'hui.",
+  "Taking attendance":"Noter les présences",
+  "Open a class: each player has Here, No-show and Excused. “Everyone here” marks the rest in one tap. Coaches can do it from their phone.":"Ouvrez un cours : chaque joueur a Présent, Absent et Excusé. « Tous présents » marque les autres d'un geste. Les entraîneurs peuvent le faire depuis leur téléphone.",
+  "Cancelling one session":"Annuler une séance",
+  "In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.":"Dans la même fenêtre, « Annuler cette séance » n'annule que ce jour-là et peut devoir un rattrapage à ses joueurs.",
+  "What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.":"Ce qui est dû, et jusqu'à quand. « Trouver une séance » liste les séances avec une place libre au niveau du joueur ; un geste la réserve.",
+  "Closed days":"Jours de fermeture",
+  "Holidays or a club closed for works: every session in those days shows as cancelled.":"Vacances ou club en travaux : toutes les séances de ces jours-là apparaissent annulées.",
+  "Always one tap away.":"Toujours à portée de main.",
+  "{n} class(es)":"{n} cours",
+  "{n} days":"{n} jours",
+  "This week":"Cette semaine",
+  "Next week":"Semaine prochaine",
+  "Last week":"Semaine dernière",
+  "Week":"Semaine",
+  "Previous week":"Semaine précédente",
+  "Back to this week":"Revenir à cette semaine",
+  "Past":"Passée",
+  "Upcoming":"À venir",
+  "This session is cancelled.":"Cette séance est annulée.",
+  "{club} is closed.":"{club} est fermé.",
+  "The academy is closed.":"L'académie est fermée.",
+  "Its players are owed a make-up class.":"Ses joueurs ont droit à un cours de rattrapage.",
+  "Undo the cancellation":"Annuler l'annulation",
+  "Closed days are managed in Manage › Closed days.":"Les jours de fermeture se gèrent dans Gérer › Jours de fermeture.",
+  "{a} of {b} seat(s) taken that day":"{a} sur {b} place(s) prises ce jour-là",
+  "{n} make-up(s)":"{n} rattrapage(s)",
+  "Everyone here":"Tous présents",
+  "Who came is marked on the day. Before it, you can note who has let you know they will miss it.":"Les présences se notent le jour même. Avant, vous pouvez noter qui a prévenu de son absence.",
+  "Cancel this session":"Annuler cette séance",
+  "Attendance":"Présences",
+  "Who came is marked on the day itself.":"Les présences se notent le jour même.",
+  "Everyone is already marked.":"Tout le monde est déjà noté.",
+  "Make-up class owed: it is on the waiting list.":"Cours de rattrapage dû : il est dans la liste d'attente.",
+  "The make-up class it had earned was taken back.":"Le cours de rattrapage gagné a été retiré.",
+  "Attendance saved.":"Présences enregistrées.",
+  "Cancel this session?":"Annuler cette séance ?",
+  "Only this day. The class carries on the other weeks.":"Seulement ce jour-là. Le cours continue les autres semaines.",
+  "Reason (optional)":"Motif (facultatif)",
+  "e.g. coach ill, rain, court repairs":"ex. : entraîneur malade, pluie, travaux sur le terrain",
+  "The {n} player(s) of this class are owed a make-up class":"Le(s) {n} joueur(s) de ce cours ont droit à un rattrapage",
+  "Cancel the session":"Annuler la séance",
+  "Session cancelled. {n} make-up class(es) owed.":"Séance annulée. {n} cours de rattrapage dû(s).",
+  "Session cancelled.":"Séance annulée.",
+  "Reopened. {n} unused make-up class(es) withdrawn.":"Rouverte. {n} rattrapage(s) non utilisé(s) retiré(s).",
+  "Reopened.":"Rouverte.",
+  "let us know":"a prévenu",
+  "did not come":"n'est pas venu",
+  "session cancelled":"séance annulée",
+  "Missed {date}":"Manqué le {date}",
+  "Booked: {date}":"Réservé : {date}",
+  "Use by {date}":"À utiliser avant le {date}",
+  "Find a session":"Trouver une séance",
+  "Not owed after all":"Finalement pas dû",
+  "Owed for sessions a player missed or that were cancelled. Book each into a session with a free seat at their level.":"Dus pour des séances manquées ou annulées. Réservez chacun dans une séance avec une place libre à son niveau.",
+  "{n} make-up class(es) expired unused.":"{n} rattrapage(s) expiré(s) sans être utilisé(s).",
+  "Make-up class for {name}":"Cours de rattrapage pour {name}",
+  "Sessions with a free seat at level {a}–{b}, until {date}.":"Séances avec une place libre au niveau {a}–{b}, jusqu'au {date}.",
+  "{n} seat(s) free":"{n} place(s) libre(s)",
+  "No session with a free seat at this level in the next four weeks.":"Aucune séance avec une place libre à ce niveau dans les quatre prochaines semaines.",
+  "Make-up class booked.":"Cours de rattrapage réservé.",
+  "Booking taken back. The make-up class is owed again.":"Réservation annulée. Le rattrapage est de nouveau dû.",
+  "Not owed after all?":"Finalement pas dû ?",
+  "{name} will no longer be owed this make-up class.":"{name} n'aura plus droit à ce rattrapage.",
+  "Removed.":"Supprimé.",
+  "one session":"une séance",
+  "Whole academy":"Toute l'académie",
+  "make-ups owed":"rattrapages dus",
+  "Reopen":"Rouvrir",
+  "New closure":"Nouvelle fermeture",
+  "Holidays, a club closed for works, a cancelled session. Closed sessions show as cancelled in the calendar and take no attendance or make-ups.":"Vacances, club en travaux, séance annulée. Les séances fermées apparaissent annulées dans le calendrier et ne prennent ni présences ni rattrapages.",
+  "No closed days ahead.":"Aucun jour de fermeture à venir.",
+  "Recent":"Récents",
+  "From":"Du",
+  "To (inclusive)":"Au (inclus)",
+  "What closes":"Ce qui ferme",
+  "e.g. Christmas holidays":"ex. : vacances de Noël",
+  "Players are owed a make-up class for each session missed":"Les joueurs ont droit à un rattrapage pour chaque séance manquée",
+  "Usually off for holidays already in the price, on for closures the academy did not plan.":"En général désactivé pour les vacances déjà comprises dans le prix, activé pour les fermetures imprévues.",
+  "Close these days":"Fermer ces jours",
+  "Check the dates.":"Vérifiez les dates.",
+  "Closed. {n} make-up class(es) owed.":"Fermé. {n} cours de rattrapage dû(s).",
+  "Closed.":"Fermé.",
+  "{n} booked make-up(s) need a new session.":"{n} rattrapage(s) réservé(s) doi(ven)t trouver une nouvelle séance.",
+  "Reopen these days?":"Rouvrir ces jours ?",
+  "Sessions in this period happen again. Make-up classes it owed and nobody booked are withdrawn.":"Les séances de cette période ont de nouveau lieu. Les rattrapages dus et non réservés sont retirés.",
+  "Here":"Présent",
+  "No-show":"Absent",
+  "Excused":"Excusé",
+  "Came to the session":"Est venu à la séance",
+  "Did not come and did not let us know":"N'est pas venu et n'a pas prévenu",
+  "Let us know in advance":"A prévenu à l'avance",
+  "Only when the player lets us know":"Seulement si le joueur prévient",
+  "For any absence":"Pour toute absence",
+  "Never":"Jamais",
   "Interactive Guided Tour":"Visite guidée interactive",
   "What needs you today, at a glance.":"Ce qui vous attend aujourd'hui, en un coup d'œil.",
   "The week in numbers":"La semaine en chiffres",
@@ -1458,7 +1839,6 @@ var I18N={
   "Something confusing, missing or broken? It goes straight to the people building Bandeja.":"Quelque chose de confus, de manquant ou de cassé ? Cela va directement à l'équipe de Bandeja.",
   "The short tour":"La visite rapide",
   "Six slides on the main screens, any time.":"Six étapes sur les écrans principaux, à tout moment.",
-  "Always one tap away, at the top.":"Toujours à portée de main, en haut.",
   "Your academy is not fully set up yet.":"Votre académie n'est pas encore entièrement configurée.",
   "Pick a chapter: Bandeja takes you to each screen and shows you its parts, one at a time.":"Choisissez un chapitre : Bandeja vous emmène sur chaque écran et vous en montre les parties, une à une.",
   "Start from the beginning":"Commencer depuis le début",
@@ -1662,7 +2042,6 @@ var I18N={
   "Seats (blank = academy default {n})":"Places (vide = valeur de l'académie, {n})",
   "Class level":"Niveau du cours",
   "Press Save again to schedule it anyway.":"Appuyez à nouveau sur Enregistrer pour le programmer quand même.",
-  "Cancel this class?":"Annuler ce cours ?",
   "{day} {time}, {n} player(s) will lose their seat.":"{day} {time} : {n} joueur(s) perd(ent) sa place.",
   "Players":"Joueurs",
   "{a} of {b}":"{a} sur {b}",
@@ -1672,7 +2051,6 @@ var I18N={
   "Accepts levels {a}–{b}.":"Accepte les niveaux {a}–{b}.",
   "Move to…":"Déplacer vers…",
   "Class":"Cours",
-  "Cancel class":"Annuler le cours",
   "Edit":"Modifier",
   "Done":"Terminé",
   "Move this class":"Déplacer ce cours",
@@ -1858,8 +2236,9 @@ var DEFAULT_RULES={
 
 /* ─────────── state ─────────── */
 var S={ academy:{name:"My Padel Academy", rules:clone(DEFAULT_RULES)},
-        venues:[], coaches:[], players:[], classes:[], requests:[] };
-var UI={ view:"home", sub:"academy", venueId:null, day:0, showFilters:false,
+        venues:[], coaches:[], players:[], classes:[], requests:[],
+        today:"", closures:[], attendance:[], makeups:[] };
+var UI={ view:"home", sub:"academy", venueId:null, day:(new Date().getDay()+6)%7, week:0, showFilters:false,
          filters:{minLvl:null,maxLvl:null,coachId:"",duration:"",onlyFree:false} };
 var storage="off", booted=false;
 var A={};          /* actions, keyed by data-act */
@@ -2171,9 +2550,13 @@ function applyData(d){
     S.academy={ name:d.academy.name, rules:d.academy.rules||{} };
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
+    S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[];
+    COACH_ID=d.coachId||null;
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
     if(d.academy.language && d.academy.language!==LANG){ setLang(d.academy.language); remember("bandeja.lang",LANG); }
     storage="on"; banner(null); render();
+    /* a class dialog open on a session follows what the server now says */
+    if(DETAIL&&document.getElementById("modalBox")&&byId(S.classes,DETAIL.id)) classDetail(DETAIL.id,DETAIL.date);
 }
 /* Every 30 s (and on returning to the tab): one cheap question — has the
    academy changed? — and a full reload only if it has. Every 5 minutes a full
@@ -2269,11 +2652,12 @@ var IS_OPERATOR=false, ME="", NAME="", ACTING=false;
    regardless; this only keeps the buttons that would fail out of sight. */
 var READONLY=false;
 /* A coach sees only their own classes; the server sends nothing else. */
-var COACH_MODE=false, COACH_UNLINKED=false;
+var COACH_MODE=false, COACH_UNLINKED=false, COACH_ID=null;
 function tabsFor(){ return COACH_MODE?TABS.filter(function(x){return x[0]==="home"||x[0]==="calendar"||x[0]==="manage";}):TABS; }
 var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoach","newPlayer","editPlayer","delPlayer",
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
-  "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy"];
+  "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
+  "cancelSession","reopenSession","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure"];
 (function(){
   var st=document.createElement("style");
   st.textContent=WRITE_ACTS.map(function(a){return 'body.readonly [data-act="'+a+'"]';}).join(",")+
@@ -2578,7 +2962,7 @@ function toast(msg,undoFn){
 
 /* ─────────── modal ─────────── */
 var modalSave=null;
-function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;onbSync();}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;DETAIL=null;onbSync();}
 function openModal(title,bodyHtml,footHtml,onSave){
   modalSave=onSave||null;
   document.getElementById("modalRoot").innerHTML=
@@ -2650,7 +3034,14 @@ A.editAcademy=function(){
       fNum("acC1",t("Coach L1 teaches up to"),r.coachCertification[1],0,20,1)+
       fNum("acC2",t("Coach L2 teaches up to"),r.coachCertification[2],0,20,1)+
       fNum("acC3",t("Coach L3 teaches up to"),r.coachCertification[3],0,20,1)+
-    '</div>',
+    '</div>'+
+    '<h4 style="margin:6px 0 10px">'+t("Make-up classes")+'</h4>'+
+    '<div class="grid g2">'+
+      fSel("acMkRule",t("A missed session earns a make-up"),sessRules().onAbsence,
+        ["excused","any","none"].map(function(x){return {v:x,t:t(MAKEUP_RULE_LABEL[x])};}))+
+      fNum("acMkDays",t("Days to use it"),sessRules().validDays,1,365,1)+
+    '</div>'+
+    '<div class="tiny muted">'+t("Cancelled sessions are decided one by one, when you cancel them.")+'</div>',
     footCS(),
     function(){
       var durs=mval("acDur").split(/[,\s]+/).map(function(x){return parseInt(x,10);}).filter(function(x){return x>0;});
@@ -2663,7 +3054,8 @@ A.editAcademy=function(){
         rules:{levelMin:min,levelMax:max,levelTolerance:mnum("acTol"),classCapacity:cap,
           durations:durs,minPlayersToOpen:mp,newClassDuration:durs.indexOf(90)>=0?90:durs[0],
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
-          allowUncertifiedCoach:false}});
+          allowUncertifiedCoach:false,
+          makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30)))}});
       closeModal();
     });
 };
@@ -2811,33 +3203,42 @@ function classForm(k){
 }
 A.delClass=function(id){
   var k=byId(S.classes,id);
-  confirmBox(t("Cancel this class?"),t("{day} {time}, {n} player(s) will lose their seat.",{day:DAYF[k.day],time:k.start,n:(k.playerIds||[]).length}),function(){
+  confirmBox(t("Delete this class?"),t("{day} {time}, {n} player(s) will lose their seat.",{day:DAYF[k.day],time:k.start,n:(k.playerIds||[]).length}),function(){
     drop("classes",id); closeModal();
   });
 };
-A.openClassDetail=function(id){ classDetail(id); };
-function classDetail(id){
+A.openClassDetail=function(id,el){ classDetail(id,el&&el.dataset&&el.dataset.date); };
+function classDetail(id,date){
   var k=byId(S.classes,id); if(!k)return;
+  if(!date||dDay(date)!==k.day) date=(DETAIL&&DETAIL.id===id&&DETAIL.date)||nextDate(k);
   var co=byId(S.coaches,k.coachId), v=byId(S.venues,k.venueId);
   var roster=(k.playerIds||[]).map(function(i){return byId(S.players,i);}).filter(Boolean);
-  var free=capOf(k)-roster.length, r=rules();
+  var free=capOf(k)-roster.length, r=rules(), closed=!!closureOf(k,date);
+  var guests=closed?[]:guestsOf(k,date);
   var body=
     '<div class="row" style="justify-content:space-between"><div>'+
       '<h3 style="font-size:26px">'+k.start+'–'+hhmm(endOf(k))+'</h3>'+
-      '<div class="muted small">'+DAYF[k.day]+' · '+k.duration+' min · '+esc(v?v.name:"—")+' · '+esc(co?co.name:"—")+'</div>'+
+      '<div class="muted small">'+t("Every {day}",{day:DAYF[k.day]})+' · '+k.duration+' min · '+esc(v?v.name:"—")+' · '+esc(co?co.name:"—")+'</div>'+
     '</div>'+lvlTag(k.level,38)+'</div>'+
+    sessionPanel(k,date)+
     '<div class="row mt" style="justify-content:space-between"><b>'+t("Players")+'</b><span class="muted small">'+t("{a} of {b}",{a:roster.length,b:capOf(k)})+'</span></div>'+
     '<div class="mt">'+
-      roster.map(function(p){return '<div class="listrow">'+lvlTag(p.level,22)+'<span class="grow">'+esc(p.name)+'</span>'+
+      roster.map(function(p){return '<div class="listrow prow">'+lvlTag(p.level,22)+'<span class="grow">'+esc(p.name)+'</span>'+
+        (closed?'':markSeg(k,date,p.id,false))+
         '<button class="btn icon" data-act="unenrol" data-id="'+k.id+'" data-p="'+p.id+'" title="'+t("Remove")+'">✕</button></div>';}).join("")+
+      guests.map(function(m){ var p=byId(S.players,m.playerId); if(!p) return '';
+        return '<div class="listrow prow guest">'+lvlTag(p.level,22)+'<span class="grow">'+esc(p.name)+
+          ' <span class="chip warn" style="padding:0 7px;font-size:11px">'+t("make-up")+'</span></span>'+markSeg(k,date,p.id,true)+
+          '<button class="btn icon" data-act="unbookMakeup" data-id="'+m.id+'" title="'+esc(t("Take back"))+'">✕</button></div>';}).join("")+
       (free>0?'<div class="listrow" style="background:transparent;border:1px dashed var(--line);color:var(--ink2)">'+t("{n} open seat(s)",{n:free})+'</div>':"")+
     '</div>'+
     (free>0?'<div class="mt"><button class="btn sm" data-act="addToClass" data-id="'+k.id+'">＋ '+t("Add a player")+'</button></div>':"")+
     '<div class="note info mt">'+t("Accepts levels {a}–{b}.",{a:fmtLvl(Math.max(r.levelMin,k.level-r.levelTolerance)),b:fmtLvl(Math.min(r.levelMax,k.level+r.levelTolerance))})+'</div>'+
     (MOVE&&MOVE.id===k.id ? movePanel(k)
       : '<div class="mt"><button class="btn sm" data-act="moveClass" data-id="'+k.id+'">↔ '+t("Move to…")+'</button></div>');
+  DETAIL={id:k.id,date:date};
   openModal(t("Class"),body,
-    '<button class="btn danger" data-act="delClass" data-id="'+k.id+'">'+t("Cancel class")+'</button>'+
+    '<button class="btn danger" data-act="delClass" data-id="'+k.id+'">'+t("Delete class")+'</button>'+
     '<button class="btn" data-act="editClass" data-id="'+k.id+'">'+t("Edit")+'</button>'+
     '<button class="btn primary" data-act="closeModal">'+t("Done")+'</button>',null);
 }
@@ -3215,11 +3616,13 @@ function kpi(label,value,sub,act,id){
 }
 function classRow(c,isNext){
   var co=byId(S.coaches,c.coachId), v=byId(S.venues,c.venueId), n=(c.playerIds||[]).length, cap=capOf(c);
-  return '<button class="hrow'+(isNext?' next':'')+'" data-act="openClassDetail" data-id="'+c.id+'">'+
+  var shut=closureOf(c,today()), marked=markedCount(c,today());
+  return '<button class="hrow'+(isNext&&!shut?' next':'')+(shut?' shut':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+today()+'">'+
     '<span class="htime">'+c.start+'<small>'+hhmm(endOf(c))+'</small></span>'+lvlTag(c.level,26)+
     '<span class="grow"><b>'+esc(co?co.name:"—")+'</b>'+(S.venues.length>1&&v?'<small> · '+esc(v.name)+'</small>':'')+
-    (isNext?' <span class="chip warn hnext">'+t("Next")+'</span>':'')+'</span>'+
-    '<span class="hseats'+(n>=cap?' full':n<=1?' low':'')+'">'+t("{a} of {b}",{a:n,b:cap})+'</span></button>';
+    (shut?' <span class="chip bad hnext">'+t("Cancelled")+'</span>':isNext?' <span class="chip warn hnext">'+t("Next")+'</span>':'')+
+    (marked&&!shut?' <span class="chip ok hnext" title="'+esc(t("Attendance taken"))+'">✓</span>':'')+'</span>'+
+    '<span class="hseats'+(n>=cap?' full':n<=1?' low':'')+'">'+t("{a} of {b}",{a:shut?0:Math.max(0,takenOn(c,today())),b:cap})+'</span></button>';
 }
 function todayCard(){
   var d=todayIdx(), now=nowMin();
@@ -3232,7 +3635,13 @@ function todayCard(){
 }
 function attentionItems(){
   var out=[], n=homeNumbers();
-  var toOpen=formable().length;
+  var toOpen=COACH_MODE?0:formable().length;
+  var unmarked=unmarkedSessions();
+  if(unmarked.length) out.push({tone:"warn",text:t("{n} session(s) this week without attendance",{n:unmarked.length}),
+    btn:t("Take it"),act:"openSession",id:unmarked[0].k.id,date:unmarked[0].date});
+  var mk=COACH_MODE?0:makeupsToBook().length;
+  if(mk) out.push({tone:"warn",text:t("{n} make-up class(es) to book",{n:mk}),btn:t("See"),act:"tab",id:"waitlist"});
+  if(COACH_MODE) return out;
   if(toOpen) out.push({tone:"good",text:t("{n} new class(es) could open from the waiting list",{n:toOpen}),btn:t("See"),act:"tab",id:"waitlist"});
   var weak=S.classes.filter(function(c){return (c.playerIds||[]).length<=1;}).length;
   if(weak) out.push({tone:"warn",text:t("{n} class(es) with one player or none",{n:weak}),btn:t("See"),act:"goSub",id:"classes"});
@@ -3249,7 +3658,7 @@ function attentionCard(){
   return '<section class="card pad hcard"><div class="hhead"><h3>'+t("Needs attention")+'</h3></div>'+
     (items.length? items.map(function(x){
       return '<div class="arow"><span class="adot '+x.tone+'" aria-hidden="true"></span><span class="grow">'+esc(x.text)+'</span>'+
-        '<button class="btn sm" data-act="'+x.act+'" data-id="'+x.id+'">'+x.btn+'</button></div>';
+        '<button class="btn sm" data-act="'+x.act+'" data-id="'+x.id+'"'+(x.date?' data-date="'+x.date+'"':'')+'>'+x.btn+'</button></div>';
     }).join("") : '<p class="muted small" style="margin:6px 0 0">✓ '+t("Nothing needs you right now.")+'</p>')+'</section>';
 }
 function weekCard(){
@@ -3295,7 +3704,7 @@ function viewHome(){
       kpi(t("My classes this week"),S.classes.length,"","tab","calendar")+
       kpi(t("My players"),S.players.length,"")+
       kpi(t("Seats filled"),nC.pct+'%',t("{a} of {b}",{a:nC.filled,b:nC.seats}))+'</div>'+
-      '<div class="hgrid">'+todayCard()+weekCard()+'</div>';
+      '<div class="hgrid">'+todayCard()+(attentionItems().length?attentionCard():'')+weekCard()+'</div>';
   }
   /* an empty academy: the guided setup first, the plain checklist under it
      for anyone who would rather do it alone */
@@ -3439,6 +3848,17 @@ function guideChapters(){
        text:t("Show only a level range, one coach, one length, or only classes with free seats.")},
       {view:"calendar", target:'[data-act="newClass"]', write:true, title:t("New class"),
        text:t("Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.")}]},
+    {key:"sessions", title:t("Attendance and make-ups"), desc:t("Who came, cancelled sessions and the classes owed."), stops:[
+      {view:"calendar", target:".weeknav", title:t("Real dates"),
+       text:t("The calendar shows a real week. Use the arrows to go forward or back; tap the week to come back to today.")},
+      {view:"calendar", target:".ev, .daycard", title:t("Taking attendance"),
+       text:t("Open a class: each player has Here, No-show and Excused. “Everyone here” marks the rest in one tap. Coaches can do it from their phone.")},
+      {view:"calendar", target:".ev, .daycard", write:true, title:t("Cancelling one session"),
+       text:t("In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.")},
+      {view:"waitlist", target:"#makeups, main h3", write:true, title:t("Make-up classes"),
+       text:t("What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.")},
+      {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
+       text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")}]},
     {key:"place", title:t("Place a player"), desc:t("From a phone call to a booked seat."), writer:true, stops:[
       {view:"place", target:"#ppName", title:t("Who is joining?"),
        text:t("Name, level, club, how many classes a week, and the days and hours that work.")},
@@ -3471,7 +3891,7 @@ function guideChapters(){
       {view:"manage", sub:"academy", target:'[data-act="tourStart"]', title:t("The short tour"),
        text:t("Six slides on the main screens, any time.")},
       {view:"manage", sub:"academy", target:"#signOutBtn", title:t("Sign out"),
-       text:t("Always one tap away, at the top.")}]}
+       text:t("Always one tap away.")}]}
   ];
   var tabs=tabsFor().map(function(x){return x[0];});
   return all.filter(function(c){ return !(c.writer&&(READONLY||COACH_MODE)); }).map(function(c){
@@ -3602,7 +4022,7 @@ var TABS=[
     '<path d="M4 7h9M18.5 7H20M4 17h3.5M12.5 17H20"/><circle cx="15.6" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/>']
 ];
 function renderTabs(){
-  var n=formable().length;
+  var n=formable().length+(COACH_MODE?0:makeupsToBook().length);
   document.getElementById("tabs").innerHTML=tabsFor().map(function(x){
     return '<button class="'+(UI.view===x[0]?"on":"")+'" data-act="tab" data-id="'+x[0]+'"><svg class="ticon" viewBox="0 0 24 24" aria-hidden="true">'+x[3]+'</svg>'+t(x[1])+
       (x[0]==="waitlist"&&n?' <span class="badge">'+n+'</span>':"")+'</button>';
@@ -3628,7 +4048,7 @@ function viewCalendar(){
   if(!S.venues.length) return emptyStart();
   var cls=visibleClasses();
   var h=venuePicker()+
-    '<div class="row mb">'+
+    '<div class="row mb">'+weekNav()+
       '<button class="btn sm" data-act="toggleFilters">'+t("Filters")+(filtersOn()?" · "+t("on"):"")+'</button>'+
       (filtersOn()?'<button class="btn sm icon" data-act="clearFilters">'+t("clear")+'</button>':"")+
       '<div class="grow"></div>'+
@@ -3677,15 +4097,17 @@ function laneOut(list){
   });
   return out;
 }
-function pips(k){
-  var n=capOf(k),f=(k.playerIds||[]).length,s="";
+function pips(k,date){
+  var n=capOf(k),f=date?Math.max(0,takenOn(k,date)):(k.playerIds||[]).length,s="";
   for(var i=0;i<n;i++) s+='<span class="pip'+(i<f?" on":"")+'"></span>';
   return '<div class="pips">'+s+(n-f>0?'<span style="font-size:10px;margin-left:3px;opacity:.9">'+t("{n} free",{n:n-f})+'</span>':"")+'</div>';
 }
 function weekGrid(cls){
   var rows=(DAY_END-DAY_START)/30;
+  var ws=weekStart(UI.week);
   var head='<div class="calhead"><div></div>'+DAYS.map(function(d,i){
-    return '<div'+(i===todayIdx()?' class="today"':'')+'><div style="font-family:var(--fd);font-weight:700">'+d+'</div><div class="tiny muted">'+cls.filter(function(c){return c.day===i;}).length+'</div></div>';
+    var date=dAdd(ws,i);
+    return '<div'+(date===today()?' class="today"':'')+'><div style="font-family:var(--fd);font-weight:700">'+d+' <span class="dnum">'+dayNum(date)+'</span></div><div class="tiny muted">'+t("{n} class(es)",{n:cls.filter(function(c){return c.day===i;}).length})+'</div></div>';
   }).join("")+'</div>';
   var gut='<div class="gut" style="height:'+rows*ROW+'px">';
   for(var i=0;i<rows;i+=2) gut+='<div class="gutlab" style="top:'+(i*ROW-7)+'px">'+hhmm(DAY_START+i*30)+'</div>';
@@ -3693,30 +4115,34 @@ function weekGrid(cls){
   var cols="";
   for(var d=0;d<7;d++){
     var items=laneOut(cls.filter(function(c){return c.day===d;}));
-    var col='<div class="daycol'+(d===todayIdx()?' today':'')+'" style="height:'+rows*ROW+'px">';
+    var col='<div class="daycol'+(dAdd(ws,d)===today()?' today':'')+'" style="height:'+rows*ROW+'px">';
     for(var i2=0;i2<rows;i2++) col+='<div class="hline'+(i2%2?" half":"")+'" style="top:'+(i2*ROW)+'px"></div>';
     items.forEach(function(c){
       var co=byId(S.coaches,c.coachId);
       var top=((toMin(c.start)-DAY_START)/30)*ROW, h=(c.duration/30)*ROW;
       var w=100/c._lanes;
-      col+='<button class="ev'+(c._lanes>1?' narrow':'')+'" data-act="openClassDetail" data-id="'+c.id+'" style="top:'+(top+1)+'px;height:'+(h-3)+'px;left:calc('+(c._lane*w)+'% + 2px);width:calc('+w+'% - 4px);background:'+lvlColor(c.level)+'">'+
-        '<b>'+c.start+'</b><i>L'+fmtLvl(c.level)+' · '+esc(co?co.name.split(" ")[0]:"—")+'</i>'+pips(c)+'</button>';
+      var date=dAdd(ws,d), shut=closureOf(c,date);
+      col+='<button class="ev'+(c._lanes>1?' narrow':'')+(shut?' closed':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+date+'" style="top:'+(top+1)+'px;height:'+(h-3)+'px;left:calc('+(c._lane*w)+'% + 2px);width:calc('+w+'% - 4px);background:'+lvlColor(c.level)+'">'+
+        '<b>'+c.start+'</b><i>'+(shut?t("Cancelled"):'L'+fmtLvl(c.level)+' · '+esc(co?co.name.split(" ")[0]:"—"))+'</i>'+(shut?'':pips(c,date))+'</button>';
     });
     cols+=col+'</div>';
   }
   return '<div class="cal">'+head+'<div class="calbody">'+gut+cols+'</div></div>';
 }
 function dayList(cls){
+  var ws=weekStart(UI.week), sel=dAdd(ws,UI.day);
   var strip='<div class="daystrip">'+DAYS.map(function(d,i){
-    return '<button class="'+(i===UI.day?"on":"")+'" data-act="day" data-id="'+i+'"><b>'+d+'</b><span class="tiny">'+cls.filter(function(c){return c.day===i;}).length+'</span></button>';
+    var date=dAdd(ws,i);
+    return '<button class="'+(i===UI.day?"on":"")+(date===today()?" istoday":"")+'" data-act="day" data-id="'+i+'"><b>'+d+'</b><span class="dnum">'+dayNum(date)+'</span><span class="tiny">'+cls.filter(function(c){return c.day===i;}).length+'</span></button>';
   }).join("")+'</div>';
   var items=cls.filter(function(c){return c.day===UI.day;}).sort(function(a,b){return toMin(a.start)-toMin(b.start);});
-  if(!items.length) return strip+'<div class="empty">'+t("No classes on {day}. Courts are free all day.",{day:DAYF[UI.day]})+'</div>';
+  if(!items.length) return strip+'<div class="empty">'+t("No classes on {day}. Courts are free all day.",{day:esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"}))})+'</div>';
   return strip+items.map(function(c){
     var co=byId(S.coaches,c.coachId);
-    return '<button class="daycard" data-act="openClassDetail" data-id="'+c.id+'" style="background:'+lvlColor(c.level)+'">'+
-      '<div class="row" style="justify-content:space-between"><b>'+c.start+'–'+hhmm(endOf(c))+'</b><span class="tiny">'+c.duration+' min</span></div>'+
-      '<div class="tiny">'+t("Level")+' '+fmtLvl(c.level)+' · '+esc(co?co.name:"—")+'</div>'+pips(c)+'</button>';
+    var shut=closureOf(c,sel);
+    return '<button class="daycard'+(shut?' closed':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+sel+'" style="background:'+lvlColor(c.level)+'">'+
+      '<div class="row" style="justify-content:space-between"><b>'+c.start+'–'+hhmm(endOf(c))+'</b><span class="tiny">'+(shut?t("Cancelled"):c.duration+' min')+'</span></div>'+
+      '<div class="tiny">'+t("Level")+' '+fmtLvl(c.level)+' · '+esc(co?co.name:"—")+'</div>'+(shut?'':pips(c,sel))+'</button>';
   }).join("");
 }
 /* ── setup checklist ──
@@ -3804,7 +4230,7 @@ function viewPlace(){
 
 function viewWaitlist(){
   var al=formable();
-  var alerts='<h3 style="font-size:21px">'+t("Classes waiting to happen")+'</h3>'+
+  var alerts=makeupSection()+'<h3 style="font-size:21px">'+t("Classes waiting to happen")+'</h3>'+
     '<p class="muted small mb">'+t("Two or more players at a compatible level, a shared window, a free court and an available coach.")+'</p>'+
     (al.length? al.map(function(a,i){
       var co=byId(S.coaches,a.coachId);
@@ -3834,7 +4260,7 @@ function viewWaitlist(){
 }
 
 function viewManage(){
-  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["guide","Interactive Guided Tour"]];
+  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["closures","Closed days"],["guide","Interactive Guided Tour"]];
   var h='<div class="sub">'+subs.map(function(s){return '<button class="'+(UI.sub===s[0]?"on":"")+'" data-act="sub" data-id="'+s[0]+'">'+t(s[1])+'</button>';}).join("")+'</div>';
   var r=rules();
 
@@ -3855,6 +4281,7 @@ function viewManage(){
         card(t("Class lengths"),r.durations.join(" / ")+" min")+
         card(t("Minimum to open"),t("{n} players",{n:r.minPlayersToOpen}))+
         card(t("Coach L1 / L2 / L3"),t("up to")+" "+r.coachCertification[1]+" / "+r.coachCertification[2]+" / "+r.coachCertification[3])+
+        card(t("Make-up classes"),t(MAKEUP_RULE_LABEL[sessRules().onAbsence])+" · "+t("{n} days",{n:sessRules().validDays}))+
       '</div>'+
       '<div class="row mt">'+
       /* Sample data is for an empty academy only — mixing invented players into
@@ -3876,6 +4303,7 @@ function viewManage(){
     return h;
   }
   if(UI.sub==="guide") return h+viewGuide();
+  if(UI.sub==="closures") return h+viewClosures();
   if(UI.sub==="venues"){
     h+=crudHead(t("Clubs"),"newVenue",t("New club"));
     h+= S.venues.length? S.venues.map(function(v){
@@ -4014,6 +4442,333 @@ document.addEventListener("pointerup",function(ev){
 document.addEventListener("pointercancel",function(){
   if(DRAG){ DRAG.el.classList.remove("dragging"); DRAG.el.style.transform=""; DRAG=null; dragTip(false); }
 });
+
+/* ─────────── dated sessions ───────────
+   A class is a weekly slot; a session is one dated occurrence of it. The
+   week view now shows real dates (‹ › to move between weeks), and each
+   session carries its attendance, its cancellations and the make-up classes
+   booked into it. The rules — which absences earn a make-up and for how long
+   — are academy settings, applied on the server (functions/api/sessions.js). */
+var DETAIL=null;            /* {id,date}: the class dialog open on a session */
+var MAKEUP_RULE_LABEL={excused:"Only when the player lets us know",any:"For any absence",none:"Never"};
+function sessRules(){ var r=rules();
+  return { onAbsence:["excused","any","none"].indexOf(r.makeupOnAbsence)>=0?r.makeupOnAbsence:"excused",
+           validDays:r.makeupValidDays>=1?r.makeupValidDays:30 }; }
+function localToday(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function today(){ return S.today||localToday(); }
+function dAdd(s,k){ var p=String(s).split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+k)).toISOString().slice(0,10); }
+function dDay(s){ var p=String(s).split("-"); return (new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()+6)%7; }
+function weekStart(off){ var t0=today(); return dAdd(t0,-dDay(t0)+7*(off||0)); }
+function dateIn(k,off){ return dAdd(weekStart(off),k.day); }
+/* the next time this class runs, today included */
+function nextDate(k){ var t0=today(); return dAdd(t0,(k.day-dDay(t0)+7)%7); }
+function locale(){ return {pt:"pt-PT",es:"es-ES",fr:"fr-FR",en:"en-GB"}[LANG]||"pt-PT"; }
+function fmtDate(s,o){
+  var p=String(s).split("-"), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  var out; try{ out=d.toLocaleDateString(locale(),Object.assign({timeZone:"UTC"},o||{weekday:"short",day:"numeric",month:"short"})); }
+  catch(e){ out=DAYS[dDay(s)]+" "+(+p[2])+"/"+(+p[1]); }
+  return out.charAt(0).toUpperCase()+out.slice(1);
+}
+function dayNum(s){ return +String(s).split("-")[2]; }
+function closureOf(k,date){
+  return (S.closures||[]).filter(function(c){ return date>=c.from&&date<=c.to&&
+    (c.classId?c.classId===k.id:(!c.venueId||c.venueId===k.venueId)); })[0]||null;
+}
+function markOf(k,date,pid){
+  var a=(S.attendance||[]).filter(function(x){return x.classId===k.id&&x.date===date&&x.playerId===pid;})[0];
+  return a?a.status:"";
+}
+function guestsOf(k,date){
+  return (S.makeups||[]).filter(function(m){return m.status==="booked"&&m.toClassId===k.id&&m.toDate===date;});
+}
+function awayOn(k,date){
+  return (k.playerIds||[]).filter(function(pid){ var s=markOf(k,date,pid); return s==="absent"||s==="excused"; }).length;
+}
+/* seats actually taken that day: the class's players who are coming, plus guests */
+function takenOn(k,date){ return (k.playerIds||[]).length-awayOn(k,date)+guestsOf(k,date).length; }
+function freeOn(k,date){ return capOf(k)-takenOn(k,date); }
+function canMark(k){ return !READONLY||(COACH_MODE&&k&&k.coachId===COACH_ID); }
+function markedCount(k,date){ return (S.attendance||[]).filter(function(x){return x.classId===k.id&&x.date===date;}).length; }
+function makeupExpired(m){ return m.status==="open"&&m.expires&&m.expires<today(); }
+function makeupsToBook(){ return (S.makeups||[]).filter(function(m){return m.status==="open"&&!makeupExpired(m)&&byId(S.players,m.playerId);}); }
+/* sessions of the last week that happened, had players, and nobody marked */
+function unmarkedSessions(){
+  var out=[], t0=today(), now=nowMin();
+  S.classes.forEach(function(k){
+    if(!(k.playerIds||[]).length) return;
+    for(var i=0;i<7;i++){
+      var d=dAdd(t0,-i);
+      if(dDay(d)!==k.day) continue;
+      if(i===0&&endOf(k)>now) continue;
+      if(closureOf(k,d)||markedCount(k,d)) continue;
+      if(!canMark(k)) continue;
+      out.push({k:k,date:d});
+    }
+  });
+  return out.sort(function(a,b){return a.date<b.date?1:-1;});
+}
+
+/* ── writes that the server works out (make-ups owed, seats freed): send, then
+   reload, so what is on screen is what the server decided ── */
+/* what the server's refusals mean, in the planner's words (and languages) */
+var REFUSAL={closed:"This session is cancelled.",full:"No seat left in that session.",
+  expired:"This make-up class has expired.",past:"That session has already happened.",
+  "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
+  "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
+  "too-long":"A closure can cover at most a year."};
+function act(path,payload){
+  if(!sdk){ banner(t("Not connected, so nothing can be saved.")); return Promise.reject(new Error("offline")); }
+  return api(path,payload).then(function(r){ return loadAll().then(function(){ return r; },function(){ return r; }); })
+    .catch(function(e){
+      /* refusals the server explains (full, closed, expired…) are a message, not a broken save */
+      if(e&&e.status&&e.status<500&&e.status!==401){ toast(REFUSAL[e.code]?t(REFUSAL[e.code]):e.message||t("Not saved.")); return loadAll().catch(function(){}).then(function(){ throw e; }); }
+      return loadAll().catch(function(){}).then(function(){ failed("save",e); throw e; });
+    });
+}
+
+/* ── the week being looked at ── */
+A.weekPrev=function(){ UI.week=(UI.week||0)-1; render(); };
+A.weekNext=function(){ UI.week=(UI.week||0)+1; render(); };
+A.weekNow=function(){ UI.week=0; UI.day=todayIdx(); render(); };
+function weekNav(){
+  var from=weekStart(UI.week), to=dAdd(from,6), off=UI.week||0;
+  var label=off===0?t("This week"):off===1?t("Next week"):off===-1?t("Last week"):
+    fmtDate(from,{day:"numeric",month:"short"})+" – "+fmtDate(to,{day:"numeric",month:"short"});
+  return '<div class="weeknav" role="group" aria-label="'+esc(t("Week"))+'">'+
+    '<button class="btn sm icon" data-act="weekPrev" aria-label="'+esc(t("Previous week"))+'">‹</button>'+
+    '<button class="btn sm wklabel" data-act="weekNow" title="'+esc(t("Back to this week"))+'">'+esc(label)+
+      ' <span class="muted">'+dayNum(from)+'–'+dayNum(to)+'</span></button>'+
+    '<button class="btn sm icon" data-act="weekNext" aria-label="'+esc(t("Next week"))+'">›</button></div>';
+}
+
+/* ── the session inside the class dialog ── */
+function sessionPanel(k,date){
+  var cl=closureOf(k,date), t0=today(), r=sessRules();
+  var when=date===t0?t("Today"):date<t0?t("Past"):t("Upcoming");
+  var head='<div class="sesshead">'+
+    '<button class="btn sm icon" data-act="sessPrev" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Previous week"))+'">‹</button>'+
+    '<div class="grow" style="text-align:center"><b>'+esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))+'</b>'+
+      ' <span class="chip '+(date===t0?"ok":"")+'" style="padding:1px 8px;font-size:11px">'+when+'</span></div>'+
+    '<button class="btn sm icon" data-act="sessNext" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Next week"))+'">›</button></div>';
+  if(cl){
+    var scope=cl.classId?t("This session is cancelled."):cl.venueId?t("{club} is closed.",{club:(byId(S.venues,cl.venueId)||{}).name||"—"}):t("The academy is closed.");
+    return '<div class="sess">'+head+'<div class="note warn mt"><div><b>'+esc(scope)+'</b>'+(cl.reason?' '+esc(cl.reason):'')+
+      (cl.makeup?'<div class="tiny" style="margin-top:3px">'+t("Its players are owed a make-up class.")+'</div>':'')+'</div></div>'+
+      (cl.classId?'<div class="row mt"><button class="btn sm" data-act="reopenSession" data-id="'+cl.id+'">'+t("Undo the cancellation")+'</button></div>'
+        :'<div class="tiny muted mt">'+t("Closed days are managed in Manage › Closed days.")+'</div>')+'</div>';
+  }
+  var free=freeOn(k,date), guests=guestsOf(k,date);
+  return '<div class="sess">'+head+
+    '<div class="row mt" style="justify-content:space-between;gap:6px">'+
+      '<span class="small muted">'+t("{a} of {b} seat(s) taken that day",{a:takenOn(k,date),b:capOf(k)})+
+        (guests.length?' · '+t("{n} make-up(s)",{n:guests.length}):'')+'</span>'+
+      (canMark(k)&&date<=t0&&((k.playerIds||[]).length||guests.length)?'<button class="btn sm" data-act="allHere" data-id="'+k.id+'" data-date="'+date+'">✓ '+t("Everyone here")+'</button>':'')+
+    '</div>'+
+    (date>t0&&canMark(k)?'<div class="tiny muted" style="margin-top:4px">'+t("Who came is marked on the day. Before it, you can note who has let you know they will miss it.")+'</div>':'')+
+    (!READONLY&&date>=t0?'<div class="row mt"><button class="btn sm danger" data-act="cancelSession" data-id="'+k.id+'" data-date="'+date+'">'+t("Cancel this session")+'</button></div>':'')+
+    '</div>';
+}
+function markSeg(k,date,pid,guest){
+  var cur=markOf(k,date,pid);
+  if(!canMark(k)){
+    return cur?'<span class="chip '+(cur==="present"?"ok":cur==="excused"?"warn":"bad")+'">'+t(MARK_LABEL[cur])+'</span>':'';
+  }
+  var future=date>today();
+  return '<span class="seg" role="group" aria-label="'+esc(t("Attendance"))+'">'+["present","absent","excused"].map(function(s){
+    var dis=future&&s!=="excused";
+    return '<button type="button" class="'+s+(cur===s?" on":"")+'" data-act="mark" data-id="'+k.id+'" data-date="'+date+'" data-p="'+pid+'" data-s="'+s+'"'+
+      (dis?' disabled':'')+' aria-pressed="'+(cur===s)+'" title="'+esc(t(MARK_HINT[s]))+'">'+MARK_ICON[s]+'<span>'+t(MARK_LABEL[s])+'</span></button>';
+  }).join("")+'</span>';
+}
+var MARK_LABEL={present:"Here",absent:"No-show",excused:"Excused"};
+var MARK_HINT={present:"Came to the session",absent:"Did not come and did not let us know",excused:"Let us know in advance"};
+var MARK_ICON={present:"✓",absent:"✕",excused:"✆"};
+
+A.sessPrev=function(id,el){ classDetail(id,dAdd(el.dataset.date,-7)); };
+A.sessNext=function(id,el){ classDetail(id,dAdd(el.dataset.date,7)); };
+A.mark=function(id,el){
+  var k=byId(S.classes,id), date=el.dataset.date, pid=el.dataset.p, s=el.dataset.s;
+  if(!k||!canMark(k)) return;
+  if(s==="present"&&date>today()){ toast(t("Who came is marked on the day itself.")); return; }
+  var next=markOf(k,date,pid)===s?"":s;
+  setMarks(k,date,(function(){ var o={}; o[pid]=next; return o; })());
+};
+A.allHere=function(id,el){
+  var k=byId(S.classes,id), date=el.dataset.date, o={};
+  if(!k||!canMark(k)) return;
+  (k.playerIds||[]).concat(guestsOf(k,date).map(function(m){return m.playerId;})).forEach(function(pid){
+    if(!markOf(k,date,pid)) o[pid]="present";
+  });
+  if(!Object.keys(o).length){ toast(t("Everyone is already marked.")); return; }
+  setMarks(k,date,o);
+};
+function setMarks(k,date,marks){
+  /* shown at once; the server then decides what it means for make-ups */
+  Object.keys(marks).forEach(function(pid){
+    S.attendance=(S.attendance||[]).filter(function(x){return !(x.classId===k.id&&x.date===date&&x.playerId===pid);});
+    if(marks[pid]) S.attendance.push({id:uid("a"),classId:k.id,date:date,playerId:pid,status:marks[pid]});
+  });
+  classDetail(k.id,date); render();
+  return act("attendance",{classId:k.id,date:date,marks:marks}).then(function(r){
+    if(r&&r.makeupsOwed) toast(t("Make-up class owed: it is on the waiting list."));
+    else if(r&&r.makeupsTakenBack) toast(t("The make-up class it had earned was taken back."));
+    else toast(t("Attendance saved."));
+  }).catch(function(){});
+}
+A.openSession=function(id,el){ classDetail(id,el.dataset.date); };
+
+/* cancel one session */
+A.cancelSession=function(id,el){
+  var k=byId(S.classes,id), date=el.dataset.date; if(!k) return;
+  var n=(k.playerIds||[]).length;
+  openModal(t("Cancel this session?"),
+    '<p style="margin:0 0 10px"><b>'+esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))+' · '+k.start+'</b></p>'+
+    '<p class="muted small" style="margin:0 0 12px">'+t("Only this day. The class carries on the other weeks.")+'</p>'+
+    fText("csReason",t("Reason (optional)"),"",t("e.g. coach ill, rain, court repairs"))+
+    '<label class="check"><input type="checkbox" id="csMakeup" checked> '+t("The {n} player(s) of this class are owed a make-up class",{n:n})+'</label>',
+    footCS(t("Cancel the session")),
+    function(){
+      var payload={closure:{classId:k.id,from:date,to:date,reason:mval("csReason").trim(),makeup:document.getElementById("csMakeup").checked}};
+      closeModal();
+      act("closure",payload).then(function(r){
+        toast(r&&r.makeupsOwed?t("Session cancelled. {n} make-up class(es) owed.",{n:r.makeupsOwed}):t("Session cancelled."));
+        classDetail(k.id,date);
+      }).catch(function(){});
+    });
+};
+A.reopenSession=function(id){
+  var c=(S.closures||[]).filter(function(x){return x.id===id;})[0];
+  act("closure/delete",{id:id}).then(function(r){
+    toast(r&&r.withdrawn?t("Reopened. {n} unused make-up class(es) withdrawn.",{n:r.withdrawn}):t("Reopened."));
+    if(DETAIL) classDetail(DETAIL.id,DETAIL.date);
+  }).catch(function(){});
+};
+
+/* ── make-up classes ── */
+function makeupLine(m){
+  var p=byId(S.players,m.playerId), from=byId(S.classes,m.fromClassId);
+  var why={excused:t("let us know"),absent:t("did not come"),cancelled:t("session cancelled")}[m.reason]||"";
+  return '<div class="listrow mkrow">'+(p?lvlTag(p.level,24):'')+
+    '<span class="grow"><b>'+esc(p?p.name:"—")+'</b>'+
+      '<span class="tiny muted" style="display:block">'+t("Missed {date}",{date:fmtDate(m.fromDate)})+(from?' · '+from.start:'')+(why?' · '+why:'')+'</span></span>'+
+    (m.status==="booked"
+      ? '<span class="chip ok" style="white-space:nowrap">'+t("Booked: {date}",{date:fmtDate(m.toDate)+' '+((byId(S.classes,m.toClassId)||{}).start||'')})+'</span>'+
+        '<button class="btn sm" data-act="unbookMakeup" data-id="'+m.id+'">'+t("Take back")+'</button>'
+      : '<span class="tiny muted" style="white-space:nowrap">'+t("Use by {date}",{date:fmtDate(m.expires)})+'</span>'+
+        '<button class="btn sm primary" data-act="findMakeup" data-id="'+m.id+'">'+t("Find a session")+'</button>'+
+        '<button class="btn icon" data-act="waiveMakeup" data-id="'+m.id+'" title="'+esc(t("Not owed after all"))+'">🗑</button>')+
+  '</div>';
+}
+function makeupSection(){
+  if(COACH_MODE) return "";
+  var open=makeupsToBook(), t0=today();
+  var booked=(S.makeups||[]).filter(function(m){return m.status==="booked"&&m.toDate>=t0&&byId(S.players,m.playerId);})
+    .sort(function(a,b){return a.toDate<b.toDate?-1:1;});
+  var expired=(S.makeups||[]).filter(makeupExpired).length;
+  if(!open.length&&!booked.length&&!expired) return "";
+  return '<section class="mb" id="makeups"><h3 style="font-size:21px">'+t("Make-up classes")+' · '+open.length+'</h3>'+
+    '<p class="muted small mb">'+t("Owed for sessions a player missed or that were cancelled. Book each into a session with a free seat at their level.")+'</p>'+
+    open.sort(function(a,b){return (a.expires||"")<(b.expires||"")?-1:1;}).map(makeupLine).join("")+
+    (booked.length?'<div class="tiny muted mt mb">'+t("Booked")+'</div>'+booked.map(makeupLine).join(""):'')+
+    (expired?'<div class="tiny muted mt">'+t("{n} make-up class(es) expired unused.",{n:expired})+'</div>':'')+
+  '</section>';
+}
+/* sessions a make-up could go into: in time, at the player's level, open,
+   with a seat that day, and not one of the player's own classes */
+function makeupOptions(m){
+  var p=byId(S.players,m.playerId), r=rules(), t0=today(), out=[];
+  if(!p) return out;
+  var last=m.expires&&m.expires<dAdd(t0,27)?m.expires:dAdd(t0,27);
+  S.classes.forEach(function(k){
+    if((k.playerIds||[]).indexOf(p.id)>=0) return;
+    if(Math.abs(k.level-p.level)>r.levelTolerance) return;
+    for(var d=dAdd(t0,(k.day-dDay(t0)+7)%7); d<=last; d=dAdd(d,7)){
+      if(d===t0&&toMin(k.start)<=nowMin()) continue;
+      if(closureOf(k,d)||freeOn(k,d)<=0) continue;
+      if(guestsOf(k,d).some(function(g){return g.playerId===p.id;})) continue;
+      out.push({k:k,date:d,gap:Math.abs(k.level-p.level)});
+    }
+  });
+  return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.gap-b.gap||toMin(a.k.start)-toMin(b.k.start);}).slice(0,14);
+}
+A.findMakeup=function(id){
+  var m=(S.makeups||[]).filter(function(x){return x.id===id;})[0]; if(!m) return;
+  var p=byId(S.players,m.playerId), opts=makeupOptions(m);
+  openModal(t("Make-up class for {name}",{name:p?p.name:"—"}),
+    '<p class="muted small" style="margin:0 0 12px">'+t("Sessions with a free seat at level {a}–{b}, until {date}.",
+      {a:fmtLvl(p.level-rules().levelTolerance),b:fmtLvl(p.level+rules().levelTolerance),date:fmtDate(m.expires&&m.expires<dAdd(today(),27)?m.expires:dAdd(today(),27))})+'</p>'+
+    (opts.length?opts.map(function(o){
+      var v=byId(S.venues,o.k.venueId), co=byId(S.coaches,o.k.coachId), f=freeOn(o.k,o.date);
+      return '<div class="listrow">'+lvlTag(o.k.level,24)+'<span class="grow"><b>'+esc(fmtDate(o.date))+' · '+o.k.start+'</b>'+
+        '<span class="tiny muted" style="display:block">'+esc((v?v.name:"—")+' · '+(co?co.name:"—"))+' · '+t("{n} seat(s) free",{n:f})+'</span></span>'+
+        '<button class="btn sm primary" data-act="bookMakeup" data-id="'+m.id+'" data-k="'+o.k.id+'" data-date="'+o.date+'">'+t("Book")+'</button></div>';
+    }).join(""):'<div class="empty">'+t("No session with a free seat at this level in the next four weeks.")+'</div>'),
+    '<button class="btn" data-act="closeModal">'+t("Close")+'</button>',null);
+};
+A.bookMakeup=function(id,el){
+  closeModal();
+  act("makeup/book",{id:id,classId:el.dataset.k,date:el.dataset.date})
+    .then(function(){ toast(t("Make-up class booked.")); }).catch(function(){});
+};
+A.unbookMakeup=function(id){
+  act("makeup/unbook",{id:id}).then(function(){ toast(t("Booking taken back. The make-up class is owed again.")); }).catch(function(){});
+};
+A.waiveMakeup=function(id){
+  var m=(S.makeups||[]).filter(function(x){return x.id===id;})[0], p=m&&byId(S.players,m.playerId);
+  confirmBox(t("Not owed after all?"),t("{name} will no longer be owed this make-up class.",{name:p?p.name:"—"}),function(){
+    closeModal(); act("makeup/delete",{id:id}).then(function(){ toast(t("Removed.")); }).catch(function(){});
+  });
+};
+
+/* ── closed days: holidays, a club shut for works ── */
+function closureScope(c){
+  if(c.classId){ var k=byId(S.classes,c.classId); return k?DAYF[k.day]+' '+k.start+' ('+t("one session")+')':t("one session"); }
+  if(c.venueId) return (byId(S.venues,c.venueId)||{}).name||"—";
+  return t("Whole academy");
+}
+function viewClosures(){
+  var t0=today();
+  var list=(S.closures||[]).slice().sort(function(a,b){return a.from<b.from?1:-1;});
+  var up=list.filter(function(c){return c.to>=t0;}), past=list.filter(function(c){return c.to<t0;});
+  var row=function(c){
+    return '<div class="listrow"><span class="grow"><b>'+esc(fmtDate(c.from))+(c.to!==c.from?' – '+esc(fmtDate(c.to)):'')+'</b>'+
+      '<span class="tiny muted" style="display:block">'+esc(closureScope(c))+(c.reason?' · '+esc(c.reason):'')+'</span></span>'+
+      (c.makeup?'<span class="chip warn" style="white-space:nowrap">'+t("make-ups owed")+'</span>':'')+
+      (c.to>=t0?'<button class="btn icon" data-act="delClosure" data-id="'+c.id+'" title="'+esc(t("Reopen"))+'">🗑</button>':'')+'</div>';
+  };
+  return crudHead(t("Closed days"),"newClosure",t("New closure"))+
+    '<p class="muted small mb">'+t("Holidays, a club closed for works, a cancelled session. Closed sessions show as cancelled in the calendar and take no attendance or make-ups.")+'</p>'+
+    (up.length?up.map(row).join(""):'<div class="empty">'+t("No closed days ahead.")+'</div>')+
+    (past.length?'<div class="tiny muted mt mb">'+t("Recent")+'</div>'+past.map(row).join(""):'');
+}
+A.newClosure=function(){
+  var t0=today();
+  openModal(t("New closure"),
+    '<div class="grid g2">'+
+      '<label class="f"><span>'+t("From")+'</span><input class="inp" type="date" id="clFrom" value="'+t0+'"></label>'+
+      '<label class="f"><span>'+t("To (inclusive)")+'</span><input class="inp" type="date" id="clTo" value="'+t0+'"></label>'+
+    '</div>'+
+    fSel("clScope",t("What closes"),"",[{v:"",t:t("Whole academy")}].concat(S.venues.map(function(v){return {v:v.id,t:v.name};})))+
+    fText("clReason",t("Reason (optional)"),"",t("e.g. Christmas holidays"))+
+    '<label class="check"><input type="checkbox" id="clMakeup"> '+t("Players are owed a make-up class for each session missed")+'</label>'+
+    '<div class="tiny muted" style="margin-top:6px">'+t("Usually off for holidays already in the price, on for closures the academy did not plan.")+'</div>',
+    footCS(t("Close these days")),
+    function(){
+      var from=mval("clFrom"), to=mval("clTo")||from;
+      if(!from||to<from){ toast(t("Check the dates.")); return; }
+      var payload={closure:{venueId:mval("clScope")||null,from:from,to:to,reason:mval("clReason").trim(),makeup:document.getElementById("clMakeup").checked}};
+      closeModal();
+      act("closure",payload).then(function(r){
+        toast((r&&r.makeupsOwed?t("Closed. {n} make-up class(es) owed.",{n:r.makeupsOwed}):t("Closed."))+
+          (r&&r.makeupsToRebook?" "+t("{n} booked make-up(s) need a new session.",{n:r.makeupsToRebook}):""));
+      }).catch(function(){});
+    });
+};
+A.delClosure=function(id){
+  confirmBox(t("Reopen these days?"),t("Sessions in this period happen again. Make-up classes it owed and nobody booked are withdrawn."),function(){
+    closeModal(); A.reopenSession(id);
+  });
+};
 
 /* ─────────── events ─────────── */
 document.addEventListener("click",function(ev){

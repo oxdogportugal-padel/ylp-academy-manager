@@ -36,6 +36,7 @@ const ok=(n,c,x)=>{ if(c){pass++;console.log('  ok   '+n);} else {fail++;console
     const c=window.__API.db.classes.find(c=>c.day===0&&c.start==='18:30');
     return {id:c.id, day:c.day, start:c.start, coachId:c.coachId};
   });
+  await t('[data-act="day"][data-id="0"]').click(); await sleep(250);   // the day list opens on today; Monday is wanted
   await p.locator('.daycard', { hasText:'18:30' }).first().click(); await sleep(400);
   ok('class detail offers Move to…', await p.locator('[data-act="moveClass"]').count()===1);
 

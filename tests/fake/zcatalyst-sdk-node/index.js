@@ -3,7 +3,8 @@
    registerUser sends an invite. */
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
-  ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: []
+  ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
+  Closures: [], Attendance: [], Makeups: []
 };
 let SEQ = 5361000000900000;
 const USERS = [];
@@ -31,9 +32,12 @@ function parse(sql) {
 function matches(row, where) {
   if (!where) return true;
   return where.split(/ AND /i).every((cond) => {
-    const p = cond.trim().match(/^(?:\w+\.)?(\w+)\s*=\s*(.+)$/);
+    const p = cond.trim().match(/^(?:\w+\.)?(\w+)\s*(>=|<=|=)\s*(.+)$/);
     if (!p) throw new Error('fake sdk cannot parse condition: ' + cond);
-    const val = p[2].trim().replace(/^'|'$/g, '').replace(/''/g, "'");
+    const val = p[3].trim().replace(/^'|'$/g, '').replace(/''/g, "'");
+    /* like ZCQL on an int column: >= and <= compare numbers */
+    if (p[2] === '>=') return row[p[1]] !== null && row[p[1]] !== undefined && Number(row[p[1]]) >= Number(val);
+    if (p[2] === '<=') return row[p[1]] !== null && row[p[1]] !== undefined && Number(row[p[1]]) <= Number(val);
     return String(row[p[1]]) === String(val);
   });
 }
