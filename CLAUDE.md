@@ -133,6 +133,7 @@ only forward old or slash-less addresses to `/admin/`.
 functions/api/        Advanced I/O function — HTTP handlers
   matching-engine.js  pure domain logic (do not add imports)
   sessions.js         pure date/attendance/make-up rules (no imports either)
+  fees.js             pure monthly-fee rules (no imports either)
   repository.js       tenant-scoped Data Store access — the security boundary
   setup.js            applies schema.sql; idempotent, safe to re-run
 client/
@@ -158,6 +159,12 @@ schema.sql            source of truth for the schema
   through `act()` (api, then reload) rather than `put`. Coaches may write
   attendance for their own classes only (`coachOwns`) — the one write a
   read-only role makes; everything else in sessions is owner/coordinator.
+- **Fees** are charges (`Charges`): one per player per month plus one-offs,
+  due / paid / waived. The monthly amount is the player's own `MonthlyFee`, or
+  the academy price list (`feeByWeekly`: classes a week → price) — never a
+  guess: a player with no matching price is reported, not charged. Money is
+  owner/coordinator only, in the function (`viewFor` sends coaches and viewers
+  no charges or fees) and in the planner (no Payments tab).
 - **A player fits a class** when the level gap is within tolerance and a seat is
   free. Ranking then weighs time-window match, how close the current group's
   average level is, and seats left.

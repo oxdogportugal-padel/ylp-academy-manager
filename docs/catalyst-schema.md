@@ -34,10 +34,13 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
+| Charges | `5361000000100393` |
 
 `Closures`, `Attendance` and `Makeups` (dated sessions, December 2026) exist in
 Development only so far; create them in Production with the same columns when
 promoting. As on every table, App User permissions are revoked on all three.
+`Charges` and the `Players.MonthlyFee` column (payments, December 2026) are
+likewise Development only so far.
 
 Every table also carries the four Catalyst system columns: `ROWID` (primary
 key), `CREATORID`, `CREATEDTIME`, `MODIFIEDTIME`.
@@ -152,6 +155,25 @@ One row per session owed. Whether an absence earns one is the academy setting
 seats that day = capacity − roster + roster players marked away − guests.
 Column descriptions were left empty: Create_Column refused descriptions
 containing `|` or `=`.
+
+### Payments
+
+**Players.MonthlyFee** — double(2dp), nullable. A player's own monthly fee;
+null means the academy price list decides.
+
+**Charges** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+PlayerName varchar(255) · Period int req indexed (YYYYMM) · Kind varchar(20)
+(`monthly` | `other`) · Description varchar(255) · Amount double(2dp) req ·
+Status varchar(20) req (`due` | `paid` | `waived`) · DueOn int req (YYYYMMDD) ·
+PaidOn int · Method varchar(30) (`cash` | `mbway` | `transfer` | `card` |
+`other`) · Note varchar(255)
+
+One row per player per month (`Kind` monthly), plus one-off charges. The name
+is copied onto the charge so the history survives a deleted player. The price
+list is academy settings: `feeByWeekly` ({"1":45,"2":80} — classes a week →
+monthly price), `feeCurrency`, `feeDueDay`. Pure rules in
+`functions/api/fees.js`; "create the month" never charges a player twice.
+Coaches and viewers receive no charges and no fees (`viewFor`).
 
 ## Seeded
 

@@ -580,6 +580,16 @@ body.gated, body.gated #gate{background:var(--gate)}
 .hrow.shut b{text-decoration:line-through}
 .mkrow{flex-wrap:wrap;gap:8px}
 .mkrow .grow{min-width:180px}
+
+/* ── Payments ── */
+.payrow{flex-wrap:wrap;gap:10px}
+.payrow .grow{min-width:150px}
+.payamt{font-family:var(--fd);font-weight:700;font-size:16px;min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+.payact{display:inline-flex;gap:6px;margin-left:auto}
+.payrow.waived{opacity:.55}
+.payrow.waived .payamt{text-decoration:line-through}
+.paygen{border:1px solid var(--brand);background:var(--brandBg)}
+@media (max-width:560px){ .payrow .grow{flex-basis:calc(100% - 110px)} .payact{margin-left:auto} }
 </style>
 </head>
 <body class="gated">
@@ -636,6 +646,90 @@ var DAYS=DAYNAMES.en.s, DAYF=DAYNAMES.en.f;
    English; tests/unit/i18n.js fails the build if any key is missing. */
 var I18N={
  pt:{
+  "Monthly fees":"Mensalidades",
+  "Currency":"Moeda",
+  "Fees due on day":"Dia de pagamento",
+  "{n} class(es) a week":"{n} aula(s) por semana",
+  "no price":"sem preço",
+  "A player's own fee, set on the player, takes the place of the price list.":"A mensalidade própria de um jogador, definida no jogador, substitui a tabela de preços.",
+  "Check the amount.":"Verifique o valor.",
+  "Own monthly fee (optional)":"Mensalidade própria (opcional)",
+  "Price list: {price}":"Tabela: {price}",
+  "Empty: the price list decides":"Vazio: decide a tabela de preços",
+  "{n} fee(s) overdue · {total}":"Mensalidades em atraso: {n} · {total}",
+  "{month} fees not created yet":"Mensalidades de {month} ainda por criar",
+  "Payments":"Pagamentos",
+  "Fees":"Quotas",
+  "Monthly fees: create them, mark them paid, see who is late.":"Mensalidades: criá-las, marcá-las pagas, ver quem está atrasado.",
+  "The month at a glance":"O mês de relance",
+  "What the month should bring in, what came in, and what is still owed. The arrows change month.":"O que o mês deve render, o que já entrou e o que ainda está em dívida. As setas mudam de mês.",
+  "Creating the fees":"Criar as mensalidades",
+  "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"O Bandeja calcula a mensalidade de cada jogador pelas aulas em que está e pela tabela de preços da academia. Um toque cria o mês; repetir nunca cobra duas vezes.",
+  "Marking paid":"Marcar como pago",
+  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Marcar pago” pergunta como (numerário, MB Way, transferência, cartão) e quando. As mensalidades em atraso ficam a vermelho e aparecem no Início. “Outra cobrança” serve para um torneio, uma raquete, uma aula particular.",
+  "For the accountant":"Para o contabilista",
+  "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda o mês como folha de cálculo.",
+  "No prices set":"Sem preços definidos",
+  "Paid":"Pago",
+  "Waived":"Perdoado",
+  "Overdue since {date}":"Em atraso desde {date}",
+  "Due {date}":"Vence {date}",
+  "Monthly fee · {n} class(es) a week":"Mensalidade · {n} aula(s) por semana",
+  "Monthly fee":"Mensalidade",
+  "Month":"Mês",
+  "Previous month":"Mês anterior",
+  "Back to this month":"Voltar a este mês",
+  "Next month":"Mês seguinte",
+  "Export CSV":"Exportar CSV",
+  "Other charge":"Outra cobrança",
+  "Expected":"Previsto",
+  "{n} charge(s)":"{n} cobrança(s)",
+  "Received":"Recebido",
+  "Outstanding":"Por receber",
+  "{n} overdue":"{n} em atraso",
+  "Set the monthly price for 1, 2 or 3 classes a week, and Bandeja works out each player's fee.":"Defina o preço mensal para 1, 2 ou 3 aulas por semana e o Bandeja calcula a mensalidade de cada jogador.",
+  "Set prices":"Definir preços",
+  "{n} player(s) without a {month} fee yet":"Jogadores ainda sem mensalidade de {month}: {n}",
+  "Total {total}, due on {date}.":"Total {total}, a pagar até {date}.",
+  "Create the fees":"Criar as mensalidades",
+  "{n} player(s) have no price for their number of classes a week: {names}.":"Jogadores sem preço para o seu número de aulas por semana ({n}): {names}.",
+  "No charges in {month}.":"Sem cobranças em {month}.",
+  "Nothing here.":"Nada aqui.",
+  "Mark paid":"Marcar pago",
+  "Undo":"Anular",
+  "{n} fee(s) created · {total}.":"Mensalidades criadas: {n} · {total}.",
+  "{n} without a price.":"{n} sem preço.",
+  "Payment from {name}":"Pagamento de {name}",
+  "Paid by":"Pago por",
+  "On":"Em",
+  "Payment recorded.":"Pagamento registado.",
+  "Back to unpaid.":"Voltou a por pagar.",
+  "Edit charge":"Editar cobrança",
+  "What for":"Referente a",
+  "e.g. tournament entry, racket":"ex.: inscrição em torneio, raquete",
+  "Amount ({currency})":"Valor ({currency})",
+  "Due on":"Vence em",
+  "Charge it again":"Voltar a cobrar",
+  "Waive":"Perdoar",
+  "Delete":"Apagar",
+  "Choose a player.":"Escolha um jogador.",
+  "Say what the charge is for.":"Indique a que se refere a cobrança.",
+  "Saved.":"Guardado.",
+  "Waived.":"Perdoado.",
+  "Delete this charge?":"Apagar esta cobrança?",
+  "{name}, {amount}. A monthly fee deleted by mistake comes back with “Create the fees”.":"{name}, {amount}. Uma mensalidade apagada por engano volta com “Criar as mensalidades”.",
+  "Amount":"Valor",
+  "Status":"Estado",
+  "Paid on":"Pago em",
+  "Overdue":"Em atraso",
+  "Unpaid":"Por pagar",
+  "All":"Todos",
+  "Cash":"Numerário",
+  "MB Way":"MB Way",
+  "Bank transfer":"Transferência",
+  "Card":"Cartão",
+  "Check the month.":"Verifique o mês.",
+  "Check the payment method and date.":"Verifique o método e a data do pagamento.",
   "No seat left in that session.":"Já não há lugar nessa sessão.",
   "This make-up class has expired.":"Esta aula de compensação já expirou.",
   "That session has already happened.":"Essa sessão já aconteceu.",
@@ -1158,6 +1252,90 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
  },
  es:{
+  "Monthly fees":"Cuotas mensuales",
+  "Currency":"Moneda",
+  "Fees due on day":"Día de pago",
+  "{n} class(es) a week":"{n} clase(s) por semana",
+  "no price":"sin precio",
+  "A player's own fee, set on the player, takes the place of the price list.":"La cuota propia de un jugador, definida en el jugador, sustituye a la lista de precios.",
+  "Check the amount.":"Revise el importe.",
+  "Own monthly fee (optional)":"Cuota mensual propia (opcional)",
+  "Price list: {price}":"Lista de precios: {price}",
+  "Empty: the price list decides":"Vacío: decide la lista de precios",
+  "{n} fee(s) overdue · {total}":"{n} cuota(s) vencida(s) · {total}",
+  "{month} fees not created yet":"Cuotas de {month} aún sin crear",
+  "Payments":"Pagos",
+  "Fees":"Cuotas",
+  "Monthly fees: create them, mark them paid, see who is late.":"Cuotas mensuales: crearlas, marcarlas como pagadas, ver quién va con retraso.",
+  "The month at a glance":"El mes de un vistazo",
+  "What the month should bring in, what came in, and what is still owed. The arrows change month.":"Lo que el mes debería ingresar, lo que ya entró y lo que aún se debe. Las flechas cambian de mes.",
+  "Creating the fees":"Crear las cuotas",
+  "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcula la cuota de cada jugador según sus clases y la lista de precios de la academia. Un toque crea el mes; repetirlo nunca cobra dos veces.",
+  "Marking paid":"Marcar como pagado",
+  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Marcar pagado” pregunta cómo (efectivo, MB Way, transferencia, tarjeta) y cuándo. Las cuotas vencidas se ponen en rojo y aparecen en Inicio. “Otro cargo” sirve para un torneo, una pala, una clase particular.",
+  "For the accountant":"Para el gestor",
+  "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda el mes como hoja de cálculo.",
+  "No prices set":"Sin precios definidos",
+  "Paid":"Pagado",
+  "Waived":"Condonado",
+  "Overdue since {date}":"Vencido desde el {date}",
+  "Due {date}":"Vence el {date}",
+  "Monthly fee · {n} class(es) a week":"Cuota mensual · {n} clase(s) por semana",
+  "Monthly fee":"Cuota mensual",
+  "Month":"Mes",
+  "Previous month":"Mes anterior",
+  "Back to this month":"Volver a este mes",
+  "Next month":"Mes siguiente",
+  "Export CSV":"Exportar CSV",
+  "Other charge":"Otro cargo",
+  "Expected":"Previsto",
+  "{n} charge(s)":"{n} cargo(s)",
+  "Received":"Cobrado",
+  "Outstanding":"Pendiente",
+  "{n} overdue":"{n} vencido(s)",
+  "Set the monthly price for 1, 2 or 3 classes a week, and Bandeja works out each player's fee.":"Defina el precio mensual para 1, 2 o 3 clases por semana y Bandeja calcula la cuota de cada jugador.",
+  "Set prices":"Definir precios",
+  "{n} player(s) without a {month} fee yet":"{n} jugador(es) aún sin cuota de {month}",
+  "Total {total}, due on {date}.":"Total {total}, vence el {date}.",
+  "Create the fees":"Crear las cuotas",
+  "{n} player(s) have no price for their number of classes a week: {names}.":"{n} jugador(es) sin precio para su número de clases por semana: {names}.",
+  "No charges in {month}.":"Sin cargos en {month}.",
+  "Nothing here.":"Nada aquí.",
+  "Mark paid":"Marcar pagado",
+  "Undo":"Deshacer",
+  "{n} fee(s) created · {total}.":"{n} cuota(s) creada(s) · {total}.",
+  "{n} without a price.":"{n} sin precio.",
+  "Payment from {name}":"Pago de {name}",
+  "Paid by":"Pagado con",
+  "On":"El",
+  "Payment recorded.":"Pago registrado.",
+  "Back to unpaid.":"Vuelve a pendiente.",
+  "Edit charge":"Editar cargo",
+  "What for":"Concepto",
+  "e.g. tournament entry, racket":"p. ej.: inscripción a torneo, pala",
+  "Amount ({currency})":"Importe ({currency})",
+  "Due on":"Vence el",
+  "Charge it again":"Volver a cobrar",
+  "Waive":"Condonar",
+  "Delete":"Eliminar",
+  "Choose a player.":"Elija un jugador.",
+  "Say what the charge is for.":"Indique el concepto del cargo.",
+  "Saved.":"Guardado.",
+  "Waived.":"Condonado.",
+  "Delete this charge?":"¿Eliminar este cargo?",
+  "{name}, {amount}. A monthly fee deleted by mistake comes back with “Create the fees”.":"{name}, {amount}. Una cuota eliminada por error vuelve con “Crear las cuotas”.",
+  "Amount":"Importe",
+  "Status":"Estado",
+  "Paid on":"Pagado el",
+  "Overdue":"Vencido",
+  "Unpaid":"Pendiente",
+  "All":"Todos",
+  "Cash":"Efectivo",
+  "MB Way":"MB Way",
+  "Bank transfer":"Transferencia",
+  "Card":"Tarjeta",
+  "Check the month.":"Revise el mes.",
+  "Check the payment method and date.":"Revise el método y la fecha del pago.",
   "No seat left in that session.":"No queda plaza en esa sesión.",
   "This make-up class has expired.":"Esta clase de recuperación ha caducado.",
   "That session has already happened.":"Esa sesión ya se celebró.",
@@ -1680,6 +1858,90 @@ var I18N={
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
  },
  fr:{
+  "Monthly fees":"Cotisations mensuelles",
+  "Currency":"Devise",
+  "Fees due on day":"Jour d'échéance",
+  "{n} class(es) a week":"{n} cours par semaine",
+  "no price":"sans prix",
+  "A player's own fee, set on the player, takes the place of the price list.":"La cotisation propre d'un joueur, définie sur sa fiche, remplace la grille de prix.",
+  "Check the amount.":"Vérifiez le montant.",
+  "Own monthly fee (optional)":"Cotisation mensuelle propre (facultatif)",
+  "Price list: {price}":"Grille : {price}",
+  "Empty: the price list decides":"Vide : la grille de prix décide",
+  "{n} fee(s) overdue · {total}":"{n} cotisation(s) en retard · {total}",
+  "{month} fees not created yet":"Cotisations de {month} pas encore créées",
+  "Payments":"Paiements",
+  "Fees":"Cotis.",
+  "Monthly fees: create them, mark them paid, see who is late.":"Cotisations mensuelles : les créer, les marquer payées, voir qui est en retard.",
+  "The month at a glance":"Le mois en un coup d'œil",
+  "What the month should bring in, what came in, and what is still owed. The arrows change month.":"Ce que le mois doit rapporter, ce qui est rentré et ce qui reste dû. Les flèches changent de mois.",
+  "Creating the fees":"Créer les cotisations",
+  "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcule la cotisation de chaque joueur d'après ses cours et la grille de prix de l'académie. Un geste crée le mois ; recommencer ne facture jamais deux fois.",
+  "Marking paid":"Marquer payé",
+  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"« Marquer payé » demande comment (espèces, MB Way, virement, carte) et quand. Les retards passent en rouge et apparaissent sur l'Accueil. « Autre frais » sert pour un tournoi, une raquette, un cours particulier.",
+  "For the accountant":"Pour le comptable",
+  "“Export CSV” saves the month as a spreadsheet.":"« Exporter CSV » enregistre le mois en tableur.",
+  "No prices set":"Aucun prix défini",
+  "Paid":"Payé",
+  "Waived":"Annulé",
+  "Overdue since {date}":"En retard depuis le {date}",
+  "Due {date}":"Échéance {date}",
+  "Monthly fee · {n} class(es) a week":"Cotisation · {n} cours par semaine",
+  "Monthly fee":"Cotisation mensuelle",
+  "Month":"Mois",
+  "Previous month":"Mois précédent",
+  "Back to this month":"Revenir à ce mois",
+  "Next month":"Mois suivant",
+  "Export CSV":"Exporter CSV",
+  "Other charge":"Autre frais",
+  "Expected":"Prévu",
+  "{n} charge(s)":"{n} frais",
+  "Received":"Encaissé",
+  "Outstanding":"Restant dû",
+  "{n} overdue":"{n} en retard",
+  "Set the monthly price for 1, 2 or 3 classes a week, and Bandeja works out each player's fee.":"Définissez le prix mensuel pour 1, 2 ou 3 cours par semaine, et Bandeja calcule la cotisation de chaque joueur.",
+  "Set prices":"Définir les prix",
+  "{n} player(s) without a {month} fee yet":"{n} joueur(s) sans cotisation de {month}",
+  "Total {total}, due on {date}.":"Total {total}, échéance le {date}.",
+  "Create the fees":"Créer les cotisations",
+  "{n} player(s) have no price for their number of classes a week: {names}.":"{n} joueur(s) sans prix pour leur nombre de cours par semaine : {names}.",
+  "No charges in {month}.":"Aucun frais en {month}.",
+  "Nothing here.":"Rien ici.",
+  "Mark paid":"Marquer payé",
+  "Undo":"Annuler",
+  "{n} fee(s) created · {total}.":"{n} cotisation(s) créée(s) · {total}.",
+  "{n} without a price.":"{n} sans prix.",
+  "Payment from {name}":"Paiement de {name}",
+  "Paid by":"Payé par",
+  "On":"Le",
+  "Payment recorded.":"Paiement enregistré.",
+  "Back to unpaid.":"De nouveau impayé.",
+  "Edit charge":"Modifier les frais",
+  "What for":"Objet",
+  "e.g. tournament entry, racket":"ex. : inscription à un tournoi, raquette",
+  "Amount ({currency})":"Montant ({currency})",
+  "Due on":"Échéance",
+  "Charge it again":"Facturer à nouveau",
+  "Waive":"Annuler les frais",
+  "Delete":"Supprimer",
+  "Choose a player.":"Choisissez un joueur.",
+  "Say what the charge is for.":"Indiquez l'objet des frais.",
+  "Saved.":"Enregistré.",
+  "Waived.":"Annulé.",
+  "Delete this charge?":"Supprimer ces frais ?",
+  "{name}, {amount}. A monthly fee deleted by mistake comes back with “Create the fees”.":"{name}, {amount}. Une cotisation supprimée par erreur revient avec « Créer les cotisations ».",
+  "Amount":"Montant",
+  "Status":"Statut",
+  "Paid on":"Payé le",
+  "Overdue":"En retard",
+  "Unpaid":"Impayé",
+  "All":"Tous",
+  "Cash":"Espèces",
+  "MB Way":"MB Way",
+  "Bank transfer":"Virement",
+  "Card":"Carte",
+  "Check the month.":"Vérifiez le mois.",
+  "Check the payment method and date.":"Vérifiez le moyen et la date du paiement.",
   "No seat left in that session.":"Plus de place dans cette séance.",
   "This make-up class has expired.":"Ce rattrapage a expiré.",
   "That session has already happened.":"Cette séance a déjà eu lieu.",
@@ -2237,7 +2499,7 @@ var DEFAULT_RULES={
 /* ─────────── state ─────────── */
 var S={ academy:{name:"My Padel Academy", rules:clone(DEFAULT_RULES)},
         venues:[], coaches:[], players:[], classes:[], requests:[],
-        today:"", closures:[], attendance:[], makeups:[] };
+        today:"", closures:[], attendance:[], makeups:[], charges:[] };
 var UI={ view:"home", sub:"academy", venueId:null, day:(new Date().getDay()+6)%7, week:0, showFilters:false,
          filters:{minLvl:null,maxLvl:null,coachId:"",duration:"",onlyFree:false} };
 var storage="off", booted=false;
@@ -2551,6 +2813,7 @@ function applyData(d){
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
     S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[];
+    S.charges=d.charges||[];
     COACH_ID=d.coachId||null;
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
     if(d.academy.language && d.academy.language!==LANG){ setLang(d.academy.language); remember("bandeja.lang",LANG); }
@@ -2653,11 +2916,16 @@ var IS_OPERATOR=false, ME="", NAME="", ACTING=false;
 var READONLY=false;
 /* A coach sees only their own classes; the server sends nothing else. */
 var COACH_MODE=false, COACH_UNLINKED=false, COACH_ID=null;
-function tabsFor(){ return COACH_MODE?TABS.filter(function(x){return x[0]==="home"||x[0]==="calendar"||x[0]==="manage";}):TABS; }
+function tabsFor(){
+  if(COACH_MODE) return TABS.filter(function(x){return x[0]==="home"||x[0]==="calendar"||x[0]==="manage";});
+  /* money is for owners and coordinators */
+  return READONLY?TABS.filter(function(x){return x[0]!=="payments";}):TABS;
+}
 var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoach","newPlayer","editPlayer","delPlayer",
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
-  "cancelSession","reopenSession","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure"];
+  "cancelSession","reopenSession","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
+  "genFees","payCharge","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
 (function(){
   var st=document.createElement("style");
   st.textContent=WRITE_ACTS.map(function(a){return 'body.readonly [data-act="'+a+'"]';}).join(",")+
@@ -3041,7 +3309,15 @@ A.editAcademy=function(){
         ["excused","any","none"].map(function(x){return {v:x,t:t(MAKEUP_RULE_LABEL[x])};}))+
       fNum("acMkDays",t("Days to use it"),sessRules().validDays,1,365,1)+
     '</div>'+
-    '<div class="tiny muted">'+t("Cancelled sessions are decided one by one, when you cancel them.")+'</div>',
+    '<div class="tiny muted">'+t("Cancelled sessions are decided one by one, when you cancel them.")+'</div>'+
+    '<h4 style="margin:16px 0 10px">'+t("Monthly fees")+'</h4>'+
+    '<div class="grid g2">'+
+      fSel("acCur",t("Currency"),feeRules().currency,CURRENCIES.map(function(c){return {v:c,t:c};}))+
+      fNum("acDue",t("Fees due on day"),feeRules().dueDay,1,28,1)+
+      [1,2,3,4].map(function(n){ var v=feeRules().by[n];
+        return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
+    '</div>'+
+    '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+'</div>',
     footCS(),
     function(){
       var durs=mval("acDur").split(/[,\s]+/).map(function(x){return parseInt(x,10);}).filter(function(x){return x>0;});
@@ -3050,12 +3326,16 @@ A.editAcademy=function(){
       if(max<=min){toast(t("Highest level must be above the lowest."));return;}
       var cap=mnum("acCap"),mp=mnum("acMin");
       if(mp>cap){toast(t("Minimum to open cannot exceed class size."));return;}
+      var by={}, badFee=false;
+      [1,2,3,4].forEach(function(n){ var v=parseMoney(mval("acFee"+n)); if(isNaN(v)) badFee=true; else if(v!==null) by[n]=v; });
+      if(badFee){toast(t("Check the amount."));return;}
       saveAcademy({name:mval("acName")||"Academy",
         rules:{levelMin:min,levelMax:max,levelTolerance:mnum("acTol"),classCapacity:cap,
           durations:durs,minPlayersToOpen:mp,newClassDuration:durs.indexOf(90)>=0?90:durs[0],
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
-          makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30)))}});
+          makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by}});
       closeModal();
     });
 };
@@ -3128,6 +3408,8 @@ function playerForm(p){
     fLevel("pLevel",t("Level"),p.level)+
     fText("pContact",t("Contact (optional)"),p.contact,t("email or phone"))+
     fText("pNotes",t("Notes (optional)"),p.notes)+
+    fText("pFee",t("Own monthly fee (optional)"),p.monthlyFee==null?"":String(p.monthlyFee),
+      (function(){ var f=feeOf(Object.assign({},p,{monthlyFee:null})); return f.amount!=null?t("Price list: {price}",{price:money(f.amount)}):t("Empty: the price list decides"); })())+
     '<div class="card pad mt" style="background:var(--sunken)">'+
       '<b>'+t("Data protection")+'</b>'+
       '<label class="row mt" style="gap:8px"><input type="checkbox" id="pMinor"'+(p.minor?" checked":"")+'> '+t("Under 18")+'</label>'+
@@ -3149,6 +3431,9 @@ function playerForm(p){
       if(!mval("pName").trim()){toast(t("The player needs a name."));return;}
       var minor=document.getElementById("pMinor").checked;
       if(minor&&(!mval("pGName").trim()||!mval("pGContact").trim())){toast(t("A player under 18 needs a guardian name and contact."));return;}
+      var fee=parseMoney(mval("pFee"));
+      if(isNaN(fee)){toast(t("Check the amount."));return;}
+      p.monthlyFee=fee;
       p.name=mval("pName").trim(); p.level=mnum("pLevel"); p.contact=mval("pContact"); p.notes=mval("pNotes");
       p.minor=minor; p.guardianName=minor?mval("pGName").trim():""; p.guardianContact=minor?mval("pGContact").trim():"";
       p.consentGiven=document.getElementById("pConsent").checked; p.consentMethod=mval("pConsentMethod");
@@ -3642,6 +3927,14 @@ function attentionItems(){
   var mk=COACH_MODE?0:makeupsToBook().length;
   if(mk) out.push({tone:"warn",text:t("{n} make-up class(es) to book",{n:mk}),btn:t("See"),act:"tab",id:"waitlist"});
   if(COACH_MODE) return out;
+  if(!READONLY){
+    var late=overdueCharges();
+    if(late.length) out.push({tone:"bad",text:t("{n} fee(s) overdue · {total}",{n:late.length,total:money(late.reduce(function(a,c){return a+c.amount;},0))}),
+      btn:t("See"),act:"tab",id:"payments"});
+    var gen=toGenerate(thisPeriod());
+    if(gen.n&&feesInUse()&&!chargesIn(thisPeriod()).some(function(c){return c.kind==="monthly";}))
+      out.push({tone:"warn",text:t("{month} fees not created yet",{month:monthLabel(thisPeriod())}),btn:t("See"),act:"tab",id:"payments"});
+  }
   if(toOpen) out.push({tone:"good",text:t("{n} new class(es) could open from the waiting list",{n:toOpen}),btn:t("See"),act:"tab",id:"waitlist"});
   var weak=S.classes.filter(function(c){return (c.playerIds||[]).length<=1;}).length;
   if(weak) out.push({tone:"warn",text:t("{n} class(es) with one player or none",{n:weak}),btn:t("See"),act:"goSub",id:"classes"});
@@ -3859,6 +4152,15 @@ function guideChapters(){
        text:t("What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.")},
       {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
        text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")}]},
+    {key:"payments", title:t("Payments"), desc:t("Monthly fees: create them, mark them paid, see who is late."), writer:true, stops:[
+      {view:"payments", target:".kpis", title:t("The month at a glance"),
+       text:t("What the month should bring in, what came in, and what is still owed. The arrows change month.")},
+      {view:"payments", target:"#feeGenerate, #feePrices, .kpis", write:true, title:t("Creating the fees"),
+       text:t("Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.")},
+      {view:"payments", target:".payrow, .kpis", write:true, title:t("Marking paid"),
+       text:t("“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
+      {view:"payments", target:'[data-act="exportCharges"], .kpis', title:t("For the accountant"),
+       text:t("“Export CSV” saves the month as a spreadsheet.")}]},
     {key:"place", title:t("Place a player"), desc:t("From a phone call to a booked seat."), writer:true, stops:[
       {view:"place", target:"#ppName", title:t("Who is joining?"),
        text:t("Name, level, club, how many classes a week, and the days and hours that work.")},
@@ -4004,6 +4306,7 @@ function render(){
   else if(UI.view==="calendar") v.innerHTML=viewCalendar();
   else if(UI.view==="place") v.innerHTML=viewPlace();
   else if(UI.view==="waitlist") v.innerHTML=viewWaitlist();
+  else if(UI.view==="payments") v.innerHTML=viewPayments();
   else v.innerHTML=viewManage();
   onbSync();
   guideSync();
@@ -4018,6 +4321,8 @@ var TABS=[
     '<circle cx="9.5" cy="8" r="3.4"/><path d="M3.2 20c0-3.3 2.8-5.6 6.3-5.6"/><path d="M17 13.4v6.2M13.9 16.5h6.2"/>'],
   ["waitlist","Waiting list","Waiting",
     '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.4 2"/>'],
+  ["payments","Payments","Fees",
+    '<rect x="2.8" y="5.5" width="18.4" height="13" rx="2.4"/><path d="M2.8 9.8h18.4M6.5 14.8h4"/>'],
   ["manage","Manage","Manage",
     '<path d="M4 7h9M18.5 7H20M4 17h3.5M12.5 17H20"/><circle cx="15.6" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/>']
 ];
@@ -4282,6 +4587,7 @@ function viewManage(){
         card(t("Minimum to open"),t("{n} players",{n:r.minPlayersToOpen}))+
         card(t("Coach L1 / L2 / L3"),t("up to")+" "+r.coachCertification[1]+" / "+r.coachCertification[2]+" / "+r.coachCertification[3])+
         card(t("Make-up classes"),t(MAKEUP_RULE_LABEL[sessRules().onAbsence])+" · "+t("{n} days",{n:sessRules().validDays}))+
+        (READONLY?'':card(t("Monthly fees"),Object.keys(feeRules().by).length?Object.keys(feeRules().by).map(function(n){return n+"× "+money(feeRules().by[n]);}).join(" · "):t("No prices set")))+
       '</div>'+
       '<div class="row mt">'+
       /* Sample data is for an empty academy only — mixing invented players into
@@ -4515,7 +4821,8 @@ var REFUSAL={closed:"This session is cancelled.",full:"No seat left in that sess
   expired:"This make-up class has expired.",past:"That session has already happened.",
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
-  "too-long":"A closure can cover at most a year."};
+  "too-long":"A closure can cover at most a year.","bad-period":"Check the month.","bad-amount":"Check the amount.",
+  "bad-payment":"Check the payment method and date.","bad-description":"Say what the charge is for."};
 function act(path,payload){
   if(!sdk){ banner(t("Not connected, so nothing can be saved.")); return Promise.reject(new Error("offline")); }
   return api(path,payload).then(function(r){ return loadAll().then(function(){ return r; },function(){ return r; }); })
@@ -4768,6 +5075,214 @@ A.delClosure=function(id){
   confirmBox(t("Reopen these days?"),t("Sessions in this period happen again. Make-up classes it owed and nobody booked are withdrawn."),function(){
     closeModal(); A.reopenSession(id);
   });
+};
+
+/* ─────────── payments ───────────
+   Monthly fees and one-off charges. Prices are academy settings (feeByWeekly,
+   feeCurrency, feeDueDay); a player may carry their own fee. The server makes
+   the charges, so every action here goes through act() and reloads. Money is
+   for owners and coordinators only: the tab is hidden from everyone else and
+   the server sends them no charges. */
+var METHOD_LABEL={cash:"Cash",mbway:"MB Way",transfer:"Bank transfer",card:"Card",other:"Other"};
+var CURRENCIES=["EUR","GBP","USD","CHF","BRL"];
+function feeRules(){
+  var r=rules(), src=r.feeByWeekly||{}, by={};
+  Object.keys(src).forEach(function(k){ var v=src[k]; if(v!==""&&v!==null&&v!==undefined&&+v>=0) by[k]=+v; });
+  return { currency:CURRENCIES.indexOf(r.feeCurrency)>=0?r.feeCurrency:"EUR",
+           dueDay:r.feeDueDay>=1&&r.feeDueDay<=28?r.feeDueDay:8, by:by };
+}
+function money(v){
+  var c=feeRules().currency;
+  try{ return new Intl.NumberFormat(locale(),{style:"currency",currency:c}).format(+v||0); }
+  catch(e){ return (+v||0).toFixed(2)+" "+c; }
+}
+function parseMoney(s){ s=String(s==null?"":s).trim().replace(/\s/g,"").replace(",","."); if(s==="") return null; var n=+s; return isNaN(n)||n<0?NaN:Math.round(n*100)/100; }
+function thisPeriod(){ return today().slice(0,7); }
+function pAdd(p,k){ var y=+p.slice(0,4), m=+p.slice(5,7)-1+k, yy=y+Math.floor(m/12), mm=((m%12)+12)%12+1; return yy+"-"+("0"+mm).slice(-2); }
+function monthLabel(p){ return fmtDate(p+"-01",{month:"long",year:"numeric"}); }
+function weeklyOf(pid){ return S.classes.filter(function(k){return (k.playerIds||[]).indexOf(pid)>=0;}).length; }
+function feeOf(p){
+  var w=weeklyOf(p.id);
+  if(p.monthlyFee!==null&&p.monthlyFee!==undefined&&p.monthlyFee!=="") return {amount:+p.monthlyFee,weekly:w,source:"custom"};
+  if(!w) return {amount:null,weekly:0,source:"none"};
+  var v=feeRules().by[w];
+  return v===undefined?{amount:null,weekly:w,source:"unpriced"}:{amount:v,weekly:w,source:"list"};
+}
+function feesInUse(){ return Object.keys(feeRules().by).length>0||S.players.some(function(p){return p.monthlyFee!=null;})||(S.charges||[]).length>0; }
+function chargesIn(p){ return (S.charges||[]).filter(function(c){return c.period===p;}); }
+function isOverdue(c){ return c.status==="due"&&c.dueOn&&c.dueOn<today(); }
+function overdueCharges(){ return (S.charges||[]).filter(isOverdue); }
+/* what "generate" would do for a month, worked out here to show before asking */
+function toGenerate(p){
+  var have={}, out={n:0,total:0,unpriced:[]};
+  chargesIn(p).forEach(function(c){ if(c.kind==="monthly") have[c.playerId]=1; });
+  S.players.forEach(function(pl){
+    if(have[pl.id]) return;
+    var f=feeOf(pl);
+    if(f.source==="none"||f.amount===0) return;
+    if(f.amount===null){ out.unpriced.push({p:pl,weekly:f.weekly}); return; }
+    out.n++; out.total+=f.amount;
+  });
+  return out;
+}
+function chargeName(c){ var p=byId(S.players,c.playerId); return p?p.name:(c.playerName||"—"); }
+function chargeChip(c){
+  if(c.status==="paid") return '<span class="chip ok">'+t("Paid")+' · '+esc(t(METHOD_LABEL[c.method]||"Other"))+(c.paidOn?' · '+esc(fmtDate(c.paidOn,{day:"numeric",month:"short"})):'')+'</span>';
+  if(c.status==="waived") return '<span class="chip">'+t("Waived")+'</span>';
+  if(isOverdue(c)) return '<span class="chip bad">'+t("Overdue since {date}",{date:esc(fmtDate(c.dueOn,{day:"numeric",month:"short"}))})+'</span>';
+  return '<span class="chip warn">'+t("Due {date}",{date:esc(fmtDate(c.dueOn,{day:"numeric",month:"short"}))})+'</span>';
+}
+function chargeDesc(c){
+  if(c.kind==="other") return c.description;
+  var m=/^(\d)x\/week$/.exec(c.description||"");
+  return m?t("Monthly fee · {n} class(es) a week",{n:+m[1]}):t("Monthly fee");
+}
+
+A.payPrev=function(){ UI.period=pAdd(UI.period||thisPeriod(),-1); render(); };
+A.payNext=function(){ UI.period=pAdd(UI.period||thisPeriod(),1); render(); };
+A.payNow=function(){ UI.period=thisPeriod(); render(); };
+A.payFilter=function(f){ UI.payFilter=f; render(); };
+
+function viewPayments(){
+  var p=UI.period||(UI.period=thisPeriod()), f=UI.payFilter||"all";
+  var list=chargesIn(p), live=list.filter(function(c){return c.status!=="waived";});
+  var sum=function(a){return a.reduce(function(s,c){return s+c.amount;},0);};
+  var paid=live.filter(function(c){return c.status==="paid";}), due=live.filter(function(c){return c.status==="due";});
+  var late=due.filter(isOverdue), gen=toGenerate(p), fr=feeRules();
+  var nav='<div class="weeknav" role="group" aria-label="'+esc(t("Month"))+'">'+
+    '<button class="btn sm icon" data-act="payPrev" aria-label="'+esc(t("Previous month"))+'">‹</button>'+
+    '<button class="btn sm wklabel" data-act="payNow" title="'+esc(t("Back to this month"))+'">'+esc(monthLabel(p))+'</button>'+
+    '<button class="btn sm icon" data-act="payNext" aria-label="'+esc(t("Next month"))+'">›</button></div>';
+  var h='<div class="row mb">'+nav+
+      ['all','unpaid','paid'].map(function(x){
+        return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid"}[x])+'</button>';
+      }).join("")+
+      '<div class="grow"></div>'+
+      (list.length?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
+      '<button class="btn sm" data-act="newCharge">+ '+t("Other charge")+'</button>'+
+    '</div>'+
+    '<div class="kpis">'+
+      kpi(t("Expected"),money(sum(live)),t("{n} charge(s)",{n:live.length}))+
+      kpi(t("Received"),money(sum(paid)),live.length?t("{a} of {b}",{a:paid.length,b:live.length}):"")+
+      kpi(t("Outstanding"),money(sum(due)),late.length?t("{n} overdue",{n:late.length}):"")+
+    '</div>';
+  if(!Object.keys(fr.by).length&&!S.players.some(function(x){return x.monthlyFee!=null;})){
+    h+='<div class="note info mb" id="feePrices"><div class="grow">'+t("Set the monthly price for 1, 2 or 3 classes a week, and Bandeja works out each player's fee.")+'</div>'+
+       '<button class="btn sm primary" data-act="editAcademy">'+t("Set prices")+'</button></div>';
+  }
+  if(gen.n){
+    h+='<div class="card pad mb paygen" id="feeGenerate"><div class="row" style="gap:12px">'+
+      '<div class="grow"><b>'+t("{n} player(s) without a {month} fee yet",{n:gen.n,month:esc(monthLabel(p))})+'</b>'+
+      '<div class="small muted">'+t("Total {total}, due on {date}.",{total:money(gen.total),date:esc(fmtDate(p+"-"+("0"+Math.min(fr.dueDay,28)).slice(-2),{day:"numeric",month:"long"}))})+'</div></div>'+
+      '<button class="btn primary" data-act="genFees" data-id="'+p+'">'+t("Create the fees")+'</button></div></div>';
+  }
+  if(gen.unpriced.length){
+    h+='<div class="note warn mb"><div class="grow">'+t("{n} player(s) have no price for their number of classes a week: {names}.",
+        {n:gen.unpriced.length,names:esc(gen.unpriced.slice(0,4).map(function(x){return x.p.name+" ("+x.weekly+"×)";}).join(", ")+(gen.unpriced.length>4?"…":""))})+'</div>'+
+      '<button class="btn sm" data-act="editAcademy">'+t("Set prices")+'</button></div>';
+  }
+  var rows=list.filter(function(c){ return f==="all"||(f==="paid"?c.status==="paid":c.status==="due"); })
+    .sort(function(a,b){
+      var ra=isOverdue(a)?0:a.status==="due"?1:a.status==="paid"?2:3, rb=isOverdue(b)?0:b.status==="due"?1:b.status==="paid"?2:3;
+      return ra-rb||chargeName(a).localeCompare(chargeName(b));
+    });
+  if(!list.length&&!gen.n) h+='<div class="empty">'+t("No charges in {month}.",{month:esc(monthLabel(p))})+'</div>';
+  else if(!rows.length) h+='<div class="empty">'+t("Nothing here.")+'</div>';
+  h+=rows.map(function(c){
+    return '<div class="listrow payrow'+(c.status==="waived"?' waived':'')+'">'+
+      '<span class="grow"><b>'+esc(chargeName(c))+'</b><span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
+      '<span class="payamt">'+money(c.amount)+'</span>'+chargeChip(c)+
+      '<span class="payact">'+
+        (c.status==="due"?'<button class="btn sm primary" data-act="payCharge" data-id="'+c.id+'">'+t("Mark paid")+'</button>':
+         c.status==="paid"?'<button class="btn sm" data-act="unpayCharge" data-id="'+c.id+'">'+t("Undo")+'</button>':'')+
+        '<button class="btn sm icon" data-act="editCharge" data-id="'+c.id+'" title="'+esc(t("Edit"))+'" aria-label="'+esc(t("Edit"))+'">✎</button>'+
+      '</span></div>';
+  }).join("");
+  return h;
+}
+
+A.genFees=function(p){
+  act("fees/generate",{period:p}).then(function(r){
+    toast(t("{n} fee(s) created · {total}.",{n:r.created||0,total:money(r.total||0)})+
+      (r.unpriced&&r.unpriced.length?" "+t("{n} without a price.",{n:r.unpriced.length}):""));
+  }).catch(function(){});
+};
+function lastMethod(){ try{ return localStorage.getItem("bandeja.payMethod")||"mbway"; }catch(e){ return "mbway"; } }
+A.payCharge=function(id){
+  var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
+  openModal(t("Payment from {name}",{name:chargeName(c)}),
+    '<p style="margin:0 0 12px"><b style="font-size:22px">'+money(c.amount)+'</b> <span class="muted small">'+esc(chargeDesc(c))+' · '+esc(monthLabel(c.period))+'</span></p>'+
+    '<div class="grid g2">'+
+      fSel("pyMethod",t("Paid by"),lastMethod(),Object.keys(METHOD_LABEL).map(function(k){return {v:k,t:t(METHOD_LABEL[k])};}))+
+      '<label class="f"><span>'+t("On")+'</span><input class="inp" type="date" id="pyDate" value="'+today()+'" max="'+today()+'"></label>'+
+    '</div>',
+    footCS(t("Mark paid")),
+    function(){
+      var m=mval("pyMethod"), d=mval("pyDate")||today();
+      if(d>today()){ toast(t("Check the dates.")); return; }
+      try{ localStorage.setItem("bandeja.payMethod",m); }catch(e){}
+      closeModal();
+      act("charge/status",{id:id,status:"paid",method:m,paidOn:d}).then(function(){ toast(t("Payment recorded.")); }).catch(function(){});
+    });
+};
+A.unpayCharge=function(id){
+  act("charge/status",{id:id,status:"due"}).then(function(){ toast(t("Back to unpaid.")); }).catch(function(){});
+};
+function chargeForm(c){
+  var isNew=!c.id;
+  var players=S.players.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+  openModal(isNew?t("Other charge"):t("Edit charge"),
+    (isNew?fSel("chPlayer",t("Player"),c.playerId||"",[{v:"",t:"—"}].concat(players.map(function(p){return {v:p.id,t:p.name};}))):
+      '<p style="margin:0 0 12px"><b>'+esc(chargeName(c))+'</b> <span class="muted small">'+esc(monthLabel(c.period))+'</span></p>')+
+    (isNew||c.kind==="other"?fText("chDesc",t("What for"),c.description||"",t("e.g. tournament entry, racket")):'')+
+    '<div class="grid g2">'+
+      fText("chAmount",t("Amount ({currency})",{currency:feeRules().currency}),c.amount==null?"":String(c.amount),"0.00")+
+      '<label class="f"><span>'+t("Due on")+'</span><input class="inp" type="date" id="chDue" value="'+esc(c.dueOn||today())+'"></label>'+
+    '</div>'+
+    (isNew?'':'<div class="row mt">'+
+      (c.status==="waived"?'<button class="btn sm" data-act="unwaiveCharge" data-id="'+c.id+'">'+t("Charge it again")+'</button>':
+       c.status==="due"?'<button class="btn sm" data-act="waiveCharge" data-id="'+c.id+'">'+t("Waive")+'</button>':'')+
+      '<button class="btn sm danger" data-act="delCharge" data-id="'+c.id+'">'+t("Delete")+'</button></div>'),
+    footCS(),
+    function(){
+      var amt=parseMoney(mval("chAmount")), due=mval("chDue"), desc=document.getElementById("chDesc")?mval("chDesc").trim():c.description;
+      if(isNew&&!mval("chPlayer")){ toast(t("Choose a player.")); return; }
+      if(!(amt>0)){ toast(t("Check the amount.")); return; }
+      if(!due){ toast(t("Check the dates.")); return; }
+      if(isNew&&!desc){ toast(t("Say what the charge is for.")); return; }
+      var payload={amount:amt,dueOn:due,description:desc};
+      if(isNew) payload.playerId=mval("chPlayer"); else payload.id=c.id;
+      closeModal();
+      act("charge",{charge:payload}).then(function(){ toast(t("Saved.")); }).catch(function(){});
+    });
+}
+A.newCharge=function(){ chargeForm({playerId:"",description:"",amount:null,dueOn:today(),kind:"other"}); };
+A.editCharge=function(id){ var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(c) chargeForm(clone(c)); };
+A.waiveCharge=function(id){ closeModal(); act("charge/status",{id:id,status:"waived"}).then(function(){ toast(t("Waived.")); }).catch(function(){}); };
+A.unwaiveCharge=function(id){ closeModal(); act("charge/status",{id:id,status:"due"}).then(function(){ toast(t("Back to unpaid.")); }).catch(function(){}); };
+A.delCharge=function(id){
+  var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
+  confirmBox(t("Delete this charge?"),t("{name}, {amount}. A monthly fee deleted by mistake comes back with “Create the fees”.",{name:chargeName(c),amount:money(c.amount)}),function(){
+    closeModal(); act("charge/delete",{id:id}).then(function(){ toast(t("Removed.")); }).catch(function(){});
+  });
+};
+/* the month as a spreadsheet: ";" and a decimal comma open cleanly in a
+   Portuguese, Spanish or French Excel; English gets "," and a point */
+A.exportCharges=function(){
+  var p=UI.period||thisPeriod(), en=LANG==="en", sep=en?",":";";
+  var cell=function(v){ v=String(v==null?"":v); return /[";,\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  var num=function(v){ var s=(+v).toFixed(2); return en?s:s.replace(".",","); };
+  var rows=[[t("Player"),t("What for"),t("Amount"),t("Status"),t("Due on"),t("Paid on"),t("Paid by")]].concat(
+    chargesIn(p).map(function(c){
+      return [chargeName(c),chargeDesc(c),num(c.amount),
+        c.status==="paid"?t("Paid"):c.status==="waived"?t("Waived"):isOverdue(c)?t("Overdue"):t("Unpaid"),
+        c.dueOn,c.paidOn||"",c.method?t(METHOD_LABEL[c.method]||"Other"):""];
+    }));
+  var csv="﻿"+rows.map(function(r){return r.map(cell).join(sep);}).join("\r\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="bandeja-"+p+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 };
 
 /* ─────────── events ─────────── */

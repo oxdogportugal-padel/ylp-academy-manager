@@ -72,7 +72,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   p=await page(SEED,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
   ok('on a phone Home fits the width', await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  ok('and Home is the first tab of five', JSON.stringify(await p.$$eval('#bnav [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["home","calendar","place","waitlist","manage"]');
+  ok('and Home is the first tab of six', JSON.stringify(await p.$$eval('#bnav [data-act="tab"]',b=>b.map(x=>x.dataset.id)))==='["home","calendar","place","waitlist","payments","manage"]');
   await p.screenshot({path:`${OUT}/home-phone.png`,fullPage:true});
   await p.context().close();
 
@@ -140,7 +140,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.locator('#tabs [data-id="manage"]').click(); await sleep(150);
   await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
   ok('Gerir has "Visita guiada interativa"', /Visita guiada interativa/.test(await p.locator('.sub [data-id="guide"]').innerText()));
-  ok('eight chapters for an owner', await p.locator('.gch').count()===8);
+  ok('nine chapters for an owner', await p.locator('.gch').count()===9);
   ok('the PDF can be downloaded', (await p.locator('a[href$="Bandeja-Guia.pdf"]').count())===1);
   await p.screenshot({path:`${OUT}/guide-menu.png`});
   await p.locator('.gch').first().click(); await sleep(500);
@@ -161,7 +161,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.keyboard.press('Escape'); await sleep(250);
   ok('Escape closes it and returns to the chapter list', !(await shown(p,'.gcard2')) && await shown(p,'.gchapters'));
   ok('the finished chapter is ticked', (await p.locator('.gch.done').count())===1 && /✓/.test(await p.locator('.gch').first().innerText()));
-  await p.locator('.gch').nth(4).click(); await sleep(400);
+  await p.locator('.gch').nth(5).click(); await sleep(400);
   ok('any chapter can be opened directly', (await g()).view==='waitlist');
   await p.locator('[data-act="guideClose"]').click(); await sleep(200);
   ok('no page errors', p.errs.length===0, p.errs);

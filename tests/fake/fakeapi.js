@@ -7,7 +7,7 @@
      about language and the tour set these themselves. */
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
-  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[] };
+  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
 
@@ -84,6 +84,9 @@
         }
       }
       out.today=fToday();
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"){
+        out.charges=[]; (out.players||[]).forEach(function(x){ x.monthlyFee=null; });
+      }
       if(MODE.role==="coach"){
         var own={}; (out.classes||[]).forEach(function(k){own[k.id]=1;});
         out.attendance=DB.attendance.filter(function(a){return own[a.classId];});
@@ -94,7 +97,7 @@
       }
       return out;
     }
-    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup)/.test(path)) A.revision="r"+(++SEQ);
+    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge)/.test(path)) A.revision="r"+(++SEQ);
     var sess=sessionCall(path,body); if(sess) return sess;
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
@@ -178,6 +181,43 @@
       DB.closures=DB.closures.filter(function(c){return c.id!==body.id;});
       return respond(200,{ok:true,withdrawn:n0-DB.makeups.length});
     }
+    /* ── payments ── */
+    if(/^(fees\/|charge)/.test(path)&&MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+    if(path==="fees/generate"){
+      var per=body.period, FR=A.rules||{}, by=FR.feeByWeekly||{}, dd=FR.feeDueDay||8, made=0, tot=0, unp=[], already=0;
+      if(!/^\d{4}-\d{2}$/.test(per||"")) return respond(400,{error:"bad-period",message:"Check the month."});
+      DB.players.forEach(function(p){
+        var w=DB.classes.filter(function(k){return (k.playerIds||[]).indexOf(p.id)>=0;}).length;
+        var amt=p.monthlyFee!=null&&p.monthlyFee!==""?+p.monthlyFee:(w&&by[w]!=null&&by[w]!==""?+by[w]:null);
+        if(p.monthlyFee==null&&!w) return;
+        if(DB.charges.some(function(c){return c.playerId===p.id&&c.period===per&&c.kind==="monthly";})){ already++; return; }
+        if(amt===null){ unp.push({playerId:p.id,weekly:w}); return; }
+        if(!amt) return;
+        DB.charges.push({id:nid(),playerId:p.id,playerName:p.name,period:per,kind:"monthly",description:w?w+"x/week":"",
+          amount:amt,status:"due",dueOn:per+"-"+("0"+dd).slice(-2),paidOn:"",method:"",note:""}); made++; tot+=amt;
+      });
+      return respond(200,{created:made,total:tot,already:already,unpriced:unp,free:0});
+    }
+    if(path==="charge"){
+      var ch=body.charge||{};
+      if(!(+ch.amount>0)) return respond(400,{error:"bad-amount",message:"Check the amount."});
+      if(ch.id){ var cx=DB.charges.filter(function(c){return c.id===String(ch.id);})[0]; if(!cx) return respond(404,{error:"Not found"});
+        cx.amount=+ch.amount; cx.dueOn=ch.dueOn; if(ch.description) cx.description=ch.description; return respond(200,{id:cx.id}); }
+      var pl=DB.players.filter(function(p){return p.id===String(ch.playerId);})[0];
+      if(!pl) return respond(404,{error:"Player not found"});
+      var rec={id:nid(),playerId:pl.id,playerName:pl.name,period:String(ch.dueOn).slice(0,7),kind:"other",description:ch.description,
+        amount:+ch.amount,status:"due",dueOn:ch.dueOn,paidOn:"",method:"",note:""};
+      DB.charges.push(rec); return respond(200,{id:rec.id});
+    }
+    if(path==="charge/status"){
+      var cc=DB.charges.filter(function(c){return c.id===String(body.id);})[0]; if(!cc) return respond(404,{error:"Not found"});
+      if(body.status==="paid"){
+        if(["cash","mbway","transfer","card","other"].indexOf(body.method)<0) return respond(400,{error:"bad-payment",message:"Check the payment method and date."});
+        cc.status="paid"; cc.method=body.method; cc.paidOn=body.paidOn||t0;
+      } else { cc.status=body.status; cc.method=""; cc.paidOn=""; }
+      return respond(200,{ok:true});
+    }
+    if(path==="charge/delete"){ DB.charges=DB.charges.filter(function(c){return c.id!==String(body.id);}); return respond(200,{ok:true}); }
     if(path.indexOf("makeup/")===0){
       var m=DB.makeups.filter(function(x){return x.id===String(body.id);})[0];
       if(!m) return respond(404,{error:"Make-up not found"});

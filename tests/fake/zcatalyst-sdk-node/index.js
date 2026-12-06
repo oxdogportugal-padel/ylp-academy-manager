@@ -4,7 +4,7 @@
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
   ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
-  Closures: [], Attendance: [], Makeups: []
+  Closures: [], Attendance: [], Makeups: [], Charges: []
 };
 let SEQ = 5361000000900000;
 const USERS = [];

@@ -214,6 +214,15 @@ PDF downloadable from there (`client/guia/`).
   `sessions.js` (pure) plus the `attendance`, `closure`, `closure/delete`,
   `makeup/book|unbook|delete` endpoints. Three new tables, Development only.
 
+- **Payments (December 2026).** A Payments tab (owners and coordinators only):
+  month by month, "Create the fees" works out each player's fee from the
+  classes they are in and the price list in the academy settings (or their
+  own fee), "Mark paid" records method and day, one-off charges, waive, CSV
+  export. Home flags overdue fees and a month not created yet. Server:
+  `fees.js` (pure) plus `fees/generate`, `charge`, `charge/status`,
+  `charge/delete`. New table `Charges` and column `Players.MonthlyFee`,
+  Development only.
+
 ## Still outstanding
 
 1. **Portuguese edition of the guide** — the screenshots can already be
@@ -222,7 +231,8 @@ PDF downloadable from there (`client/guia/`).
    both `ZAID` and `APP_URL` at the top of `functions/api/index.js`. `APP_URL`
    is where invitations send people after they set a password; without it they
    land on the empty project domain. Create `Closures`, `Attendance` and
-   `Makeups` there first (`docs/catalyst-schema.md`), App User revoked.
+   `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
+   and `Charges` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

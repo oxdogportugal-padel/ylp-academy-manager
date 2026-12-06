@@ -15,6 +15,7 @@
 const catalyst = require('zcatalyst-sdk-node');
 /* dated sessions: attendance, cancellations, make-ups — pure, tested alone */
 const S = require('./sessions.js');
+const F = require('./fees.js');
 
 /* The Development ZAID. It differs in Production — registerUser silently
    fails against the wrong one, which is the usual post-promotion surprise. */
@@ -208,13 +209,14 @@ async function readAll(zcql, academyId, academy) {
   const today = S.todayIn(academy && academy.timezone);
   const since = S.addDays(today, -HISTORY_DAYS);
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits] = await Promise.all([
+    const feeSince = F.addMonths(F.periodOf(today), -12);
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, charges] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
     query(zcql, `SELECT Players.ROWID, Players.Name, Players.Level, Players.Contact, Players.Notes, Players.Status,
                         Players.Minor, Players.GuardianName, Players.GuardianContact,
-                        Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod
+                        Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod, Players.MonthlyFee
                  FROM Players WHERE Players.${where}`),
     query(zcql, `SELECT Classes.ROWID, Classes.ClubId, Classes.CoachId, Classes.FieldNumber, Classes.DayOfWeek,
                         Classes.StartTime, Classes.DurationMinutes, Classes.Level, Classes.Capacity, Classes.Status
@@ -234,7 +236,11 @@ async function readAll(zcql, academyId, academy) {
                  FROM Attendance WHERE Attendance.${where} AND Attendance.SessionDate >= ${since}`),
     query(zcql, `SELECT Makeups.ROWID, Makeups.PlayerId, Makeups.FromClassId, Makeups.FromDate, Makeups.Reason,
                         Makeups.ClosureId, Makeups.Status, Makeups.ToClassId, Makeups.ToDate, Makeups.ExpiresOn
-                 FROM Makeups WHERE Makeups.${where} AND Makeups.FromDate >= ${creditSince}`)
+                 FROM Makeups WHERE Makeups.${where} AND Makeups.FromDate >= ${creditSince}`),
+    query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.PlayerName, Charges.Period, Charges.Kind,
+                        Charges.Description, Charges.Amount, Charges.Status, Charges.DueOn, Charges.PaidOn,
+                        Charges.Method, Charges.Note
+                 FROM Charges WHERE Charges.${where} AND Charges.Period >= ${feeSince}`)
   ]);
 
   const alive = (r) => !r.Status || r.Status === 'active';
@@ -269,7 +275,8 @@ async function readAll(zcql, academyId, academy) {
       id: sid(p.ROWID), name: p.Name, level: num(p.Level), contact: p.Contact || '', notes: p.Notes || '',
       minor: num(p.Minor) === 1,
       guardianName: p.GuardianName || '', guardianContact: p.GuardianContact || '',
-      consent: p.ConsentAt ? { at: p.ConsentAt, by: p.ConsentBy || '', method: p.ConsentMethod || '' } : null
+      consent: p.ConsentAt ? { at: p.ConsentAt, by: p.ConsentBy || '', method: p.ConsentMethod || '' } : null,
+      monthlyFee: p.MonthlyFee === null || p.MonthlyFee === undefined || p.MonthlyFee === '' ? null : num(p.MonthlyFee)
     })),
     classes: classes.filter(alive).map((k) => ({
       id: sid(k.ROWID), venueId: sid(k.ClubId), coachId: sid(k.CoachId),
@@ -294,8 +301,15 @@ async function readAll(zcql, academyId, academy) {
       id: sid(a.ROWID), classId: sid(a.ClassId), date: S.ymd(a.SessionDate),
       playerId: sid(a.PlayerId), status: a.Status
     })),
-    makeups: credits.map(mapMakeup)
+    makeups: credits.map(mapMakeup),
+    charges: charges.map(mapCharge)
   };
+}
+function mapCharge(c) {
+  return { id: sid(c.ROWID), playerId: sid(c.PlayerId), playerName: c.PlayerName || '', period: F.pstr(c.Period),
+           kind: c.Kind === 'other' ? 'other' : 'monthly', description: c.Description || '', amount: F.money(c.Amount),
+           status: F.STATUSES.includes(c.Status) ? c.Status : 'due', dueOn: S.ymd(c.DueOn), paidOn: S.ymd(c.PaidOn),
+           method: c.Method || '', note: c.Note || '' };
 }
 function mapClosure(c) {
   return { id: sid(c.ROWID), venueId: c.ClubId ? sid(c.ClubId) : null, classId: c.ClassId ? sid(c.ClassId) : null,
@@ -328,7 +342,9 @@ function toRow(collection, o, academyId) {
                Minor: o.minor ? 1 : 0,
                GuardianName: o.minor ? String(o.guardianName || '').trim() : '',
                GuardianContact: o.minor ? String(o.guardianContact || '').trim() : '',
-               ConsentAt: c.at, ConsentBy: c.by, ConsentMethod: c.method };
+               ConsentAt: c.at, ConsentBy: c.by, ConsentMethod: c.method,
+               MonthlyFee: o.monthlyFee === null || o.monthlyFee === undefined || o.monthlyFee === '' || !(Number(o.monthlyFee) >= 0)
+                 ? null : F.money(o.monthlyFee) };
     }
     case 'classes':
       return { AcademyId: academyId, ClubId: o.venueId, CoachId: o.coachId,
@@ -548,16 +564,16 @@ const READ_ONLY = { error: 'read-only', message: 'Your role can view this academ
    court); the waiting list and the rest of the academy are not sent at all. */
 const CONSENT_METHODS = ['signed form', 'email', 'in person', 'other'];
 function stripContacts(p) {
-  return Object.assign({}, p, { contact: '', notes: '', guardianName: '', guardianContact: '',
+  return Object.assign({}, p, { contact: '', notes: '', guardianName: '', guardianContact: '', monthlyFee: null,
     consent: p.consent ? { at: p.consent.at, by: '', method: '' } : null });
 }
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
-  if (me.role !== 'coach') return Object.assign({}, data, { coachId: null, players: data.players.map(stripContacts) });
+  if (me.role !== 'coach') return Object.assign({}, data, { coachId: null, players: data.players.map(stripContacts), charges: [] });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
-             today: data.today, closures: [], attendance: [], makeups: [] };
+             today: data.today, closures: [], attendance: [], makeups: [], charges: [] };
   }
   const classes = data.classes.filter((k) => k.coachId === mine.id);
   const classIds = new Set(classes.map((k) => k.id));
@@ -571,13 +587,14 @@ function viewFor(me, data) {
     coachId: mine.id,
     venues: data.venues.filter((v) => venueIds.has(v.id)),
     coaches: [mine],
-    players: data.players.filter((x) => playerIds.has(x.id)),
+    players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null })),
     classes,
     requests: [],
     today: data.today,
     closures: (data.closures || []).filter((c) => !c.classId || classIds.has(c.classId)),
     attendance: (data.attendance || []).filter((a) => classIds.has(a.classId)),
-    makeups
+    makeups,
+    charges: []
   };
 }
 
@@ -1218,6 +1235,81 @@ async function handler(req, res) {
       await assertOwned(zcql, 'Makeups', body.id, me.academyId);
       await app.datastore().table('Makeups').deleteRow(String(body.id));
       await audit(app, me, me.academyId, 'makeup', 'makeups', body.id, 'waived');
+      return send(200, { ok: true });
+    }
+
+    /* ── fees ──
+       Money is owner/coordinator business: coaches and viewers neither see
+       nor touch it (viewFor sends them no charges). */
+    if (path === 'fees/generate') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const period = F.pint(body.period);
+      if (!period) return send(400, { error: 'bad-period', message: 'Check the month.' });
+      const [data, have] = await Promise.all([
+        readAll(zcql, me.academyId, academy),
+        query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind FROM Charges
+                     WHERE Charges.AcademyId = ${num(me.academyId)} AND Charges.Period = ${period}`)
+      ]);
+      const plan = F.planMonth({
+        players: data.players, classes: data.classes, period, rules: academy.rules,
+        existing: have.map((c) => ({ playerId: sid(c.PlayerId), period, monthly: c.Kind !== 'other' }))
+      });
+      await insertMany(app, 'Charges', plan.create.map((c) => ({
+        AcademyId: me.academyId, PlayerId: c.playerId, PlayerName: String(c.playerName || '').slice(0, 255),
+        Period: period, Kind: 'monthly', Description: c.weekly ? `${c.weekly}x/week` : '',
+        Amount: c.amount, Status: 'due', DueOn: c.dueOn })));
+      const total = F.money(plan.create.reduce((a, c) => a + c.amount, 0));
+      await audit(app, me, me.academyId, 'fees', 'charges', null,
+        `${F.pstr(period)} · ${plan.create.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
+        (plan.unpriced.length ? ` · ${plan.unpriced.length} without a price` : ''));
+      return send(200, { created: plan.create.length, total, already: plan.already, unpriced: plan.unpriced, free: plan.free });
+    }
+
+    /* A one-off charge (tournament, racket, private lesson), or editing the
+       amount, description or due day of any charge. */
+    if (path === 'charge') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const c = body.charge || {};
+      const amount = Number(c.amount);
+      if (!(amount > 0) || amount > 100000) return send(400, { error: 'bad-amount', message: 'Check the amount.' });
+      const dueOn = S.dint(c.dueOn);
+      if (!dueOn) return send(400, { error: 'bad-dates', message: 'Check the dates.' });
+      const description = String(c.description || '').trim().slice(0, 255);
+      if (c.id) {
+        await assertOwned(zcql, 'Charges', c.id, me.academyId);
+        await app.datastore().table('Charges').updateRow({ ROWID: String(c.id), Amount: F.money(amount), Description: description, DueOn: dueOn });
+        await audit(app, me, me.academyId, 'charge', 'charges', c.id, `edited · ${F.money(amount)} · due ${S.ymd(dueOn)}`);
+        return send(200, { id: sid(c.id) });
+      }
+      if (!description) return send(400, { error: 'bad-description', message: 'Say what the charge is for.' });
+      const pl = await query(zcql, `SELECT Players.ROWID, Players.Name FROM Players
+                                    WHERE Players.ROWID = ${num(c.playerId)} AND Players.AcademyId = ${num(me.academyId)}`);
+      if (!pl.length) return send(404, { error: 'Player not found' });
+      const row = await app.datastore().table('Charges').insertRow({
+        AcademyId: me.academyId, PlayerId: sid(pl[0].ROWID), PlayerName: String(pl[0].Name || '').slice(0, 255),
+        Period: F.periodOf(dueOn), Kind: 'other', Description: description, Amount: F.money(amount), Status: 'due', DueOn: dueOn });
+      const id = sid(row && (row.ROWID || row.rowid));
+      await audit(app, me, me.academyId, 'charge', 'charges', id, `${description} · ${F.money(amount)}`);
+      return send(200, { id });
+    }
+
+    /* Paid (how and when), back to due, or waived. */
+    if (path === 'charge/status') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      await assertOwned(zcql, 'Charges', body.id, me.academyId);
+      const ch = F.statusChange(body.status, body.method, S.dint(body.paidOn), S.todayIn(academy.timezone));
+      if (!ch) return send(400, { error: 'bad-payment', message: 'Check the payment method and date.' });
+      await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: String(body.id) }, ch));
+      await audit(app, me, me.academyId, 'payment', 'charges', body.id,
+        ch.Status === 'paid' ? `paid · ${ch.Method} · ${S.ymd(ch.PaidOn)}` : ch.Status);
+      return send(200, { ok: true });
+    }
+
+    if (path === 'charge/delete') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      await assertOwned(zcql, 'Charges', body.id, me.academyId);
+      await app.datastore().table('Charges').deleteRow(String(body.id));
+      await audit(app, me, me.academyId, 'charge', 'charges', body.id, 'deleted');
       return send(200, { ok: true });
     }
 
