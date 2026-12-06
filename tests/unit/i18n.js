@@ -26,6 +26,8 @@ while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1]
  /* payments: tab labels, filters, METHOD_LABEL, REFUSAL */
  'Payments', 'Fees', 'All', 'Unpaid', 'Paid', 'Cash', 'MB Way', 'Bank transfer', 'Card', 'Other',
  'Check the month.', 'Check the payment method and date.',
+ /* MSG_SUBJECT */
+ 'Class cancelled', 'Make-up class booked', 'Fee reminder', 'Message from {academy}',
  /* REFUSAL */
  'No seat left in that session.', 'This make-up class has expired.', 'That session has already happened.', 'This make-up class is already booked.', 'The player is already in that session.', 'That date is not a day this class runs.', 'A closure can cover at most a year.',
  'Player', 'Level', 'Club', 'Wants', 'Booked', 'Availability', 'Day', 'Time', 'Seats', 'Coach',

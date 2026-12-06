@@ -590,6 +590,34 @@ body.gated, body.gated #gate{background:var(--gate)}
 .payrow.waived .payamt{text-decoration:line-through}
 .paygen{border:1px solid var(--brand);background:var(--brandBg)}
 @media (max-width:560px){ .payrow .grow{flex-basis:calc(100% - 110px)} .payact{margin-left:auto} }
+
+/* ── Player card, notes, messages ── */
+.plink{border:none;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.plink:hover,.plink:focus-visible{text-decoration-color:var(--brand);color:var(--brandInk)}
+.modal.wide{max-width:680px;width:calc(100vw - 32px)}
+.hsec{margin:18px 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.linkrow{width:100%;border:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.attstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.attstats div{background:var(--sunken);border-radius:10px;padding:8px 10px}
+.attstats b{display:block;font-family:var(--fd);font-size:20px}
+.attstats span{font-size:12px;color:var(--ink2)}
+.attdots{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.adot2{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.adot2.present{background:var(--turf)} .adot2.absent{background:var(--alert)} .adot2.excused{background:var(--honey)}
+.lvlhist div{padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.noteadd{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.noteadd textarea{flex:1;resize:vertical;min-height:44px}
+.pnote{padding:8px 10px;border-radius:10px;background:var(--sunken);margin-top:6px;white-space:pre-wrap}
+.btn.xs{width:22px;height:22px;min-height:0;padding:0;font-size:11px;vertical-align:middle}
+.payrow.compact{padding:6px 10px}
+.msgrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.msgrow .row{flex-wrap:wrap}
+.msgrow.sent{background:var(--turfBg);border-color:transparent}
+.msgtext{white-space:pre-wrap;font-size:13px;color:var(--ink2);margin-top:6px}
+#msgExtra{min-height:0;height:auto}
+@media (max-width:520px){.msgrow .row>.grow{flex-basis:100%}}
+.pnote .tiny{display:flex;align-items:center;gap:4px}.pnote [data-act="delNote"]{margin-left:auto}
+.btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}
 </style>
 </head>
 <body class="gated">
@@ -1249,7 +1277,72 @@ var I18N={
   "save":"guardar",
   "delete":"eliminar",
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"O plano desta academia inclui {max} clube(s); já criados: {n}. Peça à YLP Solutions para aumentar o limite ou remova primeiro um clube.",
-  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}"
+  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}",
+  "Messages":"Mensagens",
+  "How to pay (goes into fee reminders)":"Como pagar (vai nos lembretes de mensalidade)",
+  "e.g. MB Way 912 345 678 or IBAN PT50 …":"ex.: MB Way 912 345 678 ou IBAN PT50 …",
+  "Country code for phone numbers":"Indicativo do país para os telemóveis",
+  "Telling the players":"Avisar os jogadores",
+  "“Message the players” and, for a cancelled session, “Tell the players” write the message for each player (or their guardian) and open it in WhatsApp or email.":"“Mensagem aos jogadores” e, numa sessão cancelada, “Avisar os jogadores” escrevem a mensagem para cada jogador (ou encarregado de educação) e abrem-na no WhatsApp ou no email.",
+  "The player card":"A ficha do jogador",
+  "Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.":"Toque no nome de um jogador em qualquer sítio: as suas aulas, presenças do último ano, histórico de nível, pagamentos e as notas dos treinadores.",
+  "Reminders":"Lembretes",
+  "💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.":"💬 escreve um lembrete cordial, com a forma de pagamento. Abre no WhatsApp ou no seu email e é enviado do seu próprio telemóvel.",
+  "Tell the players":"Avisar os jogadores",
+  "Message the players":"Mensagem aos jogadores",
+  "Tell":"Avisar",
+  "Remind {n} overdue":"Lembrar {n} em atraso",
+  "Send a reminder":"Enviar lembrete",
+  "Could not load this player's history.":"Não foi possível carregar o histórico deste jogador.",
+  "Not in a class":"Sem aula",
+  "Guardian":"Encarregado de educação",
+  "Message":"Mensagem",
+  "last 12 months":"últimos 12 meses",
+  "No attendance taken yet.":"Ainda sem presenças registadas.",
+  "came to {a} of {b}":"veio a {a} de {b}",
+  "Recent sessions":"Sessões recentes",
+  "{a} owed · {b} booked":"{a} por marcar · {b} marcadas",
+  "{amount} unpaid":"{amount} por pagar",
+  "Level history":"Histórico de nível",
+  "from {a} to {b}":"de {a} para {b}",
+  "started at {a}":"começou em {a}",
+  "Notes":"Notas",
+  "e.g. backhand volley much better; sore shoulder, go easy":"ex.: vólei de esquerda muito melhor; ombro dorido, com calma",
+  "Add note":"Adicionar nota",
+  "No notes yet. Coaches see the notes on their players; viewers do not.":"Ainda sem notas. Os treinadores veem as notas dos seus jogadores; os observadores não.",
+  "Write something first.":"Escreva alguma coisa primeiro.",
+  "Note saved.":"Nota guardada.",
+  "Hello {name}! {player}'s class on {date} at {time} is cancelled.":"Olá {name}! A aula de {player} de {date} às {time} foi cancelada.",
+  "Hello {name}! Your class on {date} at {time} is cancelled.":"Olá {name}! A sua aula de {date} às {time} foi cancelada.",
+  "Reason: {reason}.":"Motivo: {reason}.",
+  "A make-up class is owed; we will suggest a time.":"Fica uma aula de compensação por marcar; vamos sugerir um horário.",
+  "Hello {name}! {player}'s make-up class is booked for {date} at {time}, at {club}.":"Olá {name}! A aula de compensação de {player} está marcada para {date} às {time}, no {club}.",
+  "Hello {name}! Your make-up class is booked for {date} at {time}, at {club}.":"Olá {name}! A sua aula de compensação está marcada para {date} às {time}, no {club}.",
+  "Hello {name}! A reminder that {player}'s {month} fee ({amount}) is still unpaid. It was due on {date}.":"Olá {name}! Lembramos que a mensalidade de {month} de {player} ({amount}) ainda está por pagar. Venceu a {date}.",
+  "Hello {name}! A reminder that your {month} fee ({amount}) is still unpaid. It was due on {date}.":"Olá {name}! Lembramos que a sua mensalidade de {month} ({amount}) ainda está por pagar. Venceu a {date}.",
+  "How to pay: {how}":"Como pagar: {how}",
+  "Hello {name}! There are no classes on {date}.":"Olá {name}! Não há aulas a {date}.",
+  "Hello {name}! There are no classes from {from} to {to}.":"Olá {name}! Não há aulas de {from} a {to}.",
+  "Hello {name}! About the class on {date} at {time}:":"Olá {name}! Sobre a aula de {date} às {time}:",
+  "Hello {name}!":"Olá {name}!",
+  "Thank you, {academy}":"Obrigado, {academy}",
+  "Each message opens in WhatsApp or your email, ready to send from your own phone or account. You can still change it there.":"Cada mensagem abre no WhatsApp ou no seu email, pronta a enviar do seu telemóvel ou conta. Ainda a pode alterar lá.",
+  "Add a line (optional)":"Acrescentar uma linha (opcional)",
+  "{a} of {b} can be reached":"{a} de {b} contactáveis",
+  "Tip: add how to pay in Manage › Academy.":"Dica: indique como pagar em Gerir › Academia.",
+  "guardian of {player}":"encarregado de educação de {player}",
+  "opened":"aberta",
+  "Copy":"Copiar",
+  "No phone or email on file":"Sem telefone nem email registado",
+  "Copied.":"Copiado.",
+  "Could not copy.":"Não foi possível copiar.",
+  "Message {name}":"Mensagem a {name}",
+  "Tell {name}":"Avisar {name}",
+  "Fee reminder":"Lembrete de mensalidade",
+  "Fee reminders":"Lembretes de mensalidade",
+  "Class cancelled":"Aula cancelada",
+  "Make-up class booked":"Aula de compensação marcada",
+  "Message from {academy}":"Mensagem de {academy}"
  },
  es:{
   "Monthly fees":"Cuotas mensuales",
@@ -1855,7 +1948,72 @@ var I18N={
   "save":"guardar",
   "delete":"eliminar",
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"El plan de esta academia incluye {max} club(es); ya creados: {n}. Pide a YLP Solutions que amplíe el límite o elimina antes un club.",
-  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}"
+  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}",
+  "Messages":"Mensajes",
+  "How to pay (goes into fee reminders)":"Cómo pagar (va en los recordatorios de cuota)",
+  "e.g. MB Way 912 345 678 or IBAN PT50 …":"p. ej. Bizum 612 345 678 o IBAN ES12 …",
+  "Country code for phone numbers":"Prefijo del país para los teléfonos",
+  "Telling the players":"Avisar a los jugadores",
+  "“Message the players” and, for a cancelled session, “Tell the players” write the message for each player (or their guardian) and open it in WhatsApp or email.":"“Escribir a los jugadores” y, en una sesión cancelada, “Avisar a los jugadores” redactan el mensaje para cada jugador (o su tutor) y lo abren en WhatsApp o en el correo.",
+  "The player card":"La ficha del jugador",
+  "Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.":"Toca el nombre de un jugador en cualquier sitio: sus clases, la asistencia del año, el historial de nivel, los pagos y las notas de los entrenadores.",
+  "Reminders":"Recordatorios",
+  "💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.":"💬 redacta un recordatorio cordial, con cómo pagar. Se abre en WhatsApp o en tu correo y se envía desde tu propio teléfono.",
+  "Tell the players":"Avisar a los jugadores",
+  "Message the players":"Escribir a los jugadores",
+  "Tell":"Avisar",
+  "Remind {n} overdue":"Recordar {n} vencidos",
+  "Send a reminder":"Enviar recordatorio",
+  "Could not load this player's history.":"No se pudo cargar el historial de este jugador.",
+  "Not in a class":"Sin clase",
+  "Guardian":"Tutor",
+  "Message":"Mensaje",
+  "last 12 months":"últimos 12 meses",
+  "No attendance taken yet.":"Aún no hay asistencia registrada.",
+  "came to {a} of {b}":"vino a {a} de {b}",
+  "Recent sessions":"Sesiones recientes",
+  "{a} owed · {b} booked":"{a} pendientes · {b} reservadas",
+  "{amount} unpaid":"{amount} sin pagar",
+  "Level history":"Historial de nivel",
+  "from {a} to {b}":"de {a} a {b}",
+  "started at {a}":"empezó en {a}",
+  "Notes":"Notas",
+  "e.g. backhand volley much better; sore shoulder, go easy":"p. ej. volea de revés mucho mejor; hombro dolorido, con calma",
+  "Add note":"Añadir nota",
+  "No notes yet. Coaches see the notes on their players; viewers do not.":"Aún no hay notas. Los entrenadores ven las notas de sus jugadores; los observadores no.",
+  "Write something first.":"Escribe algo primero.",
+  "Note saved.":"Nota guardada.",
+  "Hello {name}! {player}'s class on {date} at {time} is cancelled.":"¡Hola {name}! La clase de {player} del {date} a las {time} está cancelada.",
+  "Hello {name}! Your class on {date} at {time} is cancelled.":"¡Hola {name}! Tu clase del {date} a las {time} está cancelada.",
+  "Reason: {reason}.":"Motivo: {reason}.",
+  "A make-up class is owed; we will suggest a time.":"Queda una clase de recuperación pendiente; te propondremos un horario.",
+  "Hello {name}! {player}'s make-up class is booked for {date} at {time}, at {club}.":"¡Hola {name}! La clase de recuperación de {player} está reservada para el {date} a las {time}, en {club}.",
+  "Hello {name}! Your make-up class is booked for {date} at {time}, at {club}.":"¡Hola {name}! Tu clase de recuperación está reservada para el {date} a las {time}, en {club}.",
+  "Hello {name}! A reminder that {player}'s {month} fee ({amount}) is still unpaid. It was due on {date}.":"¡Hola {name}! Te recordamos que la cuota de {month} de {player} ({amount}) sigue sin pagar. Vencía el {date}.",
+  "Hello {name}! A reminder that your {month} fee ({amount}) is still unpaid. It was due on {date}.":"¡Hola {name}! Te recordamos que tu cuota de {month} ({amount}) sigue sin pagar. Vencía el {date}.",
+  "How to pay: {how}":"Cómo pagar: {how}",
+  "Hello {name}! There are no classes on {date}.":"¡Hola {name}! No hay clases el {date}.",
+  "Hello {name}! There are no classes from {from} to {to}.":"¡Hola {name}! No hay clases del {from} al {to}.",
+  "Hello {name}! About the class on {date} at {time}:":"¡Hola {name}! Sobre la clase del {date} a las {time}:",
+  "Hello {name}!":"¡Hola {name}!",
+  "Thank you, {academy}":"Gracias, {academy}",
+  "Each message opens in WhatsApp or your email, ready to send from your own phone or account. You can still change it there.":"Cada mensaje se abre en WhatsApp o en tu correo, listo para enviar desde tu teléfono o tu cuenta. Aún puedes cambiarlo allí.",
+  "Add a line (optional)":"Añadir una línea (opcional)",
+  "{a} of {b} can be reached":"{a} de {b} localizables",
+  "Tip: add how to pay in Manage › Academy.":"Consejo: indica cómo pagar en Gestionar › Academia.",
+  "guardian of {player}":"tutor de {player}",
+  "opened":"abierto",
+  "Copy":"Copiar",
+  "No phone or email on file":"Sin teléfono ni correo registrado",
+  "Copied.":"Copiado.",
+  "Could not copy.":"No se pudo copiar.",
+  "Message {name}":"Escribir a {name}",
+  "Tell {name}":"Avisar a {name}",
+  "Fee reminder":"Recordatorio de cuota",
+  "Fee reminders":"Recordatorios de cuota",
+  "Class cancelled":"Clase cancelada",
+  "Make-up class booked":"Clase de recuperación reservada",
+  "Message from {academy}":"Mensaje de {academy}"
  },
  fr:{
   "Monthly fees":"Cotisations mensuelles",
@@ -2461,7 +2619,72 @@ var I18N={
   "save":"enregistrer",
   "delete":"supprimer",
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"L'abonnement de cette académie inclut {max} club(s) ; déjà créés : {n}. Demandez à YLP Solutions d'augmenter la limite, ou supprimez d'abord un club.",
-  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubs : {a} · Entraîneurs : {b} · Joueurs : {c} · Cours : {d}"
+  "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubs : {a} · Entraîneurs : {b} · Joueurs : {c} · Cours : {d}",
+  "Messages":"Messages",
+  "How to pay (goes into fee reminders)":"Comment payer (figure dans les rappels de cotisation)",
+  "e.g. MB Way 912 345 678 or IBAN PT50 …":"ex. : virement IBAN FR76 …",
+  "Country code for phone numbers":"Indicatif pays des numéros de téléphone",
+  "Telling the players":"Prévenir les joueurs",
+  "“Message the players” and, for a cancelled session, “Tell the players” write the message for each player (or their guardian) and open it in WhatsApp or email.":"« Écrire aux joueurs » et, pour une séance annulée, « Prévenir les joueurs » rédigent le message pour chaque joueur (ou son responsable légal) et l'ouvrent dans WhatsApp ou l'e-mail.",
+  "The player card":"La fiche du joueur",
+  "Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.":"Touchez le nom d'un joueur n'importe où : ses cours, sa présence sur l'année, l'historique de niveau, les paiements et les notes des entraîneurs.",
+  "Reminders":"Rappels",
+  "💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.":"💬 rédige un rappel courtois, avec le moyen de payer. Il s'ouvre dans WhatsApp ou votre e-mail et part de votre propre téléphone.",
+  "Tell the players":"Prévenir les joueurs",
+  "Message the players":"Écrire aux joueurs",
+  "Tell":"Prévenir",
+  "Remind {n} overdue":"Relancer {n} en retard",
+  "Send a reminder":"Envoyer un rappel",
+  "Could not load this player's history.":"Impossible de charger l'historique de ce joueur.",
+  "Not in a class":"Dans aucun cours",
+  "Guardian":"Responsable légal",
+  "Message":"Message",
+  "last 12 months":"12 derniers mois",
+  "No attendance taken yet.":"Aucune présence relevée pour l'instant.",
+  "came to {a} of {b}":"venu à {a} sur {b}",
+  "Recent sessions":"Séances récentes",
+  "{a} owed · {b} booked":"{a} dus · {b} réservés",
+  "{amount} unpaid":"{amount} impayés",
+  "Level history":"Historique de niveau",
+  "from {a} to {b}":"de {a} à {b}",
+  "started at {a}":"a commencé à {a}",
+  "Notes":"Notes",
+  "e.g. backhand volley much better; sore shoulder, go easy":"ex. : volée de revers bien meilleure ; épaule douloureuse, y aller doucement",
+  "Add note":"Ajouter une note",
+  "No notes yet. Coaches see the notes on their players; viewers do not.":"Pas encore de notes. Les entraîneurs voient les notes de leurs joueurs ; les observateurs non.",
+  "Write something first.":"Écrivez d'abord quelque chose.",
+  "Note saved.":"Note enregistrée.",
+  "Hello {name}! {player}'s class on {date} at {time} is cancelled.":"Bonjour {name} ! Le cours de {player} du {date} à {time} est annulé.",
+  "Hello {name}! Your class on {date} at {time} is cancelled.":"Bonjour {name} ! Votre cours du {date} à {time} est annulé.",
+  "Reason: {reason}.":"Motif : {reason}.",
+  "A make-up class is owed; we will suggest a time.":"Un cours de rattrapage est dû ; nous proposerons un horaire.",
+  "Hello {name}! {player}'s make-up class is booked for {date} at {time}, at {club}.":"Bonjour {name} ! Le cours de rattrapage de {player} est réservé le {date} à {time}, à {club}.",
+  "Hello {name}! Your make-up class is booked for {date} at {time}, at {club}.":"Bonjour {name} ! Votre cours de rattrapage est réservé le {date} à {time}, à {club}.",
+  "Hello {name}! A reminder that {player}'s {month} fee ({amount}) is still unpaid. It was due on {date}.":"Bonjour {name} ! Petit rappel : la cotisation de {month} de {player} ({amount}) n'est pas encore réglée. Elle était due le {date}.",
+  "Hello {name}! A reminder that your {month} fee ({amount}) is still unpaid. It was due on {date}.":"Bonjour {name} ! Petit rappel : votre cotisation de {month} ({amount}) n'est pas encore réglée. Elle était due le {date}.",
+  "How to pay: {how}":"Pour payer : {how}",
+  "Hello {name}! There are no classes on {date}.":"Bonjour {name} ! Il n'y a pas cours le {date}.",
+  "Hello {name}! There are no classes from {from} to {to}.":"Bonjour {name} ! Il n'y a pas cours du {from} au {to}.",
+  "Hello {name}! About the class on {date} at {time}:":"Bonjour {name} ! À propos du cours du {date} à {time} :",
+  "Hello {name}!":"Bonjour {name} !",
+  "Thank you, {academy}":"Merci, {academy}",
+  "Each message opens in WhatsApp or your email, ready to send from your own phone or account. You can still change it there.":"Chaque message s'ouvre dans WhatsApp ou votre e-mail, prêt à partir de votre téléphone ou compte. Vous pouvez encore le modifier.",
+  "Add a line (optional)":"Ajouter une ligne (facultatif)",
+  "{a} of {b} can be reached":"{a} sur {b} joignables",
+  "Tip: add how to pay in Manage › Academy.":"Astuce : indiquez comment payer dans Gérer › Académie.",
+  "guardian of {player}":"responsable de {player}",
+  "opened":"ouvert",
+  "Copy":"Copier",
+  "No phone or email on file":"Ni téléphone ni e-mail enregistré",
+  "Copied.":"Copié.",
+  "Could not copy.":"Copie impossible.",
+  "Message {name}":"Écrire à {name}",
+  "Tell {name}":"Prévenir {name}",
+  "Fee reminder":"Rappel de cotisation",
+  "Fee reminders":"Rappels de cotisation",
+  "Class cancelled":"Cours annulé",
+  "Make-up class booked":"Cours de rattrapage réservé",
+  "Message from {academy}":"Message de {academy}"
  }
 };
 function setLang(l){
@@ -3230,7 +3453,7 @@ function toast(msg,undoFn){
 
 /* ─────────── modal ─────────── */
 var modalSave=null;
-function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;DETAIL=null;onbSync();}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;DETAIL=null;CARD=null;MSG=null;onbSync();}
 function openModal(title,bodyHtml,footHtml,onSave){
   modalSave=onSave||null;
   document.getElementById("modalRoot").innerHTML=
@@ -3317,7 +3540,10 @@ A.editAcademy=function(){
       [1,2,3,4].map(function(n){ var v=feeRules().by[n];
         return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
     '</div>'+
-    '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+'</div>',
+    '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+'</div>'+
+    '<h4 style="margin:16px 0 10px">'+t("Messages")+'</h4>'+
+    fText("acPayHow",t("How to pay (goes into fee reminders)"),msgRules().payHow,t("e.g. MB Way 912 345 678 or IBAN PT50 …"))+
+    fText("acPrefix",t("Country code for phone numbers"),msgRules().prefix,"351"),
     footCS(),
     function(){
       var durs=mval("acDur").split(/[,\s]+/).map(function(x){return parseInt(x,10);}).filter(function(x){return x>0;});
@@ -3335,7 +3561,8 @@ A.editAcademy=function(){
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
           makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
-          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by}});
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,
+          msgPayHow:mval("acPayHow").trim().slice(0,300),msgPhonePrefix:(mval("acPrefix").replace(/\D/g,"")||"351").slice(0,4)}});
       closeModal();
     });
 };
@@ -3508,11 +3735,11 @@ function classDetail(id,date){
     sessionPanel(k,date)+
     '<div class="row mt" style="justify-content:space-between"><b>'+t("Players")+'</b><span class="muted small">'+t("{a} of {b}",{a:roster.length,b:capOf(k)})+'</span></div>'+
     '<div class="mt">'+
-      roster.map(function(p){return '<div class="listrow prow">'+lvlTag(p.level,22)+'<span class="grow">'+esc(p.name)+'</span>'+
+      roster.map(function(p){return '<div class="listrow prow">'+lvlTag(p.level,22)+'<span class="grow">'+plink(p)+'</span>'+
         (closed?'':markSeg(k,date,p.id,false))+
         '<button class="btn icon" data-act="unenrol" data-id="'+k.id+'" data-p="'+p.id+'" title="'+t("Remove")+'">✕</button></div>';}).join("")+
       guests.map(function(m){ var p=byId(S.players,m.playerId); if(!p) return '';
-        return '<div class="listrow prow guest">'+lvlTag(p.level,22)+'<span class="grow">'+esc(p.name)+
+        return '<div class="listrow prow guest">'+lvlTag(p.level,22)+'<span class="grow">'+plink(p)+
           ' <span class="chip warn" style="padding:0 7px;font-size:11px">'+t("make-up")+'</span></span>'+markSeg(k,date,p.id,true)+
           '<button class="btn icon" data-act="unbookMakeup" data-id="'+m.id+'" title="'+esc(t("Take back"))+'">✕</button></div>';}).join("")+
       (free>0?'<div class="listrow" style="background:transparent;border:1px dashed var(--line);color:var(--ink2)">'+t("{n} open seat(s)",{n:free})+'</div>':"")+
@@ -4150,6 +4377,10 @@ function guideChapters(){
        text:t("In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.")},
       {view:"waitlist", target:"#makeups, main h3", write:true, title:t("Make-up classes"),
        text:t("What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.")},
+      {view:"calendar", target:".ev, .daycard", title:t("Telling the players"),
+       text:t("“Message the players” and, for a cancelled session, “Tell the players” write the message for each player (or their guardian) and open it in WhatsApp or email.")},
+      {view:"manage", sub:"players", target:".plink", title:t("The player card"),
+       text:t("Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.")},
       {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
        text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")}]},
     {key:"payments", title:t("Payments"), desc:t("Monthly fees: create them, mark them paid, see who is late."), writer:true, stops:[
@@ -4159,6 +4390,8 @@ function guideChapters(){
        text:t("Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.")},
       {view:"payments", target:".payrow, .kpis", write:true, title:t("Marking paid"),
        text:t("“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
+      {view:"payments", target:'[data-act="remindCharge"], [data-act="remindOverdue"], .kpis', write:true, title:t("Reminders"),
+       text:t("💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.")},
       {view:"payments", target:'[data-act="exportCharges"], .kpis', title:t("For the accountant"),
        text:t("“Export CSV” saves the month as a spreadsheet.")}]},
     {key:"place", title:t("Place a player"), desc:t("From a phone call to a booked seat."), writer:true, stops:[
@@ -4643,7 +4876,7 @@ function viewManage(){
     if(S.players.length>6)
       h+='<input class="inp mb" id="pq" type="search" placeholder="'+esc(t("Search players"))+'" autocomplete="off">';
     h+= S.players.length? '<div class="grid g3" id="plist">'+S.players.slice().sort(function(a,b){return a.level-b.level;}).map(function(p){
-      return '<div class="listrow" data-pname="'+esc(p.name.toLowerCase())+'">'+lvlTag(p.level,24)+'<span class="grow">'+esc(p.name)+
+      return '<div class="listrow" data-pname="'+esc(p.name.toLowerCase())+'">'+lvlTag(p.level,24)+'<span class="grow">'+plink(p)+
         (p.minor?' <span class="chip" style="padding:0 6px;font-size:11px;white-space:nowrap">&lt;18</span>':'')+
         (p.minor&&!p.consent?' <span class="chip bad" style="padding:0 6px;font-size:11px;white-space:nowrap">'+t("no consent")+'</span>':'')+'</span>'+
         '<span class="tiny muted">'+S.classes.filter(function(c){return (c.playerIds||[]).indexOf(p.id)>=0;}).length+'×</span>'+
@@ -4861,8 +5094,9 @@ function sessionPanel(k,date){
     var scope=cl.classId?t("This session is cancelled."):cl.venueId?t("{club} is closed.",{club:(byId(S.venues,cl.venueId)||{}).name||"—"}):t("The academy is closed.");
     return '<div class="sess">'+head+'<div class="note warn mt"><div><b>'+esc(scope)+'</b>'+(cl.reason?' '+esc(cl.reason):'')+
       (cl.makeup?'<div class="tiny" style="margin-top:3px">'+t("Its players are owed a make-up class.")+'</div>':'')+'</div></div>'+
-      (cl.classId?'<div class="row mt"><button class="btn sm" data-act="reopenSession" data-id="'+cl.id+'">'+t("Undo the cancellation")+'</button></div>'
-        :'<div class="tiny muted mt">'+t("Closed days are managed in Manage › Closed days.")+'</div>')+'</div>';
+      '<div class="row mt">'+(canMark(k)?'<button class="btn sm primary" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Tell the players")+'</button>':'')+
+      (cl.classId?'<button class="btn sm" data-act="reopenSession" data-id="'+cl.id+'">'+t("Undo the cancellation")+'</button></div>'
+        :'</div><div class="tiny muted mt">'+t("Closed days are managed in Manage › Closed days.")+'</div>')+'</div>';
   }
   var free=freeOn(k,date), guests=guestsOf(k,date);
   return '<div class="sess">'+head+
@@ -4872,7 +5106,9 @@ function sessionPanel(k,date){
       (canMark(k)&&date<=t0&&((k.playerIds||[]).length||guests.length)?'<button class="btn sm" data-act="allHere" data-id="'+k.id+'" data-date="'+date+'">✓ '+t("Everyone here")+'</button>':'')+
     '</div>'+
     (date>t0&&canMark(k)?'<div class="tiny muted" style="margin-top:4px">'+t("Who came is marked on the day. Before it, you can note who has let you know they will miss it.")+'</div>':'')+
-    (!READONLY&&date>=t0?'<div class="row mt"><button class="btn sm danger" data-act="cancelSession" data-id="'+k.id+'" data-date="'+date+'">'+t("Cancel this session")+'</button></div>':'')+
+    (canMark(k)||(!READONLY&&date>=t0)?'<div class="row mt">'+
+      (canMark(k)?'<button class="btn sm" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Message the players")+'</button>':'')+
+      (!READONLY&&date>=t0?'<button class="btn sm danger" data-act="cancelSession" data-id="'+k.id+'" data-date="'+date+'">'+t("Cancel this session")+'</button>':'')+'</div>':'')+
     '</div>';
 }
 function markSeg(k,date,pid,guest){
@@ -4956,10 +5192,11 @@ function makeupLine(m){
   var p=byId(S.players,m.playerId), from=byId(S.classes,m.fromClassId);
   var why={excused:t("let us know"),absent:t("did not come"),cancelled:t("session cancelled")}[m.reason]||"";
   return '<div class="listrow mkrow">'+(p?lvlTag(p.level,24):'')+
-    '<span class="grow"><b>'+esc(p?p.name:"—")+'</b>'+
+    '<span class="grow">'+(p?plink(p):'<b>—</b>')+
       '<span class="tiny muted" style="display:block">'+t("Missed {date}",{date:fmtDate(m.fromDate)})+(from?' · '+from.start:'')+(why?' · '+why:'')+'</span></span>'+
     (m.status==="booked"
       ? '<span class="chip ok" style="white-space:nowrap">'+t("Booked: {date}",{date:fmtDate(m.toDate)+' '+((byId(S.classes,m.toClassId)||{}).start||'')})+'</span>'+
+        (p&&canMessage(p)?'<button class="btn sm" data-act="msgMakeup" data-id="'+m.id+'">💬 '+t("Tell")+'</button>':'')+
         '<button class="btn sm" data-act="unbookMakeup" data-id="'+m.id+'">'+t("Take back")+'</button>'
       : '<span class="tiny muted" style="white-space:nowrap">'+t("Use by {date}",{date:fmtDate(m.expires)})+'</span>'+
         '<button class="btn sm primary" data-act="findMakeup" data-id="'+m.id+'">'+t("Find a session")+'</button>'+
@@ -5041,6 +5278,7 @@ function viewClosures(){
     return '<div class="listrow"><span class="grow"><b>'+esc(fmtDate(c.from))+(c.to!==c.from?' – '+esc(fmtDate(c.to)):'')+'</b>'+
       '<span class="tiny muted" style="display:block">'+esc(closureScope(c))+(c.reason?' · '+esc(c.reason):'')+'</span></span>'+
       (c.makeup?'<span class="chip warn" style="white-space:nowrap">'+t("make-ups owed")+'</span>':'')+
+      (c.to>=t0&&!READONLY?'<button class="btn sm" data-act="msgClosure" data-id="'+c.id+'">💬 '+t("Tell the players")+'</button>':'')+
       (c.to>=t0?'<button class="btn icon" data-act="delClosure" data-id="'+c.id+'" title="'+esc(t("Reopen"))+'">🗑</button>':'')+'</div>';
   };
   return crudHead(t("Closed days"),"newClosure",t("New closure"))+
@@ -5158,6 +5396,7 @@ function viewPayments(){
         return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid"}[x])+'</button>';
       }).join("")+
       '<div class="grow"></div>'+
+      (late.length?'<button class="btn sm" data-act="remindOverdue">💬 '+t("Remind {n} overdue",{n:late.length})+'</button>':'')+
       (list.length?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
       '<button class="btn sm" data-act="newCharge">+ '+t("Other charge")+'</button>'+
     '</div>'+
@@ -5190,9 +5429,10 @@ function viewPayments(){
   else if(!rows.length) h+='<div class="empty">'+t("Nothing here.")+'</div>';
   h+=rows.map(function(c){
     return '<div class="listrow payrow'+(c.status==="waived"?' waived':'')+'">'+
-      '<span class="grow"><b>'+esc(chargeName(c))+'</b><span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
+      '<span class="grow">'+(byId(S.players,c.playerId)?plink(byId(S.players,c.playerId)):'<b>'+esc(chargeName(c))+'</b>')+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
       '<span class="payamt">'+money(c.amount)+'</span>'+chargeChip(c)+
       '<span class="payact">'+
+        (c.status==="due"&&byId(S.players,c.playerId)&&canMessage(byId(S.players,c.playerId))?'<button class="btn sm icon" data-act="remindCharge" data-id="'+c.id+'" title="'+esc(t("Send a reminder"))+'" aria-label="'+esc(t("Send a reminder"))+'">💬</button>':'')+
         (c.status==="due"?'<button class="btn sm primary" data-act="payCharge" data-id="'+c.id+'">'+t("Mark paid")+'</button>':
          c.status==="paid"?'<button class="btn sm" data-act="unpayCharge" data-id="'+c.id+'">'+t("Undo")+'</button>':'')+
         '<button class="btn sm icon" data-act="editCharge" data-id="'+c.id+'" title="'+esc(t("Edit"))+'" aria-label="'+esc(t("Edit"))+'">✎</button>'+
@@ -5283,6 +5523,278 @@ A.exportCharges=function(){
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   a.download="bandeja-"+p+".csv"; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+};
+
+/* ─────────── player card: history and notes ───────────
+   Read on demand (player/history) so the planner's opening load does not
+   grow. Writers see everything; a coach sees their own players without
+   money; a viewer sees attendance and levels only — the server decides. */
+var CARD=null;     /* {id, data} while a player card is open */
+function canNote(pid){
+  if(!READONLY) return true;
+  return COACH_MODE&&S.classes.some(function(k){return k.coachId===COACH_ID&&(k.playerIds||[]).indexOf(pid)>=0;});
+}
+function plink(p){ return '<button class="plink" data-act="openPlayer" data-id="'+p.id+'">'+esc(p.name)+'</button>'; }
+A.openPlayer=function(id){
+  var p=byId(S.players,id); if(!p) return;
+  CARD={id:id,data:null}; DETAIL=null; MSG=null;
+  openModal(p.name,'<div class="empty">'+t("Loading…")+'</div>',playerCardFoot(p),null);
+  document.getElementById("modalBox").classList.add("wide");
+  api("player/history",{id:id}).then(function(d){
+    if(!CARD||CARD.id!==id) return;
+    CARD.data=d; renderPlayerCard();
+  }).catch(function(e){
+    if(!CARD||CARD.id!==id) return;
+    var b=document.getElementById("modalBody");
+    if(b) b.innerHTML='<div class="note warn">'+esc(REFUSAL[e&&e.code]?t(REFUSAL[e.code]):t("Could not load this player's history."))+'</div>';
+  });
+};
+function playerCardFoot(p){
+  return (READONLY?'':'<button class="btn" data-act="editPlayer" data-id="'+p.id+'">'+t("Edit")+'</button>')+
+    '<button class="btn primary" data-act="closeModal">'+t("Done")+'</button>';
+}
+function renderPlayerCard(){
+  var body=document.getElementById("modalBody"); if(!body||!CARD||!CARD.data) return;
+  var p=byId(S.players,CARD.id); if(!p) return;
+  var d=CARD.data, mine=S.classes.filter(function(k){return (k.playerIds||[]).indexOf(p.id)>=0;});
+  var count={present:0,absent:0,excused:0}; d.attendance.forEach(function(a){ if(count[a.status]!=null) count[a.status]++; });
+  var marked=d.attendance.length, levels=d.notes.filter(function(n){return n.kind==="level";}), notes=d.notes.filter(function(n){return n.kind==="note";});
+  var h='<div class="row" style="gap:12px;align-items:center">'+lvlTag(p.level,40)+'<div class="grow">'+
+      (p.minor?'<span class="chip" style="font-size:11px">&lt;18</span> ':'')+
+      '<span class="small muted">'+(mine.length?t("{n} class(es) a week",{n:mine.length}):t("Not in a class"))+'</span>'+
+      (p.contact?'<div class="small">'+esc(p.contact)+'</div>':'')+
+      (p.minor&&p.guardianName?'<div class="small muted">'+t("Guardian")+': '+esc(p.guardianName)+(p.guardianContact?' · '+esc(p.guardianContact):'')+'</div>':'')+
+    '</div>'+
+    (canMessage(p)?'<button class="btn sm" data-act="msgPlayer" data-id="'+p.id+'">💬 '+t("Message")+'</button>':'')+'</div>';
+  /* classes */
+  h+='<h4 class="hsec">'+t("Classes")+'</h4>'+(mine.length?mine.sort(function(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start);}).map(function(k){
+      var co=byId(S.coaches,k.coachId), v=byId(S.venues,k.venueId);
+      return '<button class="listrow linkrow" data-act="openClassDetail" data-id="'+k.id+'">'+lvlTag(k.level,22)+'<span class="grow"><b>'+DAYS[k.day]+' '+k.start+'</b> · '+
+        esc(v?v.name:"—")+' · '+esc(co?co.name:"—")+'</span></button>';
+    }).join(""):'<div class="tiny muted">'+t("Not in a class")+'</div>');
+  /* attendance */
+  h+='<h4 class="hsec">'+t("Attendance")+' <span class="tiny muted">'+t("last 12 months")+'</span></h4>';
+  if(!marked) h+='<div class="tiny muted">'+t("No attendance taken yet.")+'</div>';
+  else {
+    h+='<div class="attstats">'+
+      '<div><b>'+Math.round(count.present*100/marked)+'%</b><span>'+t("came to {a} of {b}",{a:count.present,b:marked})+'</span></div>'+
+      '<div><b>'+count.excused+'</b><span>'+t("Excused")+'</span></div>'+
+      '<div><b>'+count.absent+'</b><span>'+t("No-show")+'</span></div></div>'+
+      '<div class="attdots" aria-label="'+esc(t("Recent sessions"))+'">'+d.attendance.slice(0,16).reverse().map(function(a){
+        var k=byId(S.classes,a.classId);
+        return '<span class="adot2 '+a.status+'" title="'+esc(fmtDate(a.date)+(k?' · '+k.start:'')+' · '+t(MARK_LABEL[a.status]||""))+'"></span>';
+      }).join("")+'</div>';
+  }
+  /* make-ups */
+  if(d.makeups.length){
+    var open=d.makeups.filter(function(m){return m.status==="open"&&!makeupExpired(m);}).length, booked=d.makeups.filter(function(m){return m.status==="booked";}).length;
+    h+='<h4 class="hsec">'+t("Make-up classes")+'</h4><div class="small">'+t("{a} owed · {b} booked",{a:open,b:booked})+
+      (open?' <button class="btn sm" data-act="tab" data-id="waitlist">'+t("See")+'</button>':'')+'</div>';
+  }
+  /* money (only ever sent to owners and coordinators) */
+  if(d.charges.length){
+    var due=d.charges.filter(function(c){return c.status==="due";});
+    h+='<h4 class="hsec">'+t("Payments")+(due.length?' <span class="chip '+(due.some(isOverdue)?'bad':'warn')+'" style="font-size:11px">'+t("{amount} unpaid",{amount:money(due.reduce(function(a,c){return a+c.amount;},0))})+'</span>':'')+'</h4>'+
+      d.charges.slice(0,6).map(function(c){
+        return '<div class="listrow payrow compact"><span class="grow">'+esc(monthLabel(c.period))+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
+          '<span class="payamt">'+money(c.amount)+'</span>'+chargeChip(c)+'</div>';
+      }).join("")+
+      (due.some(isOverdue)&&canMessage(p)?'<div class="row mt"><button class="btn sm" data-act="remindPlayer" data-id="'+p.id+'">💬 '+t("Send a reminder")+'</button></div>':'');
+  }
+  /* level history */
+  if(levels.length){
+    h+='<h4 class="hsec">'+t("Level history")+'</h4><div class="lvlhist">'+levels.map(function(n){
+      var parts=n.body.split("→").map(function(x){return x.trim();});
+      return '<div><span class="tiny muted">'+esc(fmtDate(n.notedOn,{day:"numeric",month:"short",year:"numeric"}))+'</span> '+
+        (parts.length>1?t("from {a} to {b}",{a:esc(parts[0]),b:'<b>'+esc(parts[1])+'</b>'}):t("started at {a}",{a:'<b>'+esc(parts[0])+'</b>'}))+
+        (n.author?' <span class="tiny muted">· '+esc(n.author)+'</span>':'')+'</div>';
+    }).join("")+'</div>';
+  }
+  /* notes */
+  var noteOk=canNote(p.id);
+  if(noteOk||notes.length){
+    h+='<h4 class="hsec">'+t("Notes")+'</h4>';
+    if(noteOk) h+='<div class="noteadd"><textarea class="inp" id="noteText" rows="2" maxlength="2000" placeholder="'+esc(t("e.g. backhand volley much better; sore shoulder, go easy"))+'"></textarea>'+
+      '<button class="btn sm primary" data-act="addNote" data-id="'+p.id+'">'+t("Add note")+'</button></div>';
+    h+=notes.map(function(n){
+      var k=n.classId&&byId(S.classes,n.classId);
+      return '<div class="pnote"><div class="tiny muted">'+esc(n.author||"—")+' · '+esc(fmtDate(n.notedOn,{day:"numeric",month:"short"}))+
+        (k?' · '+esc(DAYS[k.day]+' '+k.start)+(n.date?' ('+esc(fmtDate(n.date,{day:"numeric",month:"short"}))+')':''):'')+
+        ((n.mine||!READONLY)?' <button class="btn icon xs" data-act="delNote" data-id="'+n.id+'" aria-label="'+esc(t("Delete"))+'">✕</button>':'')+'</div>'+
+        '<div>'+esc(n.body)+'</div></div>';
+    }).join("")||'';
+    if(!notes.length&&noteOk) h+='<div class="tiny muted">'+t("No notes yet. Coaches see the notes on their players; viewers do not.")+'</div>';
+  }
+  body.innerHTML=h;
+}
+function reloadCard(){
+  if(!CARD) return; var id=CARD.id;
+  return api("player/history",{id:id}).then(function(d){ if(CARD&&CARD.id===id){ CARD.data=d; renderPlayerCard(); } });
+}
+A.addNote=function(pid){
+  var el=document.getElementById("noteText"), text=el?el.value.trim():"";
+  if(!text){ toast(t("Write something first.")); return; }
+  var ctx=DETAIL&&DETAIL.id&&byId(S.classes,DETAIL.id)&&(byId(S.classes,DETAIL.id).playerIds||[]).indexOf(pid)>=0?DETAIL:null;
+  api("note",{playerId:pid,body:text,classId:ctx?ctx.id:null,date:ctx?ctx.date:null})
+    .then(function(){ toast(t("Note saved.")); return reloadCard(); })
+    .catch(function(e){ toast(REFUSAL[e&&e.code]?t(REFUSAL[e.code]):t("Not saved.")); });
+};
+A.delNote=function(id){
+  api("note/delete",{id:id}).then(function(){ toast(t("Removed.")); return reloadCard(); })
+    .catch(function(e){ toast(REFUSAL[e&&e.code]?t(REFUSAL[e.code]):t("Not saved.")); });
+};
+
+/* ─────────── messages ───────────
+   Bandeja writes the message; the academy sends it from its own phone or
+   email (a WhatsApp link, an email, or copy and paste), so parents see the
+   number they already know and nothing needs a sending service. Templates
+   are t() strings, so they follow the planner's language. */
+function msgRules(){ var r=rules(); return { payHow:String(r.msgPayHow||"").trim(), prefix:String(r.msgPhonePrefix||"351").replace(/\D/g,"")||"351" }; }
+function canMessage(p){
+  if(!p||!(p.contact||p.guardianContact)) return false;
+  return canNote(p.id);
+}
+function firstName(n){ return String(n||"").trim().split(/\s+/)[0]||""; }
+/* "912 345 678, ana@x.pt" → [{kind:"phone",value:"351912345678"},{kind:"email",value:"ana@x.pt"}] */
+function parseContact(s){
+  var out=[];
+  String(s||"").split(/[,;\/]|\s+(?:or|ou|o)\s+/i).forEach(function(tok){
+    tok=tok.trim(); if(!tok) return;
+    var em=/[^\s@]+@[^\s@]+\.[^\s@]+/.exec(tok);
+    if(em){ out.push({kind:"email",value:em[0],shown:em[0]}); return; }
+    var digits=tok.replace(/[^\d+]/g,"");
+    if(digits.replace(/\D/g,"").length>=9){
+      var d=digits.replace(/^00/,"+");
+      var intl=d.charAt(0)==="+"?d.slice(1):(d.replace(/\D/g,"").length<=9?msgRules().prefix+d.replace(/\D/g,""):d.replace(/\D/g,""));
+      out.push({kind:"phone",value:intl.replace(/\D/g,""),shown:tok});
+    }
+  });
+  return out;
+}
+/* who to write to about a player: the guardian for a minor, otherwise the player */
+function recipientsFor(p){
+  if(p.minor&&p.guardianContact) return [{name:p.guardianName||p.name,guardian:true,player:p,ways:parseContact(p.guardianContact)}];
+  return [{name:p.name,guardian:false,player:p,ways:parseContact(p.contact)}];
+}
+var MSG_SUBJECT={cancel:"Class cancelled",makeup:"Make-up class booked",fee:"Fee reminder",closed:"Closed days",general:"Message from {academy}"};
+function msgText(kind,r,v){
+  var g=r.guardian, n=firstName(r.name), pl=r.player.name, A0=S.academy.name||"", lines=[];
+  if(kind==="cancel"){
+    lines.push(g?t("Hello {name}! {player}'s class on {date} at {time} is cancelled.",{name:n,player:pl,date:v.date,time:v.time})
+                :t("Hello {name}! Your class on {date} at {time} is cancelled.",{name:n,date:v.date,time:v.time}));
+    if(v.reason) lines.push(t("Reason: {reason}.",{reason:v.reason}));
+    if(v.owed) lines.push(t("A make-up class is owed; we will suggest a time."));
+  } else if(kind==="makeup"){
+    lines.push(g?t("Hello {name}! {player}'s make-up class is booked for {date} at {time}, at {club}.",{name:n,player:pl,date:v.date,time:v.time,club:v.club})
+                :t("Hello {name}! Your make-up class is booked for {date} at {time}, at {club}.",{name:n,date:v.date,time:v.time,club:v.club}));
+  } else if(kind==="fee"){
+    lines.push(g?t("Hello {name}! A reminder that {player}'s {month} fee ({amount}) is still unpaid. It was due on {date}.",{name:n,player:pl,month:v.month,amount:v.amount,date:v.date})
+                :t("Hello {name}! A reminder that your {month} fee ({amount}) is still unpaid. It was due on {date}.",{name:n,month:v.month,amount:v.amount,date:v.date}));
+    if(msgRules().payHow) lines.push(t("How to pay: {how}",{how:msgRules().payHow}));
+  } else if(kind==="closed"){
+    lines.push(v.from===v.to?t("Hello {name}! There are no classes on {date}.",{name:n,date:v.fromL})
+                            :t("Hello {name}! There are no classes from {from} to {to}.",{name:n,from:v.fromL,to:v.toL}));
+    if(v.reason) lines.push(t("Reason: {reason}.",{reason:v.reason}));
+    if(v.owed) lines.push(t("A make-up class is owed; we will suggest a time."));
+  } else {
+    lines.push(v.date?t("Hello {name}! About the class on {date} at {time}:",{name:n,date:v.date,time:v.time}):t("Hello {name}!",{name:n}));
+  }
+  if(v.extra) lines.push(v.extra);
+  lines.push(t("Thank you, {academy}",{academy:A0}));
+  return lines.join("\n");
+}
+var MSG=null;   /* the composer's state: {kind, title, items:[{r, v}], sent:{}} */
+function openMessages(kind,title,items){
+  MSG={kind:kind,title:title,items:items,sent:{},extra:""}; DETAIL=null; CARD=null;
+  openModal(title,'<div id="msgBody"></div>','<button class="btn primary" data-act="closeModal">'+t("Done")+'</button>',null);
+  document.getElementById("modalBox").classList.add("wide");
+  renderMessages();
+}
+function renderMessages(){
+  var b=document.getElementById("msgBody"); if(!b||!MSG) return;
+  var reach=MSG.items.filter(function(x){return x.r.ways.length;}).length;
+  var h='<p class="small muted" style="margin:0 0 10px">'+t("Each message opens in WhatsApp or your email, ready to send from your own phone or account. You can still change it there.")+'</p>'+
+    '<label class="f"><span>'+t("Add a line (optional)")+'</span><textarea class="inp" id="msgExtra" rows="2">'+esc(MSG.extra)+'</textarea></label>'+
+    '<div class="tiny muted mb">'+t("{a} of {b} can be reached",{a:reach,b:MSG.items.length})+
+      (MSG.kind==="fee"&&!msgRules().payHow&&!READONLY?' · '+t("Tip: add how to pay in Manage › Academy."):'')+'</div>';
+  h+=MSG.items.map(function(x,i){
+    var v=Object.assign({},x.v,{extra:MSG.extra}), text=msgText(MSG.kind,x.r,v);
+    var subj=t(MSG_SUBJECT[MSG.kind],{academy:S.academy.name||""});
+    var ways=x.r.ways.map(function(w){
+      return w.kind==="phone"
+        ?'<a class="btn sm wa" data-msg="'+i+'" target="_blank" rel="noopener" href="https://wa.me/'+w.value+'?text='+encodeURIComponent(text)+'">WhatsApp</a>'
+        :'<a class="btn sm" data-msg="'+i+'" target="_blank" rel="noopener" href="mailto:'+encodeURIComponent(w.value)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(text)+'">'+t("Email")+'</a>';
+    }).join("");
+    return '<div class="msgrow'+(MSG.sent[i]?' sent':'')+'">'+
+      '<div class="row" style="gap:8px"><span class="grow"><b>'+esc(x.r.name)+'</b>'+
+        (x.r.guardian?' <span class="tiny muted">'+t("guardian of {player}",{player:esc(x.r.player.name)})+'</span>':'')+
+        (MSG.sent[i]?' <span class="chip ok" style="font-size:11px">✓ '+t("opened")+'</span>':'')+'</span>'+
+        (x.r.ways.length?ways+'<button class="btn sm" data-act="msgCopy" data-id="'+i+'">'+t("Copy")+'</button>'
+          :'<span class="tiny muted">'+t("No phone or email on file")+'</span>')+
+      '</div><div class="msgtext">'+esc(text)+'</div></div>';
+  }).join("");
+  b.innerHTML=h;
+}
+document.addEventListener("click",function(ev){
+  var a=ev.target.closest&&ev.target.closest("a[data-msg]");
+  if(a&&MSG){ MSG.sent[a.dataset.msg]=1; setTimeout(renderMessages,0); }
+});
+document.addEventListener("input",function(ev){
+  if(ev.target.id!=="msgExtra"||!MSG) return;
+  MSG.extra=ev.target.value.trim();
+  clearTimeout(MSG.tm); MSG.tm=setTimeout(function(){
+    var pos=ev.target.selectionStart; renderMessages();
+    var e2=document.getElementById("msgExtra"); if(e2){ e2.focus(); try{ e2.setSelectionRange(pos,pos); }catch(e){} }
+  },350);
+});
+A.msgCopy=function(i){
+  var x=MSG&&MSG.items[+i]; if(!x) return;
+  var text=msgText(MSG.kind,x.r,Object.assign({},x.v,{extra:MSG.extra}));
+  var done=function(){ MSG.sent[i]=1; renderMessages(); toast(t("Copied.")); };
+  try{ navigator.clipboard.writeText(text).then(done,function(){ toast(t("Could not copy.")); }); }catch(e){ toast(t("Could not copy.")); }
+};
+function itemsFor(players,v){
+  var seen={}, out=[];
+  players.forEach(function(p){ if(!p||seen[p.id]) return; seen[p.id]=1; recipientsFor(p).forEach(function(r){ out.push({r:r,v:v}); }); });
+  return out;
+}
+/* a session: cancelled → the cancellation; otherwise a general note */
+A.msgSession=function(id,el){
+  var k=byId(S.classes,id), date=el.dataset.date; if(!k) return;
+  var cl=closureOf(k,date), players=(k.playerIds||[]).map(function(i){return byId(S.players,i);}).filter(Boolean);
+  if(!cl) players=players.concat(guestsOf(k,date).map(function(m){return byId(S.players,m.playerId);}).filter(Boolean));
+  var v={date:fmtDate(date,{weekday:"long",day:"numeric",month:"long"}),time:k.start,reason:cl?cl.reason:"",owed:cl?cl.makeup:false};
+  openMessages(cl?"cancel":"general",cl?t("Tell the players"):t("Message the players"),itemsFor(players,v));
+};
+A.msgPlayer=function(id){ var p=byId(S.players,id); if(p) openMessages("general",t("Message {name}",{name:p.name}),itemsFor([p],{})); };
+A.msgMakeup=function(id){
+  var m=(S.makeups||[]).filter(function(x){return x.id===id;})[0]; if(!m) return;
+  var p=byId(S.players,m.playerId), k=byId(S.classes,m.toClassId); if(!p||!k) return;
+  var v=byId(S.venues,k.venueId);
+  openMessages("makeup",t("Tell {name}",{name:p.name}),itemsFor([p],{date:fmtDate(m.toDate,{weekday:"long",day:"numeric",month:"long"}),time:k.start,club:v?v.name:""}));
+};
+function feeItems(charges){
+  var out=[];
+  charges.forEach(function(c){ var p=byId(S.players,c.playerId); if(!p) return;
+    recipientsFor(p).forEach(function(r){ out.push({r:r,v:{month:LANG==='en'?monthLabel(c.period):monthLabel(c.period).toLowerCase(),amount:money(c.amount),date:fmtDate(c.dueOn,{day:"numeric",month:"long"})}}); }); });
+  return out;
+}
+A.remindCharge=function(id){
+  var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
+  openMessages("fee",t("Fee reminder"),feeItems([c]));
+};
+A.remindOverdue=function(){ openMessages("fee",t("Fee reminders"),feeItems(overdueCharges())); };
+A.remindPlayer=function(id){ openMessages("fee",t("Fee reminder"),feeItems(overdueCharges().filter(function(c){return c.playerId===id;}))); };
+A.msgClosure=function(id){
+  var c=(S.closures||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
+  var ks=S.classes.filter(function(k){ return c.classId?k.id===c.classId:(!c.venueId||k.venueId===c.venueId); });
+  var hit=ks.filter(function(k){ for(var d=c.from;d<=c.to;d=dAdd(d,1)){ if(dDay(d)===k.day) return true; } return false; });
+  var players=[]; hit.forEach(function(k){ (k.playerIds||[]).forEach(function(i){ var p=byId(S.players,i); if(p) players.push(p); }); });
+  var one=c.from===c.to;
+  if(c.classId&&one){
+    var k=hit[0]; if(k) return openMessages("cancel",t("Tell the players"),itemsFor(players,{date:fmtDate(c.from,{weekday:"long",day:"numeric",month:"long"}),time:k.start,reason:c.reason,owed:c.makeup}));
+  }
+  openMessages("closed",t("Tell the players"),itemsFor(players,{from:c.from,to:c.to,fromL:fmtDate(c.from,{weekday:"long",day:"numeric",month:"long"}),toL:fmtDate(c.to,{weekday:"long",day:"numeric",month:"long"}),reason:c.reason,owed:c.makeup}));
 };
 
 /* ─────────── events ─────────── */

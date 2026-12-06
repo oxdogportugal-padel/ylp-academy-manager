@@ -7,7 +7,7 @@
      about language and the tour set these themselves. */
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
-  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[] };
+  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
 
@@ -86,6 +86,7 @@
       out.today=fToday();
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"){
         out.charges=[]; (out.players||[]).forEach(function(x){ x.monthlyFee=null; });
+        if(MODE.role==="viewer") (out.players||[]).forEach(function(x){ x.contact=""; x.notes=""; x.guardianName=""; x.guardianContact=""; });
       }
       if(MODE.role==="coach"){
         var own={}; (out.classes||[]).forEach(function(k){own[k.id]=1;});
@@ -240,6 +241,46 @@
         m.status="open"; m.toClassId=null; m.toDate=null; return respond(200,{ok:true});
       }
       if(path==="makeup/delete"){ DB.makeups=DB.makeups.filter(function(x){return x!==m;}); return respond(200,{ok:true}); }
+    }
+    /* ── player history and notes (functions/api: player/history, note, note/delete) ── */
+    var writer=!MODE.role||MODE.role==="owner"||MODE.role==="coordinator";
+    function ownIds(){ var o={}; DB.classes.forEach(function(k){ if(k.coachId===MODE.coachId) o[k.id]=1; }); return o; }
+    function access(pid){
+      var p=DB.players.filter(function(x){return String(x.id)===String(pid);})[0];
+      if(!p) return null;
+      if(writer) return "full";
+      if(MODE.role==="viewer") return "viewer";
+      if(MODE.role==="coach"&&MODE.coachId&&DB.classes.some(function(k){return k.coachId===MODE.coachId&&(k.playerIds||[]).indexOf(p.id)>=0;})) return "coach";
+      return "none";
+    }
+    var me=MODE.role==="coach"?(MODE.coachEmail||"rui@hyve.pt"):"ana@hyve.pt";
+    if(path==="player/history"){
+      var lv=access(body.id); if(!lv) return respond(404,{error:"Player not found"});
+      if(lv==="none") return respond(403,{error:"not-your-player",message:"This player is not in your classes."});
+      var own=lv==="coach"?ownIds():null, since=dAdd(t0,-365), pid=String(body.id);
+      return respond(200,{
+        attendance:DB.attendance.filter(function(a){return a.playerId===pid&&a.date>=since&&(!own||own[a.classId]);})
+          .map(function(a){return {id:a.id,classId:a.classId,date:a.date,status:a.status};}).sort(function(a,b){return a.date<b.date?1:-1;}),
+        makeups:lv==="full"?DB.makeups.filter(function(m){return m.playerId===pid;}):[],
+        notes:DB.notes.filter(function(n){return n.playerId===pid&&(lv!=="viewer"||n.kind==="level");}).slice().reverse()
+          .map(function(n){return Object.assign({},n,{mine:n.authorEmail===me});}),
+        charges:lv==="full"?DB.charges.filter(function(c){return c.playerId===pid;}):[]
+      });
+    }
+    if(path==="note"){
+      if(!String(body.body||"").trim()) return respond(400,{error:"empty",message:"Write something first."});
+      var lv2=access(body.playerId); if(!lv2) return respond(404,{error:"Player not found"});
+      if(lv2!=="full"&&lv2!=="coach") return respond(403,{error:"read-only"});
+      var n={id:nid(),playerId:String(body.playerId),kind:"note",body:String(body.body).trim(),classId:body.classId||null,
+             date:body.classId?(body.date||null):null,notedOn:t0,authorEmail:me,author:MODE.role==="coach"?"Rui":"Ana"};
+      DB.notes.push(n); A.revision="r"+(++SEQ); return respond(200,{id:n.id});
+    }
+    if(path==="note/delete"){
+      var nn=DB.notes.filter(function(x){return x.id===String(body.id);})[0];
+      if(!nn) return respond(404,{error:"Note not found"});
+      if(nn.kind!=="note") return respond(400,{error:"history",message:"Level history is kept."});
+      if(!writer&&nn.authorEmail!==me) return respond(403,{error:"read-only"});
+      DB.notes=DB.notes.filter(function(x){return x!==nn;}); return respond(200,{ok:true});
     }
     return null;
   }

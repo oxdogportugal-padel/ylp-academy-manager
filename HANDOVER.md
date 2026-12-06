@@ -223,6 +223,17 @@ PDF downloadable from there (`client/guia/`).
   `charge/delete`. New table `Charges` and column `Players.MonthlyFee`,
   Development only.
 
+- **Player card and messages (December 2026).** Tap any player's name: their
+  classes, a year of attendance, make-ups, payments (owners and coordinators),
+  level history and coach notes; coaches write notes on their own players.
+  "Tell the players" on a cancelled session or closed days, "Tell" on a booked
+  make-up, 💬 reminders on overdue fees (with how to pay, set in Gerir ›
+  Academia) and "Message" on a player write each message (to the guardian for
+  a minor) and open it in WhatsApp, email or copy — sent from the academy's own
+  phone, nothing sent by the server. Server: `player/history`, `note`,
+  `note/delete`; level changes are recorded automatically. New table
+  `PlayerNotes`, Development only.
+
 ## Still outstanding
 
 1. **Portuguese edition of the guide** — the screenshots can already be
@@ -232,7 +243,7 @@ PDF downloadable from there (`client/guia/`).
    is where invitations send people after they set a password; without it they
    land on the empty project domain. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

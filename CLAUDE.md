@@ -157,14 +157,24 @@ schema.sql            source of truth for the schema
   (`makeupOnAbsence`, `makeupValidDays`); a cancellation decides it per closure.
   Make-ups are computed by the server, so the planner's session actions go
   through `act()` (api, then reload) rather than `put`. Coaches may write
-  attendance for their own classes only (`coachOwns`) — the one write a
-  read-only role makes; everything else in sessions is owner/coordinator.
+  attendance for their own classes only (`coachOwns`) — one of the two writes a
+  read-only role makes (notes are the other); everything else in sessions is owner/coordinator.
 - **Fees** are charges (`Charges`): one per player per month plus one-offs,
   due / paid / waived. The monthly amount is the player's own `MonthlyFee`, or
   the academy price list (`feeByWeekly`: classes a week → price) — never a
   guess: a player with no matching price is reported, not charged. Money is
   owner/coordinator only, in the function (`viewFor` sends coaches and viewers
   no charges or fees) and in the planner (no Payments tab).
+- **Player history** is read on demand (`player/history`), never in the
+  opening load. Level changes write a `PlayerNotes` row of kind `level`
+  automatically; a `note` is written by owners, coordinators, or a coach about
+  a player in their own classes (the other write a coach makes). Viewers see
+  level history only; note text never goes into `AuditLog`.
+- **Messages are links, not sending.** "Tell the players", fee reminders and
+  "Message" build the text in the planner (`msgText`, every line through `t()`)
+  and open `wa.me`, `mailto:` or the clipboard; the academy sends from its own
+  phone. A minor's message goes to the guardian. How to pay and the phone
+  country code are settings (`msgPayHow`, `msgPhonePrefix`). No server mail.
 - **A player fits a class** when the level gap is within tolerance and a seat is
   free. Ranking then weighs time-window match, how close the current group's
   average level is, and seats left.

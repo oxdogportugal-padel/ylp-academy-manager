@@ -467,7 +467,7 @@ async function deleteRecord(app, zcql, academyId, collection, id) {
   }
   if (collection === 'players') {
     /* a removed player leaves nothing behind: seats, marks and make-ups */
-    for (const [t, col] of [['ClassEnrollments', 'PlayerId'], ['Attendance', 'PlayerId'], ['Makeups', 'PlayerId']]) {
+    for (const [t, col] of [['ClassEnrollments', 'PlayerId'], ['Attendance', 'PlayerId'], ['Makeups', 'PlayerId'], ['PlayerNotes', 'PlayerId']]) {
       const rows = await query(zcql,
         `SELECT ${t}.ROWID FROM ${t} WHERE ${t}.${col} = ${num(id)} AND ${t}.AcademyId = ${num(academyId)}`);
       if (rows.length) await app.datastore().table(t).deleteRows(rows.map((r) => sid(r.ROWID)));
@@ -722,6 +722,42 @@ async function coachOwns(zcql, me, cls) {
 }
 const capacityOf = (cls, academy) => cls.capacity || num(academy.rules && academy.rules.classCapacity) || 4;
 const sessionLabel = (cls, n) => `${DAY_NAMES[cls.day] || '?'} ${S.ymd(n)} ${cls.start || ''}`.trim();
+/* ── player history and notes ── */
+async function addNote(app, me, playerId, kind, body, classId, date, today) {
+  return app.datastore().table('PlayerNotes').insertRow({
+    AcademyId: me.academyId, PlayerId: String(playerId), Kind: kind, Body: String(body || '').slice(0, 2000),
+    ClassId: classId || null, SessionDate: date || null, NotedOn: today,
+    AuthorEmail: me.email || '', AuthorName: String(me.name || me.email || '').slice(0, 255) });
+}
+/* The classes a coach (by sign-in email) teaches, or null for anyone else. */
+async function coachClassIds(zcql, me) {
+  if (me.role !== 'coach') return null;
+  const [mine, classes] = await Promise.all([
+    query(zcql, `SELECT Coaches.ROWID FROM Coaches WHERE Coaches.AcademyId = ${num(me.academyId)} AND Coaches.Email = ${q(me.email)}`),
+    query(zcql, `SELECT Classes.ROWID, Classes.CoachId, Classes.Status FROM Classes WHERE Classes.AcademyId = ${num(me.academyId)}`)
+  ]);
+  const ids = new Set(mine.map((c) => sid(c.ROWID)));
+  return new Set(classes.filter((k) => ids.has(sid(k.CoachId)) && (!k.Status || k.Status === 'active')).map((k) => sid(k.ROWID)));
+}
+/* May this caller look at (or, for a coach, write a note about) this player?
+   Writers: any player. A coach: players in their own classes. A viewer: read. */
+async function playerAccess(zcql, me, playerId) {
+  const rows = await query(zcql, `SELECT Players.ROWID FROM Players
+    WHERE Players.ROWID = ${num(playerId)} AND Players.AcademyId = ${num(me.academyId)}`);
+  if (!rows.length) return { found: false };
+  if (canWrite(me)) return { found: true, level: 'full' };
+  const own = await coachClassIds(zcql, me);
+  if (!own) return { found: true, level: 'viewer' };
+  const roster = await query(zcql, `SELECT ClassEnrollments.ClassId, ClassEnrollments.Status FROM ClassEnrollments
+    WHERE ClassEnrollments.AcademyId = ${num(me.academyId)} AND ClassEnrollments.PlayerId = ${num(playerId)}`);
+  const teaches = roster.some((e) => (!e.Status || e.Status === 'active') && own.has(sid(e.ClassId)));
+  return { found: true, level: teaches ? 'coach' : 'none', own };
+}
+function mapNote(n, me) {
+  return { id: sid(n.ROWID), kind: n.Kind === 'level' ? 'level' : 'note', body: n.Body || '',
+           classId: n.ClassId ? sid(n.ClassId) : null, date: S.ymd(n.SessionDate), notedOn: S.ymd(n.NotedOn),
+           author: n.AuthorName || n.AuthorEmail || '', mine: !!(me.email && n.AuthorEmail === me.email) };
+}
 async function insertMany(app, table, rows) {
   for (let i = 0; i < rows.length; i += 100) await app.datastore().table(table).insertRows(rows.slice(i, i + 100));
 }
@@ -1013,15 +1049,16 @@ async function handler(req, res) {
       if (!canWrite(me)) return send(403, READ_ONLY);
       const rec = Object.assign({}, body.record || {});
       const creating = !rec.id || !/^\d+$/.test(String(rec.id));
-      let consentChange = null;
+      let consentChange = null, prevPlayer = null;
       if (body.collection === 'players') {
         if (rec.minor && (!String(rec.guardianName || '').trim() || !String(rec.guardianContact || '').trim())) {
           return send(400, { error: 'guardian-required',
             message: 'A player under 18 needs a guardian name and contact.' });
         }
-        const prev = creating ? [] : await query(zcql,
-          `SELECT Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod FROM Players
+        prevPlayer = creating ? [] : await query(zcql,
+          `SELECT Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod, Players.Level FROM Players
            WHERE Players.ROWID = ${num(rec.id)} AND Players.AcademyId = ${num(me.academyId)}`);
+        const prev = prevPlayer;
         const had = prev.length && prev[0].ConsentAt ? prev[0] : null;
         const method = CONSENT_METHODS.includes(rec.consentMethod) ? rec.consentMethod : 'other';
         if (rec.consentGiven) {
@@ -1048,6 +1085,14 @@ async function handler(req, res) {
       const id = await saveRecord(app, zcql, me.academyId, academy, body.collection, rec);
       await audit(app, me, me.academyId, creating ? 'create' : 'update', body.collection, id, describe(body.collection, rec));
       if (consentChange) await audit(app, me, me.academyId, 'consent', 'players', id, `${rec.name || ''} · ${consentChange}`);
+      /* levels are opinions that change: keep every change, not just the last */
+      if (body.collection === 'players') {
+        const before = prevPlayer && prevPlayer.length ? num(prevPlayer[0].Level) : null;
+        if (creating || before !== num(rec.level)) {
+          await addNote(app, me, id, 'level', creating ? `${num(rec.level)}` : `${before} → ${num(rec.level)}`,
+            null, null, S.todayIn(academy.timezone)).catch((e) => console.error('level history failed:', e && e.message));
+        }
+      }
       return send(200, { id });
     }
 
@@ -1235,6 +1280,71 @@ async function handler(req, res) {
       await assertOwned(zcql, 'Makeups', body.id, me.academyId);
       await app.datastore().table('Makeups').deleteRow(String(body.id));
       await audit(app, me, me.academyId, 'makeup', 'makeups', body.id, 'waived');
+      return send(200, { ok: true });
+    }
+
+    /* ── one player's history: a year of attendance, make-ups, levels, notes
+       and (owners and coordinators only) payments. Read on demand when a
+       player card opens, so the planner's opening load stays the same. */
+    if (path === 'player/history') {
+      const acc = await playerAccess(zcql, me, body.id);
+      if (!acc.found) return send(404, { error: 'Player not found' });
+      if (acc.level === 'none') return send(403, { error: 'not-your-player', message: 'This player is not in your classes.' });
+      const pid = num(body.id), where = `AcademyId = ${num(me.academyId)} AND`;
+      const since = S.addDays(S.todayIn(academy.timezone), -365);
+      const [marks, credits, notes, charges] = await Promise.all([
+        query(zcql, `SELECT Attendance.ROWID, Attendance.ClassId, Attendance.SessionDate, Attendance.Status FROM Attendance
+                     WHERE Attendance.${where} Attendance.PlayerId = ${pid} AND Attendance.SessionDate >= ${since}`),
+        acc.level === 'full' ? query(zcql, `SELECT Makeups.ROWID, Makeups.PlayerId, Makeups.FromClassId, Makeups.FromDate,
+                     Makeups.Reason, Makeups.ClosureId, Makeups.Status, Makeups.ToClassId, Makeups.ToDate, Makeups.ExpiresOn
+                     FROM Makeups WHERE Makeups.${where} Makeups.PlayerId = ${pid} AND Makeups.FromDate >= ${since}`) : [],
+        query(zcql, `SELECT PlayerNotes.ROWID, PlayerNotes.Kind, PlayerNotes.Body, PlayerNotes.ClassId, PlayerNotes.SessionDate,
+                     PlayerNotes.NotedOn, PlayerNotes.AuthorEmail, PlayerNotes.AuthorName, PlayerNotes.CREATEDTIME
+                     FROM PlayerNotes WHERE PlayerNotes.${where} PlayerNotes.PlayerId = ${pid}`),
+        acc.level === 'full' ? query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.PlayerName, Charges.Period, Charges.Kind,
+                     Charges.Description, Charges.Amount, Charges.Status, Charges.DueOn, Charges.PaidOn, Charges.Method, Charges.Note
+                     FROM Charges WHERE Charges.${where} Charges.PlayerId = ${pid}`) : []
+      ]);
+      const own = acc.own;   // a coach sees marks from their own classes only
+      return send(200, {
+        attendance: marks.filter((a) => !own || own.has(sid(a.ClassId)))
+          .map((a) => ({ id: sid(a.ROWID), classId: sid(a.ClassId), date: S.ymd(a.SessionDate), status: a.Status }))
+          .sort((a, b) => (a.date < b.date ? 1 : -1)),
+        makeups: credits.map(mapMakeup),
+        /* coach notes are for staff who teach or run the academy, not viewers */
+        notes: notes.filter((n) => acc.level !== 'viewer' || n.Kind === 'level')
+          .sort((a, b) => (String(a.CREATEDTIME) < String(b.CREATEDTIME) ? 1 : -1)).map((n) => mapNote(n, me)),
+        charges: charges.map(mapCharge).sort((a, b) => (a.period < b.period ? 1 : -1))
+      });
+    }
+
+    /* A note about a player: owners and coordinators, or a coach about a
+       player in their classes. The text never goes into the audit log. */
+    if (path === 'note') {
+      const text = String(body.body || '').trim();
+      if (!text) return send(400, { error: 'empty', message: 'Write something first.' });
+      const acc = await playerAccess(zcql, me, body.playerId);
+      if (!acc.found) return send(404, { error: 'Player not found' });
+      if (acc.level !== 'full' && acc.level !== 'coach') return send(403, READ_ONLY);
+      let classId = null, n = null;
+      if (body.classId) {
+        const cls = await loadClass(zcql, me.academyId, body.classId);
+        if (cls && (acc.level === 'full' || acc.own.has(cls.id))) { classId = cls.id; n = S.dint(body.date) || null; }
+      }
+      const row = await addNote(app, me, body.playerId, 'note', text, classId, n, S.todayIn(academy.timezone));
+      const id = sid(row && (row.ROWID || row.rowid));
+      await audit(app, me, me.academyId, 'note', 'players', body.playerId, 'note added');
+      return send(200, { id });
+    }
+
+    if (path === 'note/delete') {
+      const rows = await query(zcql, `SELECT PlayerNotes.ROWID, PlayerNotes.Kind, PlayerNotes.AuthorEmail, PlayerNotes.PlayerId
+        FROM PlayerNotes WHERE PlayerNotes.ROWID = ${num(body.id)} AND PlayerNotes.AcademyId = ${num(me.academyId)}`);
+      if (!rows.length) return send(404, { error: 'Note not found' });
+      if (rows[0].Kind !== 'note') return send(400, { error: 'history', message: 'Level history is kept.' });
+      if (!canWrite(me) && rows[0].AuthorEmail !== me.email) return send(403, READ_ONLY);
+      await app.datastore().table('PlayerNotes').deleteRow(String(body.id));
+      await audit(app, me, me.academyId, 'note', 'players', sid(rows[0].PlayerId), 'note deleted');
       return send(200, { ok: true });
     }
 

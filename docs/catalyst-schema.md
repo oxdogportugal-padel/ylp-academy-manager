@@ -35,12 +35,14 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
 | Charges | `5361000000100393` |
+| PlayerNotes | `5361000000099374` |
 
 `Closures`, `Attendance` and `Makeups` (dated sessions, December 2026) exist in
 Development only so far; create them in Production with the same columns when
 promoting. As on every table, App User permissions are revoked on all three.
 `Charges` and the `Players.MonthlyFee` column (payments, December 2026) are
-likewise Development only so far.
+likewise Development only so far, and so is `PlayerNotes` (player history,
+December 2026).
 
 Every table also carries the four Catalyst system columns: `ROWID` (primary
 key), `CREATORID`, `CREATEDTIME`, `MODIFIEDTIME`.
@@ -174,6 +176,21 @@ list is academy settings: `feeByWeekly` ({"1":45,"2":80} — classes a week →
 monthly price), `feeCurrency`, `feeDueDay`. Pure rules in
 `functions/api/fees.js`; "create the month" never charges a player twice.
 Coaches and viewers receive no charges and no fees (`viewFor`).
+
+### Player history
+
+**PlayerNotes** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+Kind varchar(20) req (`note` | `level`) · Body text · ClassId bigint ·
+SessionDate int (YYYYMMDD) · NotedOn int req (YYYYMMDD) · AuthorEmail
+varchar(255) · AuthorName varchar(255)
+
+Two kinds of row. `level` is written by the function whenever a player is
+created ("3") or their level changes ("2.5 → 3"); it is history and cannot be
+deleted on its own. `note` is a coach's or coordinator's remark, optionally
+tied to a class and date; owners and coordinators may delete any, a coach only
+their own. Rows go when the player is deleted. Read only on demand through
+`player/history`, never in the opening load. Viewers get the `level` rows only;
+the text of a note never reaches `AuditLog`.
 
 ## Seeded
 
