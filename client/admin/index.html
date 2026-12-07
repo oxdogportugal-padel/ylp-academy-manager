@@ -181,7 +181,19 @@ body.gated{background:var(--gate)}
    the server from the PlatformAdmins table — there is no client-side list to
    edit, and a non-operator calling an admin endpoint is refused by Catalyst,
    not merely hidden by CSS. */
-var FUNCTION_URL = "https://ylp-academy-manager-20105401867.development.catalystserverless.eu/server/api/execute";
+/* Which Catalyst environment this page talks to, decided by the address it
+   was opened on: only the hosts in PROD_PAGES (the custom domain and the
+   Production Slate address, filled in at promotion) reach Production; every
+   other address, including the Development Slate one, stays on Development.
+   An unknown address therefore can never write to live data. Keep this block
+   identical in client/index.html and client/admin/index.html. */
+var API_HOSTS = {
+  development: "https://ylp-academy-manager-20105401867.development.catalystserverless.eu",
+  production:  "https://ylp-academy-manager-20105401867.catalystserverless.eu"
+};
+var PROD_PAGES = [];
+var ENV = PROD_PAGES.indexOf(location.hostname) >= 0 ? "production" : "development";
+var FUNCTION_URL = API_HOSTS[ENV] + "/server/api/execute";
 
 /* Interface languages an academy can run in. Mirrors LANGUAGES in the API. */
 var LANGS={pt:"Português",es:"Español",fr:"Français",en:"English"};

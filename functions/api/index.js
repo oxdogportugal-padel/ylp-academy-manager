@@ -17,9 +17,12 @@ const catalyst = require('zcatalyst-sdk-node');
 const S = require('./sessions.js');
 const F = require('./fees.js');
 
-/* The Development ZAID. It differs in Production — registerUser silently
-   fails against the wrong one, which is the usual post-promotion surprise. */
-const ZAID = '30047977891';
+/* The ZAID differs per environment — registerUser silently fails against the
+   wrong one, which is the usual post-promotion surprise. Production sets the
+   function's environment variables ZAID and APP_URL (Catalyst keeps them per
+   environment); without them the function uses the Development values below. */
+const ENV_ZAID = process.env.ZAID, ENV_APP_URL = process.env.APP_URL;
+const ZAID = ENV_ZAID || '30047977891';
 
 /* Where an invited person lands after setting their password. Without it
    Catalyst sends them to the project's own domain, where nothing is deployed
@@ -27,7 +30,7 @@ const ZAID = '30047977891';
    placeholder. `redirect_url` is part of ICatalystSignupConfig in the SDK's own
    types (zcatalyst-sdk-node 3.4.0, lib/utils/pojo/common.d.ts). Like the ZAID,
    this changes in Production. */
-const APP_URL = 'https://padel-planner-slate-cfmfcikl.onslate.eu/';
+const APP_URL = ENV_APP_URL || 'https://padel-planner-slate-cfmfcikl.onslate.eu/';
 
 /* Interface languages an academy can run in. The first is the default for an
    academy that never chose one. */

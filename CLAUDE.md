@@ -220,6 +220,10 @@ bar below that, the bottom tab bar on phones.
 - `catalyst deploy` to ship by hand.
 - `catalyst login` is interactive and must be run by a human.
 - Promoting development to production is a console action, not a CLI one.
+- One build serves both environments. The pages pick the API from their own
+  address (`PROD_PAGES` → Production, anything else → Development, with a
+  "Test environment" badge); the function reads `ZAID` and `APP_URL` from its
+  environment variables, falling back to the Development values.
 - Test against the development environment. Never point local work at
   production data.
 

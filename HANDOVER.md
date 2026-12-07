@@ -238,10 +238,19 @@ PDF downloadable from there (`client/guia/`).
 
 1. **Portuguese edition of the guide** — the screenshots can already be
    Portuguese; the prose in `manual/build.py` is English.
-2. **Promote to Production** — a console action, not a CLI one — and change
-   both `ZAID` and `APP_URL` at the top of `functions/api/index.js`. `APP_URL`
-   is where invitations send people after they set a password; without it they
-   land on the empty project domain. Create `Closures`, `Attendance` and
+2. **Promote to Production** — a console action, not a CLI one. Then:
+   - set the `api` function's environment variables **in Production**:
+     `ZAID` (Settings › Environments › General) and `APP_URL` (the live
+     planner's address, with the trailing slash). `APP_URL` is where
+     invitations send people after they set a password. Without them the
+     function falls back to the Development values and invitations break.
+   - add the live planner's host names (the custom domain and the Production
+     Slate address) to `PROD_PAGES` at the top of the storage section in
+     `client/index.html` **and** `client/admin/index.html`. Any address not
+     listed there talks to Development and shows a "Test environment" badge,
+     so an unlisted address can never write live data. `tests/browser/env.js`
+     covers the rule.
+   - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
    and `Charges`, `PlayerNotes` plus the `Players.MonthlyFee` column.
 

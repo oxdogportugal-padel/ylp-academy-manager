@@ -613,6 +613,8 @@ body.gated, body.gated #gate{background:var(--gate)}
 .msgrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .msgrow .row{flex-wrap:wrap}
 .msgrow.sent{background:var(--turfBg);border-color:transparent}
+#envBadge{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;background:var(--honeyBg);color:var(--honeyInk);border:1px solid var(--honey);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+@media (max-width:1023px){#envBadge{top:0;border-top:0;border-radius:0 0 8px 8px;padding:0 8px 1px;font-size:10px}}
 .msgtext{white-space:pre-wrap;font-size:13px;color:var(--ink2);margin-top:6px}
 #msgExtra{min-height:0;height:auto}
 @media (max-width:520px){.msgrow .row>.grow{flex-basis:100%}}
@@ -1279,6 +1281,7 @@ var I18N={
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"O plano desta academia inclui {max} clube(s); já criados: {n}. Peça à YLP Solutions para aumentar o limite ou remova primeiro um clube.",
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Treinadores: {b} · Jogadores: {c} · Aulas: {d}",
   "Messages":"Mensagens",
+  "Test environment · invented names only":"Ambiente de testes · só nomes inventados",
   "How to pay (goes into fee reminders)":"Como pagar (vai nos lembretes de mensalidade)",
   "e.g. MB Way 912 345 678 or IBAN PT50 …":"ex.: MB Way 912 345 678 ou IBAN PT50 …",
   "Country code for phone numbers":"Indicativo do país para os telemóveis",
@@ -1950,6 +1953,7 @@ var I18N={
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"El plan de esta academia incluye {max} club(es); ya creados: {n}. Pide a YLP Solutions que amplíe el límite o elimina antes un club.",
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubes: {a} · Entrenadores: {b} · Jugadores: {c} · Clases: {d}",
   "Messages":"Mensajes",
+  "Test environment · invented names only":"Entorno de pruebas · solo nombres inventados",
   "How to pay (goes into fee reminders)":"Cómo pagar (va en los recordatorios de cuota)",
   "e.g. MB Way 912 345 678 or IBAN PT50 …":"p. ej. Bizum 612 345 678 o IBAN ES12 …",
   "Country code for phone numbers":"Prefijo del país para los teléfonos",
@@ -2621,6 +2625,7 @@ var I18N={
   "This academy’s plan includes {max} club(s); {n} already set up. Ask YLP Solutions to raise the limit, or remove a club first.":"L'abonnement de cette académie inclut {max} club(s) ; déjà créés : {n}. Demandez à YLP Solutions d'augmenter la limite, ou supprimez d'abord un club.",
   "Clubs: {a} · Coaches: {b} · Players: {c} · Classes: {d}":"Clubs : {a} · Entraîneurs : {b} · Joueurs : {c} · Cours : {d}",
   "Messages":"Messages",
+  "Test environment · invented names only":"Environnement de test · noms inventés uniquement",
   "How to pay (goes into fee reminders)":"Comment payer (figure dans les rappels de cotisation)",
   "e.g. MB Way 912 345 678 or IBAN PT50 …":"ex. : virement IBAN FR76 …",
   "Country code for phone numbers":"Indicatif pays des numéros de téléphone",
@@ -2864,7 +2869,19 @@ function findSlot(group,v){
    session and derives the academy itself. There is no academy id and no slug
    in anything this page sends — so there is nothing here to tamper with. */
 
-var FUNCTION_URL = "https://ylp-academy-manager-20105401867.development.catalystserverless.eu/server/api/execute";
+/* Which Catalyst environment this page talks to, decided by the address it
+   was opened on: only the hosts in PROD_PAGES (the custom domain and the
+   Production Slate address, filled in at promotion) reach Production; every
+   other address, including the Development Slate one, stays on Development.
+   An unknown address therefore can never write to live data. Keep this block
+   identical in client/index.html and client/admin/index.html. */
+var API_HOSTS = {
+  development: "https://ylp-academy-manager-20105401867.development.catalystserverless.eu",
+  production:  "https://ylp-academy-manager-20105401867.catalystserverless.eu"
+};
+var PROD_PAGES = [];
+var ENV = PROD_PAGES.indexOf(location.hostname) >= 0 ? "production" : "development";
+var FUNCTION_URL = API_HOSTS[ENV] + "/server/api/execute";
 
 var ACADEMY = null;            /* { id, name, rules, plan, maxClubs, maxUsers } */
 var ROLE = null;
@@ -3225,6 +3242,15 @@ function openApp(){
   GATE={mode:null,opts:null};
   document.body.classList.remove("gated");
   render();
+  envBadge();
+}
+/* Development is for testing with invented names: say so on every screen.
+   Not on localhost, where the test suites and screenshots run. */
+function envBadge(){
+  if(ENV!=="development"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||document.getElementById("envBadge")) return;
+  var b=document.createElement("div"); b.id="envBadge"; b.setAttribute("role","note");
+  b.textContent=t("Test environment · invented names only");
+  document.body.appendChild(b);
 }
 
 function start(){
