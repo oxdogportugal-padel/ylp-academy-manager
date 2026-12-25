@@ -108,7 +108,9 @@ EffectiveTo varchar(20)
 indexed · PlayerId bigint req indexed · Status varchar(20) req default `active`
 
 **Requests** — AcademyId bigint req indexed · PlayerName varchar(255) req
-indexed · PlayerId bigint (null until the player record exists) ·
+indexed · PlayerId bigint (null until the player
+record exists; set when the request is first placed, so a second placement uses
+the same player rather than the name) ·
 Level double(1dp) req · ClubId bigint req indexed · SessionsPerWeek int req
 default 1 · PlacedCount int req default 0 · Status varchar(20) req default
 `waiting`
@@ -174,7 +176,8 @@ One row per player per month (`Kind` monthly), plus one-off charges. The name
 is copied onto the charge so the history survives a deleted player. The price
 list is academy settings: `feeByWeekly` ({"1":45,"2":80} — classes a week →
 monthly price), `feeCurrency`, `feeDueDay`. Pure rules in
-`functions/api/fees.js`; "create the month" never charges a player twice.
+`functions/api/fees.js`; "create the month" never charges a player twice, even if two people press it
+together: the function looks again after writing and keeps one per player.
 Coaches and viewers receive no charges and no fees (`viewFor`).
 
 ### Player history

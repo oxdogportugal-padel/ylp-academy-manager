@@ -30,6 +30,7 @@ while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1]
  'Class cancelled', 'Make-up class booked', 'Fee reminder', 'Message from {academy}',
  /* REFUSAL */
  'No seat left in that session.', 'This make-up class has expired.', 'That session has already happened.', 'This make-up class is already booked.', 'The player is already in that session.', 'That date is not a day this class runs.', 'A closure can cover at most a year.',
+ 'Someone else has already deleted that.', 'Something this refers to has been deleted. Check it and save again.', 'Something is missing or not valid. Check it and save again.',
  'Player', 'Level', 'Club', 'Wants', 'Booked', 'Availability', 'Day', 'Time', 'Seats', 'Coach',
  'save', 'delete',
  /* STEP_LABEL: the opening steps named when the splash stalls */

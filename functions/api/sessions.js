@@ -145,7 +145,45 @@ function planClosureCredits({ classes, from, to, have, today, rules }) {
   return out;
 }
 
+/* A make-up the academy itself put back (it cancelled the session it was
+   booked into, or removed the class) must still be usable: it gets the full
+   number of days again, counted from the lost session, and never less than it
+   already had. */
+function renewExpiry(expires, lostOn, today, rules) {
+  const fresh = addDays(Math.max(Number(lostOn) || 0, today), makeupRules(rules).makeupValidDays);
+  return Math.max(Number(expires) || 0, fresh);
+}
+
+/* ── two people saving the same class ──
+   The browser sends the class as it wants it (`want`) and as it was when that
+   person opened it (`base`). Only what they changed is applied to what is
+   stored now, so a colleague's change made in between survives. The roster
+   merges player by player; every other detail as a whole (if both changed the
+   same one, the last save wins). Without a base, `want` replaces what is
+   stored. `others` says whether the stored class had moved on. */
+const CLASS_FIELDS = ['venueId', 'coachId', 'field', 'day', 'start', 'duration', 'level', 'capacity'];
+const same = (a, b) => String(a === null || a === undefined ? '' : a) === String(b === null || b === undefined ? '' : b);
+const uniq = (ids) => Array.from(new Set((ids || []).map(String)));
+function mergeClass(stored, want, base) {
+  const from = base || stored;
+  const out = {};
+  let others = false;
+  CLASS_FIELDS.forEach((f) => {
+    const mine = base ? want[f] !== undefined && !same(want[f], from[f]) : true;
+    out[f] = mine ? want[f] : stored[f];
+    if (base && !same(stored[f], from[f])) others = true;
+  });
+  const now = uniq(stored.playerIds), had = uniq(from.playerIds);
+  const wanted = want.playerIds === undefined ? had : uniq(want.playerIds);
+  const removed = had.filter((p) => !wanted.includes(p));
+  const added = wanted.filter((p) => !had.includes(p) && !now.includes(p));
+  if (base && (now.some((p) => !had.includes(p)) || had.some((p) => !now.includes(p)))) others = true;
+  out.playerIds = now.filter((p) => !removed.includes(p)).concat(added);
+  return { record: out, added, removed, others };
+}
+
 module.exports = {
+  renewExpiry, mergeClass,
   MAKEUP_DEFAULTS, makeupRules, dint, ymd, addDays, weekday, todayIn, sessionDates,
   closureFor, creditReason, seatsLeft, planAttendance, planClosureCredits
 };

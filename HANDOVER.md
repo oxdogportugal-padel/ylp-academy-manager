@@ -233,6 +233,13 @@ PDF downloadable from there (`client/guia/`).
   phone, nothing sent by the server. Server: `player/history`, `note`,
   `note/delete`; level changes are recorded automatically. New table
   `PlayerNotes`, Development only.
+- **Two people at once (December 2026).** Class saves merge instead of
+  overwriting; seats, monthly fees and make-up bookings are checked again after
+  writing; the function refuses incomplete records and other academies' rows;
+  a make-up whose session the academy cancels gets its full time back; a class
+  that fails to save no longer marks anyone as placed, and a shared name is
+  asked about. No new tables or columns. `tests/unit/together.js`,
+  `tests/browser/together.js`.
 
 ## Still outstanding
 

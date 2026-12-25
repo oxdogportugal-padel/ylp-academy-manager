@@ -106,15 +106,32 @@
       var isNew=!rec.id||!/^\d+$/.test(String(rec.id));
       if(isNew && c==="venues" && DB.venues.length>=A.maxClubs)
         return respond(409,{error:"This academy's plan includes "+A.maxClubs+" club(s)."});
+      if(MODE.refuseSave&&MODE.refuseSave[c]) return respond(MODE.refuseSave[c].status||409,{error:MODE.refuseSave[c].code,message:"refused by test"});
+      if(c==="classes"){
+        var cap=rec.capacity||(A.rules&&A.rules.classCapacity)||4, was=isNew?null:cls(rec.id), base=body.base||null, others=false;
+        if(was&&base){   /* mirrors mergeClass() in functions/api/sessions.js */
+          var had=base.playerIds||[], now=was.playerIds||[], want=rec.playerIds||had;
+          Object.keys(was).forEach(function(f){ if(f==="id"||f==="playerIds") return;
+            if(String(was[f])!==String(base[f])) others=true;
+            if(rec[f]===undefined||String(rec[f])===String(base[f])) rec[f]=was[f]; });
+          if(now.slice().sort().join()!==had.slice().sort().join()) others=true;
+          rec.playerIds=now.filter(function(x){return want.indexOf(x)>=0||had.indexOf(x)<0;})
+            .concat(want.filter(function(x){return had.indexOf(x)<0&&now.indexOf(x)<0;}));
+        }
+        var adds=(rec.playerIds||[]).some(function(x){return !was||(was.playerIds||[]).indexOf(x)<0;});
+        if(adds&&rec.playerIds.length>cap) return respond(409,{error:"class-full",message:"Class is full."});
+      }
       if(isNew){ rec.id=nid(); DB[c].push(rec); }
       else {
         var i=DB[c].findIndex(function(x){return String(x.id)===String(rec.id);});
         if(i<0) return respond(404,{error:"Not found in this academy"});
         DB[c][i]=rec;
       }
-      return respond(200,{id:rec.id});
+      return respond(200,others?{id:rec.id,others:true}:{id:rec.id});
     }
     if(path==="delete"){
+      /* a removed player gives up their seats, as in the function */
+      if(body.collection==="players") DB.classes.forEach(function(k){ k.playerIds=(k.playerIds||[]).filter(function(x){return String(x)!==String(body.id);}); });
       DB[body.collection]=DB[body.collection].filter(function(x){return String(x.id)!==String(body.id);});
       return respond(200,{ok:true});
     }
@@ -166,6 +183,7 @@
       DB.closures.push(rec);
       var rebook=0, owed=0;
       DB.makeups.forEach(function(m){ if(m.status==="booked"&&m.toDate>=rec.from&&m.toDate<=rec.to&&closed(cls(m.toClassId)||{},m.toDate)===rec){
+        m.expires=[m.expires||"",dAdd(m.toDate>t0?m.toDate:t0,R.days)].sort()[1];
         m.status="open"; m.toClassId=null; m.toDate=null; rebook++; } });
       if(rec.makeup) DB.classes.forEach(function(k){
         if(rec.classId?k.id!==rec.classId:(rec.venueId&&k.venueId!==rec.venueId)) return;

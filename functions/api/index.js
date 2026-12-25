@@ -226,7 +226,7 @@ async function readAll(zcql, academyId, academy) {
                  FROM Classes WHERE Classes.${where}`),
     query(zcql, `SELECT ClassEnrollments.ROWID, ClassEnrollments.ClassId, ClassEnrollments.PlayerId, ClassEnrollments.Status
                  FROM ClassEnrollments WHERE ClassEnrollments.${where}`),
-    query(zcql, `SELECT Requests.ROWID, Requests.PlayerName, Requests.Level, Requests.ClubId,
+    query(zcql, `SELECT Requests.ROWID, Requests.PlayerName, Requests.PlayerId, Requests.Level, Requests.ClubId,
                         Requests.SessionsPerWeek, Requests.PlacedCount, Requests.Status
                  FROM Requests WHERE Requests.${where}`),
     query(zcql, `SELECT RequestWindows.ROWID, RequestWindows.RequestId, RequestWindows.DayOfWeek,
@@ -257,7 +257,8 @@ async function readAll(zcql, academyId, academy) {
   const rosterByClass = {};
   enrols.filter(alive).forEach((e) => {
     const k = sid(e.ClassId);
-    (rosterByClass[k] = rosterByClass[k] || []).push(sid(e.PlayerId));
+    const list = rosterByClass[k] = rosterByClass[k] || [], pid = sid(e.PlayerId);
+    if (!list.includes(pid)) list.push(pid);
   });
 
   const winsByReq = {};
@@ -292,7 +293,8 @@ async function readAll(zcql, academyId, academy) {
     requests: reqs.filter((r) => (r.Status || 'waiting') !== 'cancelled').map((r) => {
       const placed = num(r.PlacedCount);
       return {
-        id: sid(r.ROWID), name: r.PlayerName, level: num(r.Level), venueId: sid(r.ClubId),
+        id: sid(r.ROWID), name: r.PlayerName, playerId: r.PlayerId ? sid(r.PlayerId) : null,
+        level: num(r.Level), venueId: sid(r.ClubId),
         sessions: num(r.SessionsPerWeek),
         placed: Array.from({ length: placed }, () => 'placed'),
         windows: winsByReq[sid(r.ROWID)] || []
@@ -358,7 +360,7 @@ function toRow(collection, o, academyId) {
                Status: 'active' };
     case 'requests': {
       const placed = (o.placed || []).length;
-      return { AcademyId: academyId, PlayerName: o.name, Level: num(o.level), ClubId: o.venueId,
+      return { AcademyId: academyId, PlayerName: o.name, PlayerId: o.playerId || null, Level: num(o.level), ClubId: o.venueId,
                SessionsPerWeek: num(o.sessions), PlacedCount: placed,
                Status: placed >= num(o.sessions) ? 'placed' : 'waiting' };
     }
@@ -367,15 +369,65 @@ function toRow(collection, o, academyId) {
   }
 }
 
+/* A refusal with a reason: the handler answers `status` and `code`, which the
+   planner turns into a sentence in the person's language. */
+function refuse(status, code, message) {
+  return Object.assign(new Error(message), { status, code });
+}
+
+/* What the Data Store cannot check for us: every record needs its essentials,
+   and may only point at rows of this academy that still exist. */
+const REFS = { venueId: ['Clubs', 'club'], coachId: ['Coaches', 'coach'], playerId: ['Players', 'player'] };
+async function assertRefs(zcql, academyId, refs) {
+  await Promise.all(refs.map(async ([kind, id]) => {
+    const [table, word] = REFS[kind];
+    const rows = !/^\d+$/.test(String(id || '')) ? [] : await query(zcql,
+      `SELECT ${table}.ROWID, ${table}.Status FROM ${table}
+       WHERE ${table}.ROWID = ${sid(id)} AND ${table}.AcademyId = ${num(academyId)}`);
+    if (!rows.length || (rows[0].Status && rows[0].Status !== 'active')) {
+      throw refuse(400, 'bad-reference', `That ${word} is not in this academy.`);
+    }
+  }));
+}
+const isNumber = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+function assertComplete(collection, o) {
+  const bad = (why) => { throw refuse(400, 'bad-record', why); };
+  if (collection !== 'classes' && !String(o.name || '').trim()) bad('A name is required.');
+  if (['players', 'classes', 'requests'].includes(collection) && !isNumber(o.level)) bad('The level must be a number.');
+  if (collection === 'classes') {
+    if (!isNumber(o.day) || ![0, 1, 2, 3, 4, 5, 6].includes(Number(o.day))) bad('Pick a day of the week.');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(o.start || ''))) bad('Check the start time.');
+    if (!(Number(o.duration) > 0)) bad('Check the length.');
+  }
+}
+
 /* A row is only ever touched after proving it belongs to the caller's academy.
    Without this, a guessed ROWID would be enough to edit another tenant. */
 async function assertOwned(zcql, table, rowId, academyId) {
   const rows = await query(zcql,
     `SELECT ${table}.ROWID FROM ${table} WHERE ${table}.ROWID = ${num(rowId)} AND ${table}.AcademyId = ${num(academyId)}`);
-  if (!rows.length) throw new Error('Not found in this academy');
+  if (!rows.length) throw refuse(404, 'gone', 'Not found in this academy');
 }
 
-async function saveRecord(app, zcql, academyId, academy, collection, record) {
+/* A class as stored now, whole, for merging a save into it. */
+async function storedClass(zcql, academyId, id) {
+  const [rows, roster] = await Promise.all([
+    query(zcql, `SELECT Classes.ROWID, Classes.ClubId, Classes.CoachId, Classes.FieldNumber, Classes.DayOfWeek,
+                        Classes.StartTime, Classes.DurationMinutes, Classes.Level, Classes.Capacity
+                 FROM Classes WHERE Classes.ROWID = ${num(id)} AND Classes.AcademyId = ${num(academyId)}`),
+    enrollments(zcql, academyId, id)
+  ]);
+  if (!rows.length) throw refuse(404, 'gone', 'Not found in this academy');
+  const k = rows[0], opt = (v) => (v === null || v === undefined || v === '' ? null : num(v));
+  return { venueId: sid(k.ClubId), coachId: sid(k.CoachId), field: opt(k.FieldNumber), day: num(k.DayOfWeek),
+           start: String(k.StartTime).slice(0, 5), duration: num(k.DurationMinutes), level: num(k.Level),
+           capacity: opt(k.Capacity), playerIds: roster.map((e) => e.playerId) };
+}
+
+/* `base` is the class as the person saving it had it on screen: see
+   S.mergeClass. Returns what was actually stored, and whether somebody else
+   had changed the class in the meantime. */
+async function saveRecord(app, zcql, academyId, academy, collection, record, base) {
   const table = TABLES[collection];
   if (!table) throw new Error(`Unknown collection: ${collection}`);
   const ds = app.datastore().table(table);
@@ -385,9 +437,37 @@ async function saveRecord(app, zcql, academyId, academy, collection, record) {
     const existing = await query(zcql,
       `SELECT Clubs.ROWID FROM Clubs WHERE Clubs.AcademyId = ${num(academyId)} AND Clubs.Status = 'active'`);
     if (existing.length >= academy.maxClubs) {
-      const err = new Error(`This academy's plan includes ${academy.maxClubs} club(s).`);
-      err.code = 'LIMIT';
-      throw err;
+      throw refuse(409, 'LIMIT', `This academy's plan includes ${academy.maxClubs} club(s).`);
+    }
+  }
+
+  let added = [], removed = [], others = false;
+  if (collection === 'classes') {
+    const stored = isNew ? { playerIds: [] } : await storedClass(zcql, academyId, record.id);
+    const m = S.mergeClass(stored, record, isNew ? null : base);
+    record = Object.assign({}, record, m.record);
+    added = m.added; removed = m.removed; others = m.others;
+    assertComplete(collection, record);
+    /* only a save that adds someone can be refused for lack of seats: an
+       overfull class must still be possible to edit and to empty */
+    if (added.length && record.playerIds.length > capacityOf(record, academy)) {
+      throw refuse(409, 'class-full', 'Class is full.');
+    }
+    const refs = added.map((p) => ['playerId', p]);
+    ['venueId', 'coachId'].forEach((f) => { if (sid(record[f]) !== stored[f]) refs.push([f, record[f]]); });
+    await assertRefs(zcql, academyId, refs);
+  } else {
+    assertComplete(collection, record);
+    if (!isNew) await assertOwned(zcql, table, record.id, academyId);
+    if (collection === 'coaches') await assertRefs(zcql, academyId, Array.from(new Set((record.venueIds || []).map(sid))).map((v) => ['venueId', v]));
+    if (collection === 'requests') {
+      await assertRefs(zcql, academyId, [['venueId', record.venueId]]);
+      /* who the request is about; a player deleted since is simply unlinked */
+      const known = record.playerId && await assertRefs(zcql, academyId, [['playerId', record.playerId]]).then(() => true, (e) => {
+        if (e.code === 'bad-reference') return false;
+        throw e;
+      });
+      record = Object.assign({}, record, { playerId: known ? sid(record.playerId) : null });
     }
   }
 
@@ -397,33 +477,58 @@ async function saveRecord(app, zcql, academyId, academy, collection, record) {
     const created = await ds.insertRow(row);
     id = sid(created && (created.ROWID || created.rowid));
   } else {
-    await assertOwned(zcql, table, record.id, academyId);
     await ds.updateRow(Object.assign({ ROWID: record.id }, row));
     id = sid(record.id);
   }
 
-  if (collection === 'classes') await syncEnrollments(app, zcql, academyId, id, record.playerIds || []);
+  if (collection === 'classes') {
+    await syncEnrollments(app, zcql, academyId, id, added, removed, capacityOf(record, academy));
+  }
   if (collection === 'coaches') await syncClubCoaches(app, zcql, academyId, id, record.venueIds || []);
   if (collection === 'requests') await syncWindows(app, zcql, academyId, id, record.windows || []);
-  return id;
+  return { id, record, others };
 }
 
-async function syncEnrollments(app, zcql, academyId, classId, want) {
-  const ds = app.datastore().table('ClassEnrollments');
+/* The live seats of one class, oldest first. */
+async function enrollments(zcql, academyId, classId) {
   const rows = await query(zcql,
     `SELECT ClassEnrollments.ROWID, ClassEnrollments.PlayerId, ClassEnrollments.Status
      FROM ClassEnrollments WHERE ClassEnrollments.ClassId = ${num(classId)}
        AND ClassEnrollments.AcademyId = ${num(academyId)}`);
-  const liveRows = rows.filter((r) => !r.Status || r.Status === 'active');
-  const have = liveRows.map((r) => sid(r.PlayerId));
-  const wanted = want.map(sid);
+  return rows.filter((r) => !r.Status || r.Status === 'active')
+    .map((r) => ({ id: sid(r.ROWID), playerId: sid(r.PlayerId) }))
+    .sort((a, b) => a.id.length - b.id.length || (a.id < b.id ? -1 : 1));
+}
+/* Deleting rows another request may be deleting at the same moment. */
+async function dropRows(app, table, ids) {
+  for (const id of ids) {
+    await app.datastore().table(table).deleteRow(id)
+      .catch((e) => console.error('row already gone from', table, '-', e && e.message));
+  }
+}
 
-  const remove = liveRows.filter((r) => !wanted.includes(sid(r.PlayerId))).map((r) => sid(r.ROWID));
-  if (remove.length) await ds.deleteRows(remove);
+/* The Data Store cannot promise "one live seat per player, never more seats
+   than the class has", so it is checked again after writing. Two requests at
+   the same moment both see the result: a doubled seat is reduced to the oldest
+   one, and whoever took the class past its size gives their seat back. */
+async function syncEnrollments(app, zcql, academyId, classId, added, removed, capacity) {
+  const ds = app.datastore().table('ClassEnrollments');
+  const before = await enrollments(zcql, academyId, classId);
+  /* only who this save took out: anyone else a colleague may have just added */
+  const have = before.map((r) => r.playerId);
+  await dropRows(app, 'ClassEnrollments', before.filter((r) => removed.includes(r.playerId)).map((r) => r.id));
+  const add = added.filter((p) => !have.includes(p));
+  if (!add.length) return;
+  await ds.insertRows(add.map((pid) => ({ AcademyId: academyId, ClassId: classId, PlayerId: pid, Status: 'active' })));
 
-  const add = wanted.filter((p) => !have.includes(p))
-    .map((pid) => ({ AcademyId: academyId, ClassId: classId, PlayerId: pid, Status: 'active' }));
-  if (add.length) await ds.insertRows(add);
+  const after = await enrollments(zcql, academyId, classId);
+  const first = after.filter((r, i) => after.findIndex((x) => x.playerId === r.playerId) === i);
+  await dropRows(app, 'ClassEnrollments', after.filter((r) => !first.includes(r)).map((r) => r.id));
+  if (first.length > capacity) {
+    await dropRows(app, 'ClassEnrollments', after.filter((r) => add.includes(r.playerId)).map((r) => r.id));
+    await bumpRevision(app, academyId);
+    throw refuse(409, 'class-full', 'Class is full.');
+  }
 }
 
 async function syncClubCoaches(app, zcql, academyId, coachId, want) {
@@ -453,7 +558,14 @@ async function syncWindows(app, zcql, academyId, requestId, windows) {
   if (add.length) await ds.insertRows(add);
 }
 
-async function deleteRecord(app, zcql, academyId, collection, id) {
+/* The academy cancelled the session a make-up was booked into: it is owed
+   again, with time to use it. */
+async function oweAgain(app, m, today, rules) {
+  await app.datastore().table('Makeups').updateRow({ ROWID: sid(m.ROWID), Status: 'open', ToClassId: null, ToDate: null,
+    ExpiresOn: S.renewExpiry(m.ExpiresOn, m.ToDate, today, rules) });
+}
+
+async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   const table = TABLES[collection];
   if (!table) throw new Error(`Unknown collection: ${collection}`);
   await assertOwned(zcql, table, id, academyId);
@@ -477,13 +589,14 @@ async function deleteRecord(app, zcql, academyId, collection, id) {
     }
   }
   if (collection === 'classes') {
-    /* make-ups booked into a class that no longer exists are owed again, and
-       closures that named only this class have nothing left to close */
+    /* make-ups still to happen in a class that no longer exists are owed again
+       (one already used stays used), and closures that named only this class
+       have nothing left to close */
+    const today = S.todayIn(academy.timezone);
     const booked = await query(zcql,
-      `SELECT Makeups.ROWID FROM Makeups WHERE Makeups.ToClassId = ${num(id)} AND Makeups.AcademyId = ${num(academyId)}`);
-    for (const m of booked) {
-      await app.datastore().table('Makeups').updateRow({ ROWID: sid(m.ROWID), Status: 'open', ToClassId: null, ToDate: null });
-    }
+      `SELECT Makeups.ROWID, Makeups.ToDate, Makeups.ExpiresOn FROM Makeups
+       WHERE Makeups.ToClassId = ${num(id)} AND Makeups.AcademyId = ${num(academyId)}`);
+    for (const m of booked.filter((x) => num(x.ToDate) >= today)) await oweAgain(app, m, today, academy.rules);
     const closed = await query(zcql,
       `SELECT Closures.ROWID FROM Closures WHERE Closures.ClassId = ${num(id)} AND Closures.AcademyId = ${num(academyId)}`);
     if (closed.length) await app.datastore().table('Closures').deleteRows(closed.map((r) => sid(r.ROWID)));
@@ -678,7 +791,7 @@ async function loadClass(zcql, academyId, classId) {
   return { id: sid(k.ROWID), venueId: sid(k.ClubId), coachId: sid(k.CoachId), day: num(k.DayOfWeek),
            start: String(k.StartTime).slice(0, 5), level: num(k.Level),
            capacity: k.Capacity === null || k.Capacity === undefined || k.Capacity === '' ? null : num(k.Capacity),
-           playerIds: roster.filter((e) => !e.Status || e.Status === 'active').map((e) => sid(e.PlayerId)) };
+           playerIds: Array.from(new Set(roster.filter((e) => !e.Status || e.Status === 'active').map((e) => sid(e.PlayerId)))) };
 }
 async function allClasses(zcql, academyId) {
   const [rows, roster] = await Promise.all([
@@ -762,7 +875,12 @@ function mapNote(n, me) {
            author: n.AuthorName || n.AuthorEmail || '', mine: !!(me.email && n.AuthorEmail === me.email) };
 }
 async function insertMany(app, table, rows) {
-  for (let i = 0; i < rows.length; i += 100) await app.datastore().table(table).insertRows(rows.slice(i, i + 100));
+  const ids = [];
+  for (let i = 0; i < rows.length; i += 100) {
+    const made = await app.datastore().table(table).insertRows(rows.slice(i, i + 100));
+    (Array.isArray(made) ? made : []).forEach((r) => ids.push(sid(r && (r.ROWID || r.rowid))));
+  }
+  return ids;
 }
 
 /* ─────────── routing ─────────── */
@@ -1085,8 +1203,10 @@ async function handler(req, res) {
           return send(409, { error: 'email-taken', message: 'Another coach in this academy already uses that email.' });
         }
       }
-      const id = await saveRecord(app, zcql, me.academyId, academy, body.collection, rec);
-      await audit(app, me, me.academyId, creating ? 'create' : 'update', body.collection, id, describe(body.collection, rec));
+      const base = body.base && typeof body.base === 'object' ? body.base : null;
+      const saved = await saveRecord(app, zcql, me.academyId, academy, body.collection, rec, base);
+      const id = saved.id;
+      await audit(app, me, me.academyId, creating ? 'create' : 'update', body.collection, id, describe(body.collection, saved.record));
       if (consentChange) await audit(app, me, me.academyId, 'consent', 'players', id, `${rec.name || ''} · ${consentChange}`);
       /* levels are opinions that change: keep every change, not just the last */
       if (body.collection === 'players') {
@@ -1096,13 +1216,14 @@ async function handler(req, res) {
             null, null, S.todayIn(academy.timezone)).catch((e) => console.error('level history failed:', e && e.message));
         }
       }
-      return send(200, { id });
+      /* `others`: a colleague changed this class too, so the planner reloads */
+      return send(200, saved.others ? { id, others: true } : { id });
     }
 
     if (path === 'delete') {
       if (!canWrite(me)) return send(403, READ_ONLY);
       const was = TABLES[body.collection] ? await describeStored(zcql, body.collection, body.id) : '';
-      await deleteRecord(app, zcql, me.academyId, body.collection, body.id);
+      await deleteRecord(app, zcql, me.academyId, academy, body.collection, body.id);
       await audit(app, me, me.academyId, 'delete', body.collection, body.id, was);
       return send(200, { ok: true });
     }
@@ -1188,14 +1309,12 @@ async function handler(req, res) {
       const touched = new Set(classes.map((k) => k.id));
       const existing = await query(zcql,
         `SELECT Makeups.ROWID, Makeups.PlayerId, Makeups.FromClassId, Makeups.FromDate, Makeups.Status,
-                Makeups.ToClassId, Makeups.ToDate FROM Makeups
+                Makeups.ToClassId, Makeups.ToDate, Makeups.ExpiresOn FROM Makeups
          WHERE Makeups.AcademyId = ${num(me.academyId)} AND Makeups.FromDate >= ${S.addDays(from, -366)}`);
       /* make-ups that were going to happen in a session that is now closed */
       const bumped = existing.filter((m) => m.Status === 'booked' && touched.has(sid(m.ToClassId)) &&
         num(m.ToDate) >= from && num(m.ToDate) <= to);
-      for (const m of bumped) {
-        await app.datastore().table('Makeups').updateRow({ ROWID: sid(m.ROWID), Status: 'open', ToClassId: null, ToDate: null });
-      }
+      for (const m of bumped) await oweAgain(app, m, S.todayIn(academy.timezone), academy.rules);
       let owed = [];
       if (owes) {
         owed = S.planClosureCredits({
@@ -1253,6 +1372,14 @@ async function handler(req, res) {
         return send(409, { error: 'full', message: 'No seat left in that session.' });
       }
       await app.datastore().table('Makeups').updateRow({ ROWID: sid(m.ROWID), Status: 'booked', ToClassId: cls.id, ToDate: n });
+      /* two people may have taken the last seat at the same moment: look again
+         and, if the session is now over its size, give this one back */
+      const [clsNow, sessNow] = await Promise.all([loadClass(zcql, me.academyId, cls.id), sessionRows(zcql, me.academyId, cls.id, n)]);
+      if (!clsNow || S.seatsLeft(clsNow, n, capacityOf(clsNow, academy), sessNow.attendance, sessNow.guests) < 0) {
+        await app.datastore().table('Makeups').updateRow({ ROWID: sid(m.ROWID), Status: 'open', ToClassId: null, ToDate: null });
+        await bumpRevision(app, me.academyId);
+        return send(409, { error: 'full', message: 'No seat left in that session.' });
+      }
       await audit(app, me, me.academyId, 'makeup', 'makeups', m.ROWID, `booked into ${sessionLabel(cls, n)}`);
       return send(200, { ok: true });
     }
@@ -1367,15 +1494,29 @@ async function handler(req, res) {
         players: data.players, classes: data.classes, period, rules: academy.rules,
         existing: have.map((c) => ({ playerId: sid(c.PlayerId), period, monthly: c.Kind !== 'other' }))
       });
-      await insertMany(app, 'Charges', plan.create.map((c) => ({
+      const ids = await insertMany(app, 'Charges', plan.create.map((c) => ({
         AcademyId: me.academyId, PlayerId: c.playerId, PlayerName: String(c.playerName || '').slice(0, 255),
         Period: period, Kind: 'monthly', Description: c.weekly ? `${c.weekly}x/week` : '',
         Amount: c.amount, Status: 'due', DueOn: c.dueOn })));
-      const total = F.money(plan.create.reduce((a, c) => a + c.amount, 0));
+      /* someone else may have created the same month at the same moment: keep
+         one fee per player, the same one whichever request looks */
+      let made = plan.create;
+      if (plan.create.length) {
+        const rows = (await query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind, Charges.Status FROM Charges
+                                         WHERE Charges.AcademyId = ${num(me.academyId)} AND Charges.Period = ${period}`))
+          .map((c) => ({ id: sid(c.ROWID), playerId: sid(c.PlayerId), monthly: c.Kind !== 'other', status: c.Status }));
+        const extra = F.extraMonthly(rows);
+        if (extra.length) {
+          await dropRows(app, 'Charges', extra);
+          const mine = new Set(ids), kept = new Set(rows.filter((c) => mine.has(c.id) && !extra.includes(c.id)).map((c) => c.playerId));
+          made = plan.create.filter((c) => kept.has(c.playerId));
+        }
+      }
+      const total = F.money(made.reduce((a, c) => a + c.amount, 0));
       await audit(app, me, me.academyId, 'fees', 'charges', null,
-        `${F.pstr(period)} · ${plan.create.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
+        `${F.pstr(period)} · ${made.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
         (plan.unpriced.length ? ` · ${plan.unpriced.length} without a price` : ''));
-      return send(200, { created: plan.create.length, total, already: plan.already, unpriced: plan.unpriced, free: plan.free });
+      return send(200, { created: made.length, total, already: plan.already + plan.create.length - made.length, unpriced: plan.unpriced, free: plan.free });
     }
 
     /* A one-off charge (tournament, racket, private lesson), or editing the
@@ -1448,7 +1589,8 @@ async function handler(req, res) {
     return send(404, { error: `Unknown path: ${path}` });
   } catch (error) {
     console.error('api error on path', path, '-', error && error.message, error && error.stack);
-    const status = error && error.code === 'LIMIT' ? 409 : 500;
+    const status = (error && error.status) || 500;
+    if (error && error.status && error.code !== 'LIMIT') return send(status, { error: error.code, message: error.message });
     send(status, { error: (error && error.message) || 'Unexpected error' });
   }
 }

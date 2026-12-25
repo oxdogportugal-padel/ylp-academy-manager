@@ -75,6 +75,23 @@ when it turns off; anything the browser sends for them is ignored. A player
 marked under 18 cannot be saved without a guardian name and contact. Guardian
 details never go into `AuditLog` summaries.
 
+**Two people save at once.** A class save carries `base` (the class as that
+person had it on screen) and `mergeClass` applies only the difference, so never
+edit a class in `S.classes` in place before `put`: clone it, or pass the
+original as `base`. The Data Store has no transactions or composite uniqueness,
+so seats, monthly fees and make-up bookings are checked again after writing
+(`syncEnrollments`, `extraMonthly`, `makeup/book`): keep one row per player,
+give back whatever went over. A new write with a limit needs the same.
+
+**The function checks what it stores.** `assertComplete` and `assertRefs` refuse
+records without their essentials or pointing at another academy's rows; throw
+`refuse(status, code, message)` and give the code a sentence in `REFUSAL` in
+the planner. `put()` resolves to `null` when a save did not happen: anything
+that chains saves must stop there, never report success.
+
+**Names are not identities.** Two players can share one. Use `whoIs()` before
+matching a name to a player, and `Requests.PlayerId` once it is known.
+
 **Every change is audited.** `save`, `delete`, `academy` and every `admin/*`
 write call `audit()`, which writes `AuditLog` and never blocks the change if
 the log write fails. A new write path gets an `audit()` call too. `audit()`

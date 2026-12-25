@@ -97,6 +97,22 @@ function planMonth({ players, classes, period, existing, rules }) {
   return out;
 }
 
+/* Two people creating the same month at the same moment can each write a fee
+   for the same player. Which extra rows go: every monthly charge of a player
+   beyond one. The one kept is the same whoever asks — a paid or waived one
+   first, then the oldest — so both requests agree. `rows` are one month's
+   charges: {id, playerId, monthly, status}. */
+function extraMonthly(rows) {
+  const by = {}, out = [];
+  (rows || []).filter((c) => c.monthly).forEach((c) => { (by[c.playerId] = by[c.playerId] || []).push(c); });
+  const older = (a, b) => String(a.id).length - String(b.id).length || (String(a.id) < String(b.id) ? -1 : 1);
+  Object.keys(by).forEach((p) => {
+    const sorted = by[p].sort((a, b) => (a.status === 'due') - (b.status === 'due') || older(a, b));
+    sorted.slice(1).filter((c) => c.status === 'due').forEach((c) => out.push(c.id));
+  });
+  return out;
+}
+
 /* A status change, checked. Paying needs a method and a day; anything else
    clears them. Returns null when the request does not make sense. */
 function statusChange(status, method, paidOn, today) {
@@ -112,5 +128,5 @@ function isOverdue(charge, today) { return charge.status === 'due' && charge.due
 
 module.exports = {
   FEE_DEFAULTS, CURRENCIES, STATUSES, METHODS, money, feeRules, pint, pstr, periodOf, addMonths, dueDate,
-  weeklyCount, feeFor, planMonth, statusChange, isOverdue
+  weeklyCount, feeFor, planMonth, extraMonthly, statusChange, isOverdue
 };

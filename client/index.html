@@ -1145,6 +1145,15 @@ var I18N={
   "Moved back to {day} {time}.":"Reposta: {day}, {time}.",
   "Add":"Adicionar",
   "No player within {n} level of this class. Create one in Manage → Players.":"Nenhum jogador a {n} nível desta aula. Crie um em Gerir → Jogadores.",
+  "Someone else has already deleted that.":"Outra pessoa já eliminou isso.",
+  "Something this refers to has been deleted. Check it and save again.":"Algo a que isto se refere foi eliminado. Verifique e guarde de novo.",
+  "Something is missing or not valid. Check it and save again.":"Falta algo ou não é válido. Verifique e guarde de novo.",
+  "Not everyone was added":"Nem todos foram adicionados",
+  "{n} of {total} were saved. Paste the same list again: the ones already saved are skipped.":"Guardados: {n} de {total}. Cole a mesma lista outra vez: os que já estão guardados são ignorados.",
+  "Is this the same person?":"É a mesma pessoa?",
+  "You already have a player called {name}.":"Já tem um jogador com o nome {name}.",
+  "Same person":"Mesma pessoa",
+  "Someone else: add a new player":"Outra pessoa: adicionar novo",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1817,6 +1826,15 @@ var I18N={
   "Moved back to {day} {time}.":"Devuelta a {day}, {time}.",
   "Add":"Añadir",
   "No player within {n} level of this class. Create one in Manage → Players.":"Ningún jugador a {n} nivel de esta clase. Crea uno en Gestionar → Jugadores.",
+  "Someone else has already deleted that.":"Otra persona ya lo ha eliminado.",
+  "Something this refers to has been deleted. Check it and save again.":"Algo a lo que esto se refiere se ha eliminado. Revíselo y guarde de nuevo.",
+  "Something is missing or not valid. Check it and save again.":"Falta algo o no es válido. Revíselo y guarde de nuevo.",
+  "Not everyone was added":"No se añadieron todos",
+  "{n} of {total} were saved. Paste the same list again: the ones already saved are skipped.":"Guardados: {n} de {total}. Pegue la misma lista otra vez: los ya guardados se omiten.",
+  "Is this the same person?":"¿Es la misma persona?",
+  "You already have a player called {name}.":"Ya tiene un jugador con el nombre {name}.",
+  "Same person":"Misma persona",
+  "Someone else: add a new player":"Otra persona: añadir nuevo",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2489,6 +2507,15 @@ var I18N={
   "Moved back to {day} {time}.":"Remis : {day}, {time}.",
   "Add":"Ajouter",
   "No player within {n} level of this class. Create one in Manage → Players.":"Aucun joueur à {n} niveau de ce cours. Créez-en un dans Gérer → Joueurs.",
+  "Someone else has already deleted that.":"Quelqu’un d’autre l’a déjà supprimé.",
+  "Something this refers to has been deleted. Check it and save again.":"Un élément lié a été supprimé. Vérifiez et enregistrez à nouveau.",
+  "Something is missing or not valid. Check it and save again.":"Il manque quelque chose ou ce n’est pas valide. Vérifiez et enregistrez à nouveau.",
+  "Not everyone was added":"Tout le monde n’a pas été ajouté",
+  "{n} of {total} were saved. Paste the same list again: the ones already saved are skipped.":"Enregistrés : {n} sur {total}. Collez à nouveau la même liste : ceux déjà enregistrés sont ignorés.",
+  "Is this the same person?":"Est-ce la même personne ?",
+  "You already have a player called {name}.":"Vous avez déjà un joueur nommé {name}.",
+  "Same person":"Même personne",
+  "Someone else: add a new player":"Une autre personne : ajouter",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3075,22 +3102,31 @@ function refresh(){
 /* ── write ──
    The server assigns ids, so a create must finish before anything references
    it; every one of these returns a promise and the callers that chain creates
-   await them. */
+   await them.
+   A save that did not happen resolves to null, so the callers that chain can
+   stop instead of carrying on as if it had. */
 function isNew(id){ return !id || !/^\d+$/.test(String(id)); }
 
-function put(coll,obj){
+/* `base` is the class as it was before this change: the server applies only
+   the difference, so what a colleague changed meanwhile is kept. Without one
+   it is the copy on screen, which obj replaces (never edit that in place). */
+function put(coll,obj,base){
   var list=S[coll],i=-1;
   for(var k=0;k<list.length;k++) if(list[k].id===obj.id) i=k;
+  if(coll==="classes"&&!isNew(obj.id)) base=clone(base||(i>=0?list[i]:obj)); else base=null;
   if(i>=0) list[i]=obj; else list.push(obj);
   render();
-  if(!sdk){ banner(t("Not connected, so nothing can be saved.")); return Promise.resolve(obj); }
-  return api("save",{collection:coll,record:obj}).then(function(r){
+  if(!sdk){ banner(t("Not connected, so nothing can be saved.")); return Promise.resolve(null); }
+  return api("save",Object.assign({collection:coll,record:obj},base?{base:base}:{})).then(function(r){
     if(r && r.id){ obj.id=sid(r.id); render(); }
+    if(r && r.others) return loadAll().catch(function(){}).then(function(){ return obj; });
     return obj;
   }).catch(function(e){
     /* The optimistic row is a lie once the write is refused, so resync first —
-       then raise the banner, because a successful load clears it. */
-    return loadAll().catch(function(){}).then(function(){ failed("save",e); return obj; });
+       then raise the banner, because a successful load clears it. A refusal
+       with a known reason is a message, not a broken save. */
+    var why=e&&e.status>=400&&e.status<500&&REFUSAL[e.code];
+    return loadAll().catch(function(){}).then(function(){ if(why) toast(t(why)); else failed("save",e); return null; });
   });
 }
 
@@ -3479,7 +3515,8 @@ function toast(msg,undoFn){
 
 /* ─────────── modal ─────────── */
 var modalSave=null;
-function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;DETAIL=null;CARD=null;MSG=null;onbSync();}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";modalSave=null;MOVE=null;DETAIL=null;CARD=null;MSG=null;onbSync();
+  if(WHO){ var w=WHO; WHO=null; w(null); } }
 function openModal(title,bodyHtml,footHtml,onSave){
   modalSave=onSave||null;
   document.getElementById("modalRoot").innerHTML=
@@ -3698,9 +3735,8 @@ function playerForm(p){
 A.delPlayer=function(id){
   var p=byId(S.players,id);
   confirmBox(t("Delete {name}?",{name:p.name}),t("They will be removed from every class."),function(){
-    S.classes.forEach(function(c){
-      if((c.playerIds||[]).indexOf(id)>=0){ c.playerIds=c.playerIds.filter(function(x){return x!==id;}); put("classes",c); }
-    });
+    /* the server frees their seats; here it only has to look that way */
+    S.classes.forEach(function(c){ c.playerIds=(c.playerIds||[]).filter(function(x){return x!==id;}); });
     drop("players",id); closeModal();
   });
 };
@@ -3736,7 +3772,7 @@ function classForm(k){
         box.innerHTML='<div class="note bad mt">⚠ '+bad.map(esc).join("<br>")+'<br><br>'+t("Press Save again to schedule it anyway.")+'</div>';
         return;
       }
-      put("classes",next); UI.venueId=next.venueId; closeModal();
+      put("classes",next,byId(S.classes,k.id)?k:null); UI.venueId=next.venueId; closeModal();
     });
 }
 A.delClass=function(id){
@@ -3859,8 +3895,10 @@ A.moveTo=function(id,el){
 };
 /* Shared by the picker and by dragging on the week grid. */
 function rescheduleTo(k,from){
-  put("classes",k);
-  UI.day=k.day; render();
+  UI.day=k.day;
+  put("classes",k).then(function(ok){ if(ok) movedToast(k,from); });
+}
+function movedToast(k,from){
   toast(t("Moved to {day} {time}.",{day:DAYF[k.day],time:k.start}),function(){
     var back=clone(byId(S.classes,k.id)); if(!back) return;
     back.day=from.day; back.start=from.start;
@@ -3920,21 +3958,21 @@ function requestForm(q){
 A.delRequest=function(id){ drop("requests",id); };
 
 /* place a player */
-var PP={name:"",level:null,venueId:null,sessions:1,days:["1","3"],from:"18:00",to:"21:00",results:null,booked:[]};
+var PP={name:"",level:null,venueId:null,sessions:1,days:["1","3"],from:"18:00",to:"21:00",results:null,booked:[],playerId:null};
 A.ppSearch=function(){
   PP.name=mval("ppName").trim(); PP.level=mnum("ppLevel"); PP.venueId=mval("ppVenue");
   PP.sessions=+mval("ppSessions"); PP.days=mchecked("ppDays"); PP.from=mval("ppFrom"); PP.to=mval("ppTo");
   if(!PP.name){toast(t("Who is joining?"));return;}
   if(!PP.days.length){toast(t("Pick at least one day."));return;}
-  PP.booked=[];
+  PP.booked=[]; PP.playerId=null;
   PP.results=rank({level:PP.level,venueId:PP.venueId,windows:PP.days.map(function(d){return {day:+d,from:PP.from,to:PP.to};})});
   render();
 };
 A.ppReset=function(){ PP.results=null; PP.booked=[]; render(); };
-A.ppWait=function(){
-  put("requests",{id:uid("r"),name:PP.name,level:PP.level,venueId:PP.venueId,sessions:PP.sessions,
+A.ppWait=async function(){
+  if(!await put("requests",{id:uid("r"),name:PP.name,playerId:PP.playerId,level:PP.level,venueId:PP.venueId,sessions:PP.sessions,
     windows:PP.days.map(function(d){return {day:+d,from:PP.from,to:PP.to};}),
-    placed:PP.booked.map(function(){return "booked";})});
+    placed:PP.booked.map(function(){return "booked";})})) return;
   toast(t("Added to the waiting list.")); PP.results=null; PP.booked=[]; UI.view="waitlist"; render();
 };
 
@@ -3944,7 +3982,8 @@ function hasRealData(){ return !!(S.venues.length||S.coaches.length||S.players.l
 A.loadDemo=function(){
   if(hasRealData()){ toast(t("Sample data only goes into an empty academy.")); return; }
   confirmBox(t("Load sample data?"),t("This adds a club, coaches, players and a week of classes so you can see the shape of it. Invented names only."),function(){
-    seedDemo(); closeModal(); toast(t("Sample week loaded."));
+    closeModal();
+    seedDemo().then(function(){ toast(t("Sample week loaded.")); },function(){});
   });
 };
 
@@ -4002,11 +4041,16 @@ A.importPlayers=function(){
       if(!p.rows.length){ toast(t("No players to add.")); return; }
       closeModal();
       toast(t("Adding {n} player(s)…",{n:p.rows.length}));
-      for(var i=0;i<p.rows.length;i++)
-        await put("players",{id:uid("p"),name:p.rows[i].name,level:p.rows[i].level,contact:"",notes:""});
+      var done=0;
+      for(var i=0;i<p.rows.length;i++){
+        if(!await put("players",{id:uid("p"),name:p.rows[i].name,level:p.rows[i].level,contact:"",notes:""})) break;
+        done++;
+      }
       /* during the guided setup the guide decides where to go next */
       if(!ONB){ UI.view="manage"; UI.sub="players"; } render();
-      toast(t("{n} player(s) added.",{n:p.rows.length}));
+      if(done===p.rows.length) toast(t("{n} player(s) added.",{n:done}));
+      else openModal(t("Not everyone was added"),'<div class="note warn">'+t("{n} of {total} were saved. Paste the same list again: the ones already saved are skipped.",{n:done,total:p.rows.length})+'</div>',
+        '<button class="btn primary" data-act="closeModal">'+t("Close")+'</button>',null);
     });
 };
 
@@ -4044,24 +4088,25 @@ function confirmBox(title,msg,onYes){
 
 /* Creates now get their id from the server, so anything that references a
    freshly created row has to await it. */
+function must(coll,obj){ return put(coll,obj).then(function(r){ if(!r) throw new Error("not saved"); return r; }); }
 async function seedDemo(){
   /* Keep whatever rules the academy already set — the sample week is data, not a reset. */
   await saveAcademy({name:S.academy.name||"Sunrise Padel Academy",rules:clone(rules())});
-  var v1=await put("venues",{id:uid("v"),name:"Riverside Courts",courts:3});
-  var v2=await put("venues",{id:uid("v"),name:"North Club",courts:2});
+  var v1=await must("venues",{id:uid("v"),name:"Riverside Courts",courts:3});
+  var v2=await must("venues",{id:uid("v"),name:"North Club",courts:2});
   UI.venueId=v1.id;
 
   var coachSpec=[["Alex Reed",3,[v1.id,v2.id]],["Nina Hart",2,[v1.id]],["Sam Okoro",1,[v1.id,v2.id]]];
   var co=[];
   for(var i=0;i<coachSpec.length;i++){
-    co.push(await put("coaches",{id:uid("co"),name:coachSpec[i][0],certLevel:coachSpec[i][1],venueIds:coachSpec[i][2]}));
+    co.push(await must("coaches",{id:uid("co"),name:coachSpec[i][0],certLevel:coachSpec[i][1],venueIds:coachSpec[i][2]}));
   }
 
   var names=["A. Silva","B. Costa","C. Duarte","D. Melo","E. Faria","F. Nunes","G. Pinto","H. Cruz","I. Martins","J. Neves","K. Lopes","L. Barros"];
   var lvls=[1,1,3,3,3,5,5,6,6,7,2,4];
   var ps=[];
   for(var j=0;j<names.length;j++){
-    ps.push(await put("players",{id:uid("p"),name:names[j],level:lvls[j],contact:"",notes:""}));
+    ps.push(await must("players",{id:uid("p"),name:names[j],level:lvls[j],contact:"",notes:""}));
   }
   var P=function(n){return ps[n].id;};
 
@@ -4078,7 +4123,7 @@ async function seedDemo(){
   ];
   for(var k=0;k<classSpec.length;k++){
     var c=classSpec[k];
-    await put("classes",{id:uid("k"),venueId:c[0],coachId:c[1],day:c[2],start:c[3],
+    await must("classes",{id:uid("k"),venueId:c[0],coachId:c[1],day:c[2],start:c[3],
       duration:c[4],level:c[5],capacity:null,field:null,playerIds:c[6]});
   }
 
@@ -4089,40 +4134,91 @@ async function seedDemo(){
   ];
   for(var r=0;r<reqSpec.length;r++){
     var q=reqSpec[r];
-    await put("requests",{id:uid("r"),name:q[0],level:q[1],venueId:q[2],sessions:q[3],windows:q[4],placed:[]});
+    await must("requests",{id:uid("r"),name:q[0],level:q[1],venueId:q[2],sessions:q[3],windows:q[4],placed:[]});
   }
   await loadAll();
 }
 
-A.openFormable=async function(_,el){
-  var list=formable(), a=list[+el.dataset.i]; if(!a)return;
-  var ids=[];
-  for(var i=0;i<a.members.length;i++){
-    var m=a.members[i];
-    var existing=S.players.filter(function(x){return x.name===m.name;})[0];
-    var p=existing||await put("players",{id:uid("p"),name:m.name,level:m.level,contact:"",notes:""});
-    ids.push(p.id);
-  }
-  await put("classes",{id:uid("k"),venueId:a.venue.id,coachId:a.coachId,day:a.day,start:a.start,
-    duration:a.duration,level:a.level,capacity:null,field:null,playerIds:ids});
-  for(var j=0;j<a.members.length;j++){
-    var q=byId(S.requests,a.members[j].id); if(!q) continue;
-    var nq=clone(q); nq.placed=(nq.placed||[]).concat(["opened"]);
-    await put("requests",nq);
-  }
-  UI.venueId=a.venue.id; UI.day=a.day; UI.view="calendar";
-  toast(t("Class opened.")); render();
+/* ── which player is this? ──
+   The waiting list and "place a player" know a name, and two people can share
+   one. A request that already has its player uses them; a name already on the
+   list is asked about; otherwise it is somebody new. Resolves to a player,
+   to {isNew:true}, or to null when the question is closed unanswered. */
+var WHO=null;
+function whoIs(name,level,playerId){
+  var known=playerId&&byId(S.players,playerId);
+  if(known) return Promise.resolve(known);
+  var key=name.trim().toLowerCase();
+  var same=S.players.filter(function(x){return x.name.trim().toLowerCase()===key;});
+  if(!same.length) return Promise.resolve({isNew:true});
+  return new Promise(function(resolve){
+    openModal(t("Is this the same person?"),
+      '<p class="muted small" style="margin:0 0 12px">'+t("You already have a player called {name}.",{name:esc(name)})+'</p>'+
+      same.map(function(p){
+        var ks=S.classes.filter(function(k){return (k.playerIds||[]).indexOf(p.id)>=0;}).map(function(k){return DAYS[k.day]+" "+k.start;});
+        return '<div class="listrow">'+lvlTag(p.level,24)+'<span class="grow"><b>'+esc(p.name)+'</b>'+
+          '<span class="tiny muted" style="display:block">'+esc([p.contact,ks.join(", ")].filter(Boolean).join(" · ")||"—")+'</span></span>'+
+          '<button class="btn sm primary" data-act="whoSame" data-id="'+p.id+'">'+t("Same person")+'</button></div>';
+      }).join(""),
+      '<button class="btn" data-act="closeModal">'+t("Cancel")+'</button><button class="btn" data-act="whoNew">'+t("Someone else: add a new player")+'</button>',null);
+    WHO=resolve;
+  });
+}
+function whoDone(v){ var f=WHO; WHO=null; closeModal(); if(f) f(v); }
+A.whoSame=function(id){ whoDone(byId(S.players,id)); };
+A.whoNew=function(){ whoDone({isNew:true}); };
+function makePlayer(who,name,level){
+  return who.isNew?put("players",{id:uid("p"),name:name,level:level,contact:"",notes:""}):Promise.resolve(who);
+}
+
+/* Each step waits for the one before: a class that was not saved places
+   nobody. BUSY keeps a second tap from doing it all twice. */
+var BUSY=false;
+async function once(fn){
+  if(BUSY) return;
+  BUSY=true;
+  try{ await fn(); } finally{ BUSY=false; }
+}
+A.openFormable=function(_,el){
+  var a=formable()[+el.dataset.i]; if(!a) return;
+  return once(async function(){
+    var who=[], ids=[], i;
+    for(i=0;i<a.members.length;i++){
+      var w=await whoIs(a.members[i].name,a.members[i].level,a.members[i].playerId);
+      if(!w) return;
+      who.push(w);
+    }
+    for(i=0;i<a.members.length;i++){
+      var p=await makePlayer(who[i],a.members[i].name,a.members[i].level);
+      if(!p) return;
+      ids.push(p.id);
+    }
+    if(!await put("classes",{id:uid("k"),venueId:a.venue.id,coachId:a.coachId,day:a.day,start:a.start,
+      duration:a.duration,level:a.level,capacity:null,field:null,playerIds:ids.filter(function(x,j){return ids.indexOf(x)===j;})})) return;
+    var all=true;
+    for(i=0;i<a.members.length;i++){
+      var q=byId(S.requests,a.members[i].id); if(!q) continue;
+      var nq=clone(q); nq.playerId=ids[i]; nq.placed=(nq.placed||[]).concat(["opened"]);
+      if(!await put("requests",nq)) all=false;
+    }
+    UI.venueId=a.venue.id; UI.day=a.day; UI.view="calendar";
+    if(all) toast(t("Class opened."));
+    render();
+  });
 };
 
-A.ppBook=async function(id){
-  var existing=S.players.filter(function(x){return x.name.toLowerCase()===PP.name.toLowerCase();})[0];
-  var p=existing||await put("players",{id:uid("p"),name:PP.name,level:PP.level,contact:"",notes:""});
-  var k=clone(byId(S.classes,id));
-  if((k.playerIds||[]).indexOf(p.id)<0) k.playerIds=(k.playerIds||[]).concat([p.id]);
-  await put("classes",k);
-  PP.booked=PP.booked.concat([id]);
-  PP.results=rank({level:PP.level,venueId:PP.venueId,windows:PP.days.map(function(d){return {day:+d,from:PP.from,to:PP.to};})});
-  render();
+A.ppBook=function(id){
+  return once(async function(){
+    var w=await whoIs(PP.name,PP.level,PP.playerId); if(!w) return;
+    var p=await makePlayer(w,PP.name,PP.level); if(!p) return;
+    PP.playerId=p.id;
+    var k=clone(byId(S.classes,id)); if(!k) return;
+    var ok=true;
+    if((k.playerIds||[]).indexOf(p.id)<0){ k.playerIds=(k.playerIds||[]).concat([p.id]); ok=await put("classes",k); }
+    if(ok) PP.booked=PP.booked.concat([id]);
+    PP.results=rank({level:PP.level,venueId:PP.venueId,windows:PP.days.map(function(d){return {day:+d,from:PP.from,to:PP.to};})});
+    render();
+  });
 };
 
 /* ─────────── home ───────────
@@ -5081,7 +5177,9 @@ var REFUSAL={closed:"This session is cancelled.",full:"No seat left in that sess
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
   "too-long":"A closure can cover at most a year.","bad-period":"Check the month.","bad-amount":"Check the amount.",
-  "bad-payment":"Check the payment method and date.","bad-description":"Say what the charge is for."};
+  "bad-payment":"Check the payment method and date.",
+  "class-full":"Class is full.",gone:"Someone else has already deleted that.","bad-reference":"Something this refers to has been deleted. Check it and save again.",
+  "bad-record":"Something is missing or not valid. Check it and save again.","bad-description":"Say what the charge is for."};
 function act(path,payload){
   if(!sdk){ banner(t("Not connected, so nothing can be saved.")); return Promise.reject(new Error("offline")); }
   return api(path,payload).then(function(r){ return loadAll().then(function(){ return r; },function(){ return r; }); })
