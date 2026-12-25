@@ -249,6 +249,13 @@ def build():
                "já dadas. <b>Exportar CSV</b> guarda uma linha por sessão."))
     f.append(figure("coach-hours", "<b>Sessões</b> mostra cada dia, e onde faltou marcar presenças.", 1.0, 260))
 
+    f.append(PageBreak())
+    f.append(P("Resumo do mês", "h2"))
+    f.append(P("Em <b>Gerir › Resumo do mês</b> tem o mês numa página, ao lado do anterior: aulas dadas, presenças, lugares "
+               "ocupados, quem entrou e quem saiu, e dinheiro. <b>Imprimir ou guardar em PDF</b> deixa-o pronto para uma "
+               "reunião. Lugares, entradas e saídas contam-se desde o dia em que o Bandeja começou a guardá-los."))
+    f.append(figure("summary", "«Recebido» é o que foi pago nesse mês, seja de que mês for.", 1.0, 330))
+
     # ---------- 11. ficha do jogador ----------
     f.append(PageBreak())
     f.append(P("11. A ficha do jogador", "h1"))

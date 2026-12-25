@@ -36,6 +36,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | ClassHistory | `5361000000132224` |
 | Trials | `5361000000130376` |
 | Pauses | `5361000000127862` |
+| SeatHistory | `5361000000129918` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -210,13 +211,26 @@ Dec 2026, Development only so far; App User has no permissions on it.
 **ClassHistory** — AcademyId bigint req indexed · ClassId bigint req indexed ·
 ClubId bigint req · CoachId bigint req · CoachName varchar(255) · DayOfWeek int
 req · StartTime varchar(5) req · DurationMinutes int req · FromDate int req ·
-ToDate int req indexed (both YYYYMMDD, inclusive)
+ToDate int req indexed (both YYYYMMDD, inclusive) · Capacity int (seats at
+the time, with the academy default filled in)
 
 How a class was before its coach, club, day, time or length changed, or before
 it was deleted. Written by `keepVersion` just before the change; read only by
 the coach hours report (`coach/hours`). A class as it is now counts from the
 day after its last row here, or from its CREATEDTIME. Created 25 Dec 2026,
 Development only so far; App User has no permissions on it.
+
+**SeatHistory** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+ClassId bigint req indexed · FromDate int req · ToDate int req indexed (both
+YYYYMMDD, inclusive)
+
+A weekly seat somebody no longer has; written by `keepSeats` just before the
+ClassEnrollments row goes. A seat still held is not here: it counts from its
+CREATEDTIME. One row per academy with PlayerId 0, ClassId 0 and ToDate
+99991231 says from which day seats are kept (`seatsSince`). When a player is
+deleted their rows get a random negative PlayerId, so somebody left but nobody
+can say who. Read by `month/summary`. Created 25 Dec 2026, Development only so
+far; App User has no permissions on it.
 
 **Trials** — AcademyId bigint req indexed · PlayerId bigint indexed ·
 ClassId bigint req indexed · SessionDate int req indexed (YYYYMMDD) ·

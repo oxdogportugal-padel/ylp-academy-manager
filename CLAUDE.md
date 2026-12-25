@@ -239,10 +239,17 @@ the Catalyst console or through its MCP tools; there is no setup script.
 - **Coach hours are what was given, not today's timetable.** `coach/hours`
   (owner/coordinator, read on demand) counts every session not cancelled, for
   whoever stood in, from `Classes` as they are plus `ClassHistory` as they
-  were. Any new way to change a class's coach, club, day, time or length, or to
+  were. Any new way to change a class's coach, club, day, time, length or seats, or to
   delete it, goes through `keepVersion` first. Past substitutes and
   cancellations stay when a class or coach is deleted, until `cleanOld`. The
   rule is `givenSessions` in `sessions.js`; tests in `tests/unit/report.js`.
+- **The monthly summary never guesses.** `month/summary` (owner/coordinator)
+  adds up one month and the one before (`monthSummary` in `sessions.js`). Who
+  had a weekly seat on a past date comes from `ClassEnrollments` plus
+  `SeatHistory`: any new way to take a player out of a class goes through
+  `keepSeats` first. Before `seatsSince` seats and players are `null`, shown as
+  a dash. "Joined" and "left" compare having any weekly seat at the start and
+  end of the month, so changing class is neither. `tests/unit/summary.js`.
 - **A trial is a guest for one session** (`Trials`, paths `trial/*`), of a
   player with no weekly class. Guests are make-ups plus trials: ask `guestsOf`
   (planner) or `sessionRows` (function), never `Makeups` alone, when counting

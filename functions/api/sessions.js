@@ -280,6 +280,7 @@ function givenSessions({ versions, closures, subs, from, to, today, now }) {
       const sub = (subs || []).find((x) => x.classId === v.classId && x.date === n && x.coachId !== v.coachId);
       out.push({ classId: v.classId, venueId: v.venueId, date: n, start: v.start, duration: v.duration,
                  coachId: sub ? sub.coachId : v.coachId, coachName: (sub ? sub.coachName : v.coachName) || '',
+                 capacity: v.capacity || 0,
                  insteadOf: sub ? v.coachId : null, insteadOfName: sub ? v.coachName || '' : '', done: ended(v, n, today, now) });
     }
   }
@@ -303,7 +304,67 @@ function pauseDates(from, to, today) {
   return { from: a, to: b };
 }
 
+/* ── who had a weekly seat, and when ──
+   `seats` are {playerId, classId, from, to}, whole days, integer dates; one
+   still held has no end (OPEN_END). */
+const seatOn = (x, n) => x.from <= n && x.to >= n;
+
+/* Players at the start of a stretch of days, who came in, who went, and how
+   many are left. Moving from one class to another is neither. */
+function playerMoves(seats, from, to) {
+  const by = {}, joined = [], left = [];
+  let start = 0, end = 0;
+  (seats || []).filter((x) => x.from <= x.to).forEach((x) => { (by[x.playerId] = by[x.playerId] || []).push(x); });
+  Object.keys(by).forEach((pid) => {
+    const before = by[pid].some((x) => seatOn(x, addDays(from, -1))), after = by[pid].some((x) => seatOn(x, to));
+    const came = !before && by[pid].some((x) => x.from >= from && x.from <= to);
+    if (before) start++;
+    if (after) end++;
+    if (came) joined.push(pid);
+    if ((before || came) && !after) left.push(pid);
+  });
+  return { start, joined, left, end };
+}
+
+/* Weekly seats taken, of the seats there were, over sessions as givenSessions
+   returns them. */
+function seatsTaken(sessions, seats) {
+  const by = {}, out = { taken: 0, seats: 0 };
+  (seats || []).forEach((x) => { (by[x.classId] = by[x.classId] || []).push(x); });
+  (sessions || []).forEach((k) => {
+    const n = new Set((by[k.classId] || []).filter((x) => seatOn(x, k.date)).map((x) => x.playerId)).size;
+    out.seats += k.capacity; out.taken += Math.min(n, k.capacity);
+  });
+  return out;
+}
+
+/* One month in numbers. Everything comes in as plain rows of a longer stretch;
+   `since` is the first day seats were kept: before it seats and players are
+   null, never a guess. */
+function monthSummary({ from, to, today, given, cancelled, marks, seats, since, charges, period, trials }) {
+  const inside = (n) => n >= from && n <= to, done = given.filter((x) => x.done && inside(x.date));
+  const count = (st) => marks.filter((m) => inside(m.date) && m.status === st).length;
+  const marked = new Set(marks.map((m) => `${m.classId}|${m.date}`)), known = Math.max(from, since);
+  const sum = (list) => Math.round(list.reduce((a, c) => a + c.amount, 0) * 100) / 100;
+  const month = charges.filter((c) => c.period === period && c.status !== 'waived');
+  const absent = (x) => marks.some((m) => m.classId === x.classId && m.date === x.date && m.playerId === x.playerId && m.status !== 'present');
+  const tried = trials.filter((x) => inside(x.date) && x.date <= today && !absent(x) &&
+    given.some((k) => k.done && k.classId === x.classId && k.date === x.date));
+  return {
+    sessions: done.length, minutes: done.reduce((a, x) => a + x.duration, 0),
+    ahead: given.filter((x) => !x.done && inside(x.date)).length, cancelled: cancelled.filter((x) => inside(x.date)).length,
+    present: count('present'), excused: count('excused'), absent: count('absent'),
+    unmarked: done.filter((x) => !marked.has(`${x.classId}|${x.date}`)).length,
+    seats: known > to || known > today ? null : seatsTaken(done.filter((x) => x.date >= known), seats),
+    players: known > to || known > today ? null : playerMoves(seats, known, to),
+    received: sum(charges.filter((c) => c.status === 'paid' && inside(c.paidOn))),
+    charged: sum(month), unpaid: sum(month.filter((c) => c.status === 'due')),
+    tried: tried.length, triedJoined: tried.filter((x) => x.outcome === 'joined').length
+  };
+}
+
 module.exports = {
+  playerMoves, seatsTaken, monthSummary,
   OPEN_END, pausedIds, pauseDates,
   minutesIn, changeFrom, firstDate, givenSessions,
   liveSubs,

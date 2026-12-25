@@ -218,6 +218,28 @@
       return respond(200,{id:rec.id,makeupsOwed:owed,makeupsToRebook:rebook,trialsToRebook:DB.trials.filter(function(x){
         return x.playerId&&!x.outcome&&x.date>=t0&&x.date>=rec.from&&x.date<=rec.to&&closed(cls(x.classId)||{},x.date)===rec;}).length});
     }
+    if(path==="month/summary"){   /* numbers by the function's own tests; here the shape, from what is in DB */
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+      if(MODE.sumFail){ MODE.sumFail=false; return respond(500,{error:"boom"}); }
+      var pv=dAdd(body.period+"-01",-1).slice(0,7), since=MODE.seatsSince||"2020-01-01", MV=MODE.moves||{};
+      var mon=function(q){
+        var o={sessions:0,minutes:0,ahead:0,cancelled:0,present:0,excused:0,absent:0,unmarked:0,tried:0,triedJoined:0,received:0,charged:0,unpaid:0,incomplete:false};
+        var st={taken:0,seats:0};
+        for(var x=q+"-01";x.slice(0,7)===q;x=dAdd(x,1)) DB.classes.forEach(function(k){
+          if(wday(x)!==k.day) return; if(closed(k,x)){ o.cancelled++; return; } if(x>=t0){ o.ahead++; return; }
+          o.sessions++; o.minutes+=k.duration; st.seats+=k.capacity||4; st.taken+=(k.playerIds||[]).length;
+          if(!DB.attendance.some(function(a){return a.classId===k.id&&a.date===x;})) o.unmarked++; });
+        DB.attendance.forEach(function(a){ if(a.date.slice(0,7)===q) o[a.status]++; });
+        DB.charges.forEach(function(c){ if(c.status==="paid"&&(c.paidOn||"").slice(0,7)===q) o.received+=c.amount;
+          if(c.period===q&&c.status!=="waived"){ o.charged+=c.amount; if(c.status==="due") o.unpaid+=c.amount; } });
+        DB.trials.forEach(function(y){ if(y.date.slice(0,7)===q&&y.date<t0){ o.tried++; if(y.outcome==="joined") o.triedJoined++; } });
+        var known=since.slice(0,7)<=q, mv=MV[q]||{}, inn=mv.joined||[], outp=mv.left||[], ids={};
+        DB.classes.forEach(function(k){(k.playerIds||[]).forEach(function(i){ids[i]=1;});});
+        var who=function(l){return l.map(function(i){var w=DB.players.filter(function(z){return z.id===i;})[0]; return {id:w?i:"",name:w?w.name:""};});};
+        o.seats=known?st:null; o.players=known?{start:Object.keys(ids).length-inn.length+outp.length,joined:who(inn),left:who(outp),end:Object.keys(ids).length}:null;
+        return o; };
+      return respond(200,{period:body.period,before:pv,since:since,current:body.period===t0.slice(0,7),month:mon(body.period),previous:mon(pv)});
+    }
     if(path==="coach/hours"){   /* classes as they are now; the history is the function's */
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
       if(MODE.hoursFail){ MODE.hoursFail=false; return respond(500,{error:"boom"}); }

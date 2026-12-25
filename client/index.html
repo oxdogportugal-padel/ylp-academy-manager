@@ -632,6 +632,22 @@ body.gated, body.gated #gate{background:var(--gate)}
 @media (max-width:520px){.msgrow .row>.grow{flex-basis:100%}}
 .pnote .tiny{display:flex;align-items:center;gap:4px}.pnote [data-act="delNote"]{margin-left:auto}
 .btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}
+
+.sumtab td,.sumtab th{padding:9px 14px;text-align:right;white-space:nowrap}
+.sumtab td:first-child,.sumtab th:first-child{text-align:left;white-space:normal}
+.sumtab tbody tr+tr td{border-top:1px solid var(--line)}
+.sumwho .plink{font-weight:500}
+@media(max-width:560px){ .sumtab td,.sumtab th{padding:9px 8px;font-size:13px} .sumtab td:first-child{padding-left:12px} }
+/* on paper: the page itself, dark ink on white, no menus or buttons */
+@media print{
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--sunken:#fff;--line:#ccc;--ink:#111;--ink2:#555;--shadow:none;--shadowHi:none}
+  header.top,.bottomnav,.sub,.noprint,.toast,#modalRoot{display:none!important}
+  body,body:not(.gated){padding:0!important;background:#fff}
+  main{padding:0!important}
+  .kpis{grid-template-columns:repeat(4,1fr)!important}
+  .kpi,.card,tr{break-inside:avoid}
+  .sumtab td,.sumtab th{padding:5px 10px}
+}
 </style>
 </head>
 <body class="gated">
@@ -1309,6 +1325,33 @@ var I18N={
   "This player already has a pause on some of those days.":"Este jogador já tem uma pausa em alguns desses dias.",
   "Pausing a player":"Pôr um jogador em pausa",
   "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"Lesionado ou em viagem? Ponha-o em pausa na ficha: mantém o lugar, outros podem usá-lo entretanto, e os dias fora não são cobrados.",
+  "Monthly summary":"Resumo do mês",
+  "Classes given":"Aulas dadas",
+  "Classes cancelled":"Aulas canceladas",
+  "Told us they would miss it":"Avisaram que faltavam",
+  "No-shows":"Faltaram sem avisar",
+  "Weekly seats filled":"Lugares semanais ocupados",
+  "Players with a weekly class":"Jogadores com aula semanal",
+  "Joined in the month":"Entraram no mês",
+  "Left in the month":"Saíram no mês",
+  "{a} tried, {b} joined":"{a} experimentaram, {b} inscreveram-se",
+  "Money received in the month":"Dinheiro recebido no mês",
+  "Charged for the month":"Cobrado pelo mês",
+  "Of that, still unpaid":"Disso, ainda por pagar",
+  "Print or save as PDF":"Imprimir ou guardar em PDF",
+  "The summary could not be loaded.":"Não foi possível carregar o resumo.",
+  "Adding up the month…":"A somar o mês…",
+  "{n} cancelled":"Canceladas: {n}",
+  "{n} still to come":"Por dar: {n}",
+  "Part of this month is older than the history the academy keeps, so some numbers are not complete.":"Parte deste mês é mais antiga do que o histórico que a academia guarda, por isso alguns números não estão completos.",
+  "{n} class(es) without attendance are not in that percentage.":"Aulas sem presenças marcadas, fora dessa percentagem: {n}",
+  "{n} since deleted":"Entretanto apagados: {n}",
+  "Nobody":"Ninguém",
+  "Not known for this month.":"Não se sabe para este mês.",
+  "Seats, joining and leaving are counted from {date}, when Bandeja began keeping them.":"Lugares, entradas e saídas contam-se desde {date}, quando o Bandeja começou a guardá-los.",
+  "“Received” is what was paid in the month, whatever month it was for.":"«Recebido» é o que foi pago no mês, seja de que mês for.",
+  "This month is not over: compare it with care.":"Este mês ainda não acabou: compare com cuidado.",
+  "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"O mês numa página, ao lado do anterior: aulas, presenças, lugares, jogadores que entraram ou saíram e dinheiro. Imprima ou guarde em PDF.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -2133,6 +2176,33 @@ var I18N={
   "This player already has a pause on some of those days.":"Este jugador ya tiene una pausa en algunos de esos días.",
   "Pausing a player":"Poner a un jugador en pausa",
   "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"¿Lesionado o de viaje? Ponlo en pausa desde su ficha: conserva su plaza, otros pueden usarla mientras tanto y los días fuera no se cobran.",
+  "Monthly summary":"Resumen del mes",
+  "Classes given":"Clases dadas",
+  "Classes cancelled":"Clases canceladas",
+  "Told us they would miss it":"Avisaron de que faltaban",
+  "No-shows":"Faltaron sin avisar",
+  "Weekly seats filled":"Plazas semanales ocupadas",
+  "Players with a weekly class":"Jugadores con clase semanal",
+  "Joined in the month":"Entraron en el mes",
+  "Left in the month":"Se fueron en el mes",
+  "{a} tried, {b} joined":"{a} probaron, {b} se apuntaron",
+  "Money received in the month":"Dinero recibido en el mes",
+  "Charged for the month":"Cobrado por el mes",
+  "Of that, still unpaid":"De eso, aún sin pagar",
+  "Print or save as PDF":"Imprimir o guardar en PDF",
+  "The summary could not be loaded.":"No se pudo cargar el resumen.",
+  "Adding up the month…":"Sumando el mes…",
+  "{n} cancelled":"Canceladas: {n}",
+  "{n} still to come":"Por dar: {n}",
+  "Part of this month is older than the history the academy keeps, so some numbers are not complete.":"Parte de este mes es anterior al historial que guarda la academia, así que algunos números no están completos.",
+  "{n} class(es) without attendance are not in that percentage.":"Clases sin asistencia marcada, fuera de ese porcentaje: {n}",
+  "{n} since deleted":"Eliminados después: {n}",
+  "Nobody":"Nadie",
+  "Not known for this month.":"No se sabe para este mes.",
+  "Seats, joining and leaving are counted from {date}, when Bandeja began keeping them.":"Plazas, entradas y salidas se cuentan desde el {date}, cuando Bandeja empezó a guardarlas.",
+  "“Received” is what was paid in the month, whatever month it was for.":"«Recibido» es lo que se pagó en el mes, sea del mes que sea.",
+  "This month is not over: compare it with care.":"Este mes aún no ha terminado: compáralo con cuidado.",
+  "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"El mes en una página, junto al anterior: clases, asistencia, plazas, jugadores que entraron o se fueron y dinero. Imprímelo o guárdalo en PDF.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2957,6 +3027,33 @@ var I18N={
   "This player already has a pause on some of those days.":"Ce joueur a déjà une pause sur certains de ces jours.",
   "Pausing a player":"Mettre un joueur en pause",
   "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"Blessé ou en voyage ? Mettez-le en pause depuis sa fiche : il garde sa place, d'autres peuvent l'utiliser entre-temps, et les jours d'absence ne sont pas facturés.",
+  "Monthly summary":"Résumé du mois",
+  "Classes given":"Cours donnés",
+  "Classes cancelled":"Cours annulés",
+  "Told us they would miss it":"Ont prévenu de leur absence",
+  "No-shows":"Absents sans prévenir",
+  "Weekly seats filled":"Places hebdomadaires occupées",
+  "Players with a weekly class":"Joueurs avec un cours hebdomadaire",
+  "Joined in the month":"Arrivés dans le mois",
+  "Left in the month":"Partis dans le mois",
+  "{a} tried, {b} joined":"{a} ont essayé, {b} se sont inscrits",
+  "Money received in the month":"Argent reçu dans le mois",
+  "Charged for the month":"Facturé pour le mois",
+  "Of that, still unpaid":"Dont encore impayé",
+  "Print or save as PDF":"Imprimer ou enregistrer en PDF",
+  "The summary could not be loaded.":"Le résumé n'a pas pu être chargé.",
+  "Adding up the month…":"Calcul du mois…",
+  "{n} cancelled":"Annulés : {n}",
+  "{n} still to come":"À venir : {n}",
+  "Part of this month is older than the history the academy keeps, so some numbers are not complete.":"Une partie de ce mois est plus ancienne que l'historique conservé par l'académie : certains chiffres sont incomplets.",
+  "{n} class(es) without attendance are not in that percentage.":"Cours sans présences notées, hors de ce pourcentage : {n}",
+  "{n} since deleted":"Supprimés depuis : {n}",
+  "Nobody":"Personne",
+  "Not known for this month.":"Inconnu pour ce mois.",
+  "Seats, joining and leaving are counted from {date}, when Bandeja began keeping them.":"Places, arrivées et départs sont comptés depuis le {date}, date à laquelle Bandeja a commencé à les conserver.",
+  "“Received” is what was paid in the month, whatever month it was for.":"« Reçu » est ce qui a été payé dans le mois, quel que soit le mois concerné.",
+  "This month is not over: compare it with care.":"Ce mois n'est pas terminé : comparez avec prudence.",
+  "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"Le mois sur une page, à côté du précédent : cours, présences, places, joueurs arrivés ou partis, et argent. Imprimez-le ou enregistrez-le en PDF.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -5079,6 +5176,8 @@ function guideChapters(){
        text:t("Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.")},
       {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
        text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")},
+      {view:"manage", sub:"summary", target:"#summary, .weeknav", write:true, title:t("Monthly summary"),
+       text:t("The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.")},
       {view:"manage", sub:"hours", target:".kpis, .weeknav", write:true, title:t("Coach hours"),
        text:t("What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.")}]},
     {key:"payments", title:t("Payments"), desc:t("Monthly fees: create them, mark them paid, see who is late."), writer:true, stops:[
@@ -5518,8 +5617,8 @@ function viewWaitlist(){
 }
 
 function viewManage(){
-  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["closures","Closed days"],["hours","Coach hours"],["guide","Interactive Guided Tour"]];
-  if(READONLY){ subs=subs.filter(function(x){return x[0]!=="hours";}); if(UI.sub==="hours") UI.sub="academy"; }
+  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["closures","Closed days"],["summary","Monthly summary"],["hours","Coach hours"],["guide","Interactive Guided Tour"]];
+  if(READONLY){ subs=subs.filter(function(x){return x[0]!=="hours"&&x[0]!=="summary";}); if(UI.sub==="hours"||UI.sub==="summary") UI.sub="academy"; }
   var h='<div class="sub">'+subs.map(function(s){return '<button class="'+(UI.sub===s[0]?"on":"")+'" data-act="sub" data-id="'+s[0]+'">'+t(s[1])+'</button>';}).join("")+'</div>';
   var r=rules();
 
@@ -5566,6 +5665,7 @@ function viewManage(){
   if(UI.sub==="guide") return h+viewGuide();
   if(UI.sub==="closures") return h+viewClosures();
   if(UI.sub==="hours") return h+viewHours();
+  if(UI.sub==="summary") return h+viewSummary();
   if(UI.sub==="venues"){
     h+=crudHead(t("Clubs"),"newVenue",t("New club"));
     h+= S.venues.length? S.venues.map(function(v){
@@ -6674,6 +6774,82 @@ A.exportHours=function(){
   hoursByCoach(d.sessions).forEach(function(c){ c.list.forEach(function(x){ if(!x.done) return;
     rows.push([c.name,x.date,x.start,(byId(S.venues,x.venueId)||{}).name||"",csvNum(x.duration/60),x.insteadOf,x.marked?t("Taken"):t("Not taken")]); }); });
   saveCsv("bandeja-"+t("Hours").toLowerCase()+"-"+d.period,rows);
+};
+
+/* ─────────── monthly summary ───────────
+   One month in numbers next to the one before, added up by the server
+   (month/summary). Seats and players are known only from the day Bandeja
+   began keeping them: before it, a dash, never a guess. */
+var MSUM={key:"",data:null,busy:"",failed:""};
+function sumPeriod(){ var p=UI.sumPeriod||thisPeriod(); return p>thisPeriod()?thisPeriod():p; }
+function loadSummary(p,key){
+  MSUM.busy=key; MSUM.failed="";
+  api("month/summary",{period:p}).then(function(d){ if(MSUM.busy!==key) return; MSUM={key:key,data:d,busy:"",failed:""}; render(); })
+    .catch(function(){ if(MSUM.busy!==key) return; MSUM.busy=""; MSUM.failed=key; render(); });
+}
+function pct(a,b){ return b?Math.round(a*100/b)+"%":"—"; }
+/* [label, this month, the month before] */
+function summaryRows(m,b){
+  var marked=function(x){return x.present+x.excused+x.absent;}, seats=function(x){return x.seats?pct(x.seats.taken,x.seats.seats):"—";},
+    pl=function(x,f){return x.players?String(f(x.players)):"—";};
+  return [
+    [t("Classes given"),function(x){return String(x.sessions);}],
+    [t("Hours given"),function(x){return hoursLabel(x.minutes);}],
+    [t("Classes cancelled"),function(x){return String(x.cancelled);}],
+    [t("Attendance"),function(x){return pct(x.present,marked(x));}],
+    [t("Told us they would miss it"),function(x){return String(x.excused);}],
+    [t("No-shows"),function(x){return String(x.absent);}],
+    [t("Weekly seats filled"),seats],
+    [t("Players with a weekly class"),function(x){return pl(x,function(q){return q.end;});}],
+    [t("Joined in the month"),function(x){return pl(x,function(q){return q.joined.length;});}],
+    [t("Left in the month"),function(x){return pl(x,function(q){return q.left.length;});}],
+    [t("Trial classes"),function(x){return x.tried?t("{a} tried, {b} joined",{a:x.tried,b:x.triedJoined}):"0";}],
+    [t("Money received in the month"),function(x){return money(x.received);}],
+    [t("Charged for the month"),function(x){return money(x.charged);}],
+    [t("Of that, still unpaid"),function(x){return money(x.unpaid);}]
+  ].map(function(o){return [o[0],o[1](m),o[1](b)];});
+}
+function viewSummary(){
+  var p=sumPeriod(), key=p+"|"+LAST_REV, cur=p===thisPeriod();
+  if(MSUM.key!==key&&MSUM.busy!==key&&MSUM.failed!==key) loadSummary(p,key);
+  var d=MSUM.data&&MSUM.data.period===p?MSUM.data:null;
+  var h='<div class="row mb noprint"><div class="weeknav" role="group" aria-label="'+esc(t("Month"))+'">'+
+    '<button class="btn sm icon" data-act="sumPrev" aria-label="'+esc(t("Previous month"))+'">‹</button>'+
+    '<button class="btn sm wklabel" data-act="sumNow" title="'+esc(t("Back to this month"))+'">'+esc(monthLabel(p))+'</button>'+
+    '<button class="btn sm icon" data-act="sumNext"'+(cur?' disabled':'')+' aria-label="'+esc(t("Next month"))+'">›</button></div><div class="grow"></div>'+
+    (d?'<button class="btn sm" data-act="exportSummary">'+t("Export CSV")+'</button><button class="btn sm" data-act="printPage">'+t("Print or save as PDF")+'</button>':'')+'</div>';
+  if(MSUM.failed===key) return h+'<div class="note bad"><div class="grow">'+t("The summary could not be loaded.")+'</div><button class="btn sm" data-act="sumRetry">'+t("Try again")+'</button></div>';
+  if(!d) return h+'<div class="empty">'+t("Adding up the month…")+'</div>';
+  var m=d.month, b=d.previous, marked=m.present+m.excused+m.absent, short=function(q){return fmtDate(q+"-01",{month:"short",year:"numeric"});};
+  h+='<div id="summary"><h3 style="font-size:21px">'+esc((S.academy&&S.academy.name)||"")+' · '+esc(monthLabel(p))+(cur?' <span class="chip">'+t("until now")+'</span>':'')+'</h3>'+
+    '<div class="kpis">'+
+      kpi(t("Classes given"),m.sessions,[hoursLabel(m.minutes),m.cancelled?t("{n} cancelled",{n:m.cancelled}):"",cur&&m.ahead?t("{n} still to come",{n:m.ahead}):""].filter(Boolean).join(" · "))+
+      kpi(t("Attendance"),pct(m.present,marked),marked?t("came to {a} of {b}",{a:m.present,b:marked}):t("No attendance taken yet."))+
+      kpi(t("Weekly seats filled"),m.seats?pct(m.seats.taken,m.seats.seats):"—",m.seats&&m.seats.seats?t("{a} of {b}",{a:m.seats.taken,b:m.seats.seats}):"")+
+      kpi(t("Received"),money(m.received),m.unpaid?t("{amount} unpaid",{amount:money(m.unpaid)}):"")+'</div>';
+  if(m.incomplete) h+='<div class="note warn mb">'+t("Part of this month is older than the history the academy keeps, so some numbers are not complete.")+'</div>';
+  if(m.unmarked) h+='<div class="note info mb">'+t("{n} class(es) without attendance are not in that percentage.",{n:m.unmarked})+'</div>';
+  var who=function(list,label){
+    var named=list.filter(function(x){return x.id;}), anon=list.length-named.length;
+    return '<div class="sumwho"><b>'+esc(label)+' · '+list.length+'</b><div class="small">'+
+      (list.length?named.map(function(x){var q=byId(S.players,x.id); return q?plink(q):esc(x.name);}).join(", ")+(anon?(named.length?", ":"")+t("{n} since deleted",{n:anon}):""):'<span class="muted">'+t("Nobody")+'</span>')+'</div></div>';
+  };
+  h+='<div class="card pad mb" id="sumPlayers"><h4 style="margin:0 0 8px">'+t("Players with a weekly class")+(m.players?' · '+m.players.end:'')+'</h4>'+
+    (m.players?'<div class="grid g2">'+who(m.players.joined,t("Joined in the month"))+who(m.players.left,t("Left in the month"))+'</div>'
+      :'<div class="muted small">'+t("Not known for this month.")+'</div>')+
+    (d.since>p+"-01"?'<div class="tiny muted mt">'+t("Seats, joining and leaving are counted from {date}, when Bandeja began keeping them.",{date:esc(fmtDate(d.since,{day:"numeric",month:"long",year:"numeric"}))})+'</div>':'')+'</div>';
+  return h+'<div class="card scroll"><table class="sumtab"><thead><tr><th></th><th>'+esc(short(p))+'</th><th>'+esc(short(d.before))+'</th></tr></thead><tbody>'+
+    summaryRows(m,b).map(function(x){return '<tr><td>'+esc(x[0])+'</td><td><b>'+esc(x[1])+'</b></td><td class="muted">'+esc(x[2])+'</td></tr>';}).join("")+'</tbody></table></div>'+
+    '<div class="tiny muted mt">'+t("“Received” is what was paid in the month, whatever month it was for.")+(cur?' '+t("This month is not over: compare it with care."):'')+'</div></div>';
+}
+A.sumPrev=function(){ UI.sumPeriod=pAdd(sumPeriod(),-1); render(); };
+A.sumNext=function(){ UI.sumPeriod=pAdd(sumPeriod(),1); render(); };
+A.sumNow=function(){ UI.sumPeriod=null; render(); };
+A.sumRetry=function(){ MSUM.failed=""; render(); };
+A.printPage=function(){ window.print(); };
+A.exportSummary=function(){
+  var d=MSUM.data; if(!d) return;
+  saveCsv("bandeja-"+t("Monthly summary").toLowerCase().replace(/\s+/g,"-")+"-"+d.period,[["",monthLabel(d.period),monthLabel(d.before)]].concat(summaryRows(d.month,d.previous)));
 };
 
 /* ─────────── player card: history and notes ───────────

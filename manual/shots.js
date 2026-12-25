@@ -227,6 +227,8 @@ function seedHistory() {
   await p.locator('.plink', { hasText: 'Ana Lima' }).first().click(); await sleep(600);
   await shot(p, 'player-card', '#modalBox');
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  await p.locator('.sub [data-id="summary"]').click(); await sleep(500); await p.locator('[data-act="sumPrev"]').click(); await sleep(500);
+  await shot(p, 'summary', '#summary');
   await p.locator('.sub [data-id="hours"]').click(); await sleep(500);
   await p.locator('[data-act="hrsPrev"]').click(); await sleep(500);
   await shot(p, 'coach-hours', 'main .wrap');
