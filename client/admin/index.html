@@ -450,15 +450,22 @@ A.delAcademy=function(id){
   openModal(clubs?("Cannot delete "+a.name):("Delete "+a.name+"?"),
     clubs
       ? '<div class="note bad">This academy still has '+clubs+' club(s), and the classes, players and requests under them. Suspend it instead, or clear its clubs first.</div>'
-      : '<div class="note warn">No clubs attached. This removes the academy and its '+us+' user record(s). It cannot be undone, and it does not delete their Catalyst logins.</div>',
+      : '<div class="note bad">This deletes everything the academy has: its '+us+' user record(s), coaches, players with their guardian details, notes, attendance, payments, messages sent to us and its activity log. It cannot be undone, and it does not delete their Catalyst logins.</div>'+
+        '<label class="f mt"><span>Type <b>'+esc(a.name)+'</b> to confirm</span><input class="inp" id="delName" autocomplete="off"></label>',
     clubs
       ? '<button class="btn" data-act="closeModal">Close</button>'
-      : '<button class="btn" data-act="closeModal">Cancel</button><button class="btn primary" data-act="saveModal">Delete</button>',
+      : '<button class="btn" data-act="closeModal">Cancel</button><button class="btn danger" data-act="saveModal">Delete for good</button>',
     clubs?null:function(){
-      closeModal();
-      api("admin/academy/delete",{id:id})
-        .then(function(){ toast("Academy deleted."); return load(); })
-        .catch(function(e){ failed("delete the academy",e); });
+      var typed=v("delName");
+      if(typed!==String(a.name).trim()) return toast("Type the academy’s name exactly to delete it.");
+      closeModal(); toast("Deleting "+a.name+"…");
+      /* a large academy takes more than one go; the server says when it is done */
+      (function go(){
+        return api("admin/academy/delete",{id:id,confirm:typed}).then(function(r){
+          if(r&&r.more) return go();
+          toast("Academy deleted."); return load();
+        });
+      })().catch(function(e){ load().catch(function(){}).then(function(){ failed("finish deleting the academy — delete it again to carry on",e); }); });
     });
 };
 
@@ -637,7 +644,7 @@ A.fbStatus=function(id,el){
    Every change in an academy: who, as what, and what. Changes YLP made from
    this console or through "Open planner" are marked operator. */
 var ACTION_LABEL={ create:"added", update:"changed", "delete":"deleted", settings:"changed settings",
-  "admin:academy":"edited academy", "admin:create":"created academy", "admin:delete":"deleted academy",
+  cleanup:"deleted old history", "admin:academy":"edited academy", "admin:create":"created academy", "admin:delete":"deleted academy",
   "admin:user":"edited user", "admin:add-user":"added user", "admin:remove-user":"removed user", "admin:resend":"resent invitation" };
 A.activity=function(id){
   var a=byId(S.academies,id);

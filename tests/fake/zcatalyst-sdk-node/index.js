@@ -4,7 +4,7 @@
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
   ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
-  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: []
+  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: []
 };
 let SEQ = 5361000000900000;
 const USERS = [];
@@ -35,6 +35,8 @@ function matches(row, where) {
     const p = cond.trim().match(/^(?:\w+\.)?(\w+)\s*(>=|<=|=)\s*(.+)$/);
     if (!p) throw new Error('fake sdk cannot parse condition: ' + cond);
     const val = p[3].trim().replace(/^'|'$/g, '').replace(/''/g, "'");
+    /* CREATEDTIME compares as a date and time (checked on the live project) */
+    if (p[1] === 'CREATEDTIME') return p[2] === '<=' ? String(row[p[1]]) <= val : p[2] === '>=' ? String(row[p[1]]) >= val : String(row[p[1]]) === val;
     /* like ZCQL on an int column: >= and <= compare numbers */
     if (p[2] === '>=') return row[p[1]] !== null && row[p[1]] !== undefined && Number(row[p[1]]) >= Number(val);
     if (p[2] === '<=') return row[p[1]] !== null && row[p[1]] !== undefined && Number(row[p[1]]) <= Number(val);

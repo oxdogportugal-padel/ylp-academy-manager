@@ -1154,6 +1154,11 @@ var I18N={
   "You already have a player called {name}.":"Já tem um jogador com o nome {name}.",
   "Same person":"Mesma pessoa",
   "Someone else: add a new player":"Outra pessoa: adicionar novo",
+  "Keep old history for":"Guardar o histórico antigo durante",
+  "Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.":"As presenças, os dias fechados, as aulas de reposição usadas ou expiradas e o registo de atividade mais antigos são depois eliminados de vez. Os jogadores, notas, níveis e pagamentos ficam.",
+  "{n} months":"{n} meses",
+  "For good":"Para sempre",
+  "Old history kept":"Histórico guardado",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1835,6 +1840,11 @@ var I18N={
   "You already have a player called {name}.":"Ya tiene un jugador con el nombre {name}.",
   "Same person":"Misma persona",
   "Someone else: add a new player":"Otra persona: añadir nuevo",
+  "Keep old history for":"Conservar el historial antiguo durante",
+  "Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.":"La asistencia, los días cerrados, las clases de recuperación usadas o caducadas y el registro de actividad más antiguos se eliminan después para siempre. Los jugadores, notas, niveles y pagos se conservan.",
+  "{n} months":"{n} meses",
+  "For good":"Para siempre",
+  "Old history kept":"Historial conservado",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2516,6 +2526,11 @@ var I18N={
   "You already have a player called {name}.":"Vous avez déjà un joueur nommé {name}.",
   "Same person":"Même personne",
   "Someone else: add a new player":"Une autre personne : ajouter",
+  "Keep old history for":"Conserver l’ancien historique pendant",
+  "Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.":"Les présences, jours fermés, cours de rattrapage utilisés ou expirés et le journal d’activité plus anciens sont ensuite supprimés définitivement. Les joueurs, notes, niveaux et paiements restent.",
+  "{n} months":"{n} mois",
+  "For good":"Toujours",
+  "Old history kept":"Historique conservé",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3604,6 +3619,9 @@ A.editAcademy=function(){
         return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
     '</div>'+
     '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+'</div>'+
+    '<h4 style="margin:16px 0 10px">'+t("Data protection")+'</h4>'+
+    fSel("acKeep",t("Keep old history for"),keepMonths(),[12,24,36,60,0].map(function(n){return {v:n,t:keepLabel(n)};}))+
+    '<div class="tiny muted">'+t("Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.")+'</div>'+
     '<h4 style="margin:16px 0 10px">'+t("Messages")+'</h4>'+
     fText("acPayHow",t("How to pay (goes into fee reminders)"),msgRules().payHow,t("e.g. MB Way 912 345 678 or IBAN PT50 …"))+
     fText("acPrefix",t("Country code for phone numbers"),msgRules().prefix,"351"),
@@ -3624,11 +3642,15 @@ A.editAcademy=function(){
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
           makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
-          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,keepMonths:+mval("acKeep"),
           msgPayHow:mval("acPayHow").trim().slice(0,300),msgPhonePrefix:(mval("acPrefix").replace(/\D/g,"")||"351").slice(0,4)}});
       closeModal();
     });
 };
+
+/* the server's default (sessions.js KEEP_MONTHS) for an academy that never chose */
+function keepMonths(){ var v=rules().keepMonths; return v==null||v===""?24:+v; }
+function keepLabel(n){ return n?t("{n} months",{n:n}):t("For good"); }
 
 /* venues */
 A.reloadNow=function(){ location.reload(); };
@@ -4942,6 +4964,7 @@ function viewManage(){
         card(t("Minimum to open"),t("{n} players",{n:r.minPlayersToOpen}))+
         card(t("Coach L1 / L2 / L3"),t("up to")+" "+r.coachCertification[1]+" / "+r.coachCertification[2]+" / "+r.coachCertification[3])+
         card(t("Make-up classes"),t(MAKEUP_RULE_LABEL[sessRules().onAbsence])+" · "+t("{n} days",{n:sessRules().validDays}))+
+        card(t("Old history kept"),keepLabel(keepMonths()))+
         (READONLY?'':card(t("Monthly fees"),Object.keys(feeRules().by).length?Object.keys(feeRules().by).map(function(n){return n+"× "+money(feeRules().by[n]);}).join(" · "):t("No prices set")))+
       '</div>'+
       '<div class="row mt">'+

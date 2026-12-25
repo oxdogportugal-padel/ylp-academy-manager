@@ -182,7 +182,27 @@ function mergeClass(stored, want, base) {
   return { record: out, added, removed, others };
 }
 
+/* How long dated history is kept, in months: an academy setting (0 = for
+   good). Never under a year, which is what a player's card looks back on. */
+const KEEP_MONTHS = 24;
+function keepMonths(rules) {
+  const raw = rules && rules.keepMonths, v = Number(raw);
+  if (raw === undefined || raw === null || raw === '' || !Number.isFinite(v) || v < 0) return KEEP_MONTHS;
+  return v === 0 ? 0 : Math.min(120, Math.max(12, Math.round(v)));
+}
+/* The last day old enough to go, or 0 when nothing ever does. */
+function keepCutoff(rules, today) {
+  const m = keepMonths(rules);
+  if (!m) return 0;
+  const d = toUTC(today), day = d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - m);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return addDays(fromUTC(d), -1);
+}
+
 module.exports = {
+  KEEP_MONTHS, keepMonths, keepCutoff,
   renewExpiry, mergeClass,
   MAKEUP_DEFAULTS, makeupRules, dint, ymd, addDays, weekday, todayIn, sessionDates,
   closureFor, creditReason, seatsLeft, planAttendance, planClosureCredits

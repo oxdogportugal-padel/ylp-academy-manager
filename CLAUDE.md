@@ -69,6 +69,17 @@ gets only the classes of the coach record whose `Email` is their sign-in
 email, those classes' players and clubs, and no waiting list. Filter there,
 on the server, never only in the planner.
 
+`publicAcademy` does the same for the academy itself: coaches and viewers get
+no prices, payment details (`OWNER_RULES`) or owner's email. A new rule about
+money goes in that list.
+
+**Data does not outlive its purpose.** A new table with an `AcademyId` goes
+into `ACADEMY_TABLES`, or deleting an academy (operators only, name typed)
+leaves its rows behind. Dated history older than the academy's `keepMonths`
+(default 24, 0 = for good) is deleted by `cleanOld`, from the planner's
+30-second check, once a day: attendance, closures, finished make-ups, the
+activity log. Never players, levels, notes or payments.
+
 **Consent is stamped by the server.** `ConsentAt`/`ConsentBy` come from the
 function when `consentGiven` turns on (or its method changes), and are cleared
 when it turns off; anything the browser sends for them is ignored. A player

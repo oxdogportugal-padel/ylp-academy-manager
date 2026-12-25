@@ -100,14 +100,14 @@ function planMonth({ players, classes, period, existing, rules }) {
 /* Two people creating the same month at the same moment can each write a fee
    for the same player. Which extra rows go: every monthly charge of a player
    beyond one. The one kept is the same whoever asks — a paid or waived one
-   first, then the oldest — so both requests agree. `rows` are one month's
+   first, then the lowest id (ids do not follow time) — so both requests agree. `rows` are one month's
    charges: {id, playerId, monthly, status}. */
 function extraMonthly(rows) {
   const by = {}, out = [];
   (rows || []).filter((c) => c.monthly).forEach((c) => { (by[c.playerId] = by[c.playerId] || []).push(c); });
-  const older = (a, b) => String(a.id).length - String(b.id).length || (String(a.id) < String(b.id) ? -1 : 1);
+  const lower = (a, b) => String(a.id).length - String(b.id).length || (String(a.id) < String(b.id) ? -1 : 1);
   Object.keys(by).forEach((p) => {
-    const sorted = by[p].sort((a, b) => (a.status === 'due') - (b.status === 'due') || older(a, b));
+    const sorted = by[p].sort((a, b) => (a.status === 'due') - (b.status === 'due') || lower(a, b));
     sorted.slice(1).filter((c) => c.status === 'due').forEach((c) => out.push(c.id));
   });
   return out;

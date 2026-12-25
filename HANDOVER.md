@@ -240,6 +240,12 @@ PDF downloadable from there (`client/guia/`).
   that fails to save no longer marks anyone as placed, and a shared name is
   asked about. No new tables or columns. `tests/unit/together.js`,
   `tests/browser/together.js`.
+- **Privacy (December 2026).** Coaches and viewers are no longer sent prices,
+  payment details or the owner's email, nor viewers the coaches' emails.
+  Deleting an academy in the console deletes everything it has, after its name
+  is typed; Catalyst logins stay and are removed in the Catalyst console. Old
+  history goes after 24 months unless the academy chooses otherwise (Manage ›
+  Academy). `tests/unit/privacy.js`, `tests/browser/privacy.js`.
 
 ## Still outstanding
 

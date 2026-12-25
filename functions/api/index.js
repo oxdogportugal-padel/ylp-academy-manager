@@ -194,13 +194,20 @@ async function loadAcademy(zcql, academyId) {
 
 /* What the browser gets: the rules and the language, plus whether THIS caller
    has finished the tour. The raw settings and the list of who else has are not
-   the caller's business. */
-function publicAcademy(academy, email) {
+   the caller's business; nor, for coaches and viewers, are the prices, how the
+   academy is paid, or the owner's email. */
+const OWNER_RULES = ['feeByWeekly', 'feeCurrency', 'feeDueDay', 'msgPayHow'];
+function publicAcademy(academy, me) {
   if (!academy) return null;
   const out = Object.assign({}, academy);
   delete out.settings;
   delete out.tutorialDone;
-  out.tutorialDone = academy.tutorialDone.includes(String(email || '').toLowerCase());
+  out.tutorialDone = academy.tutorialDone.includes(String(me.email || '').toLowerCase());
+  if (!canWrite(me)) {
+    delete out.ownerEmail;
+    out.rules = Object.assign({}, academy.rules);
+    OWNER_RULES.forEach((k) => { delete out.rules[k]; });
+  }
   return out;
 }
 
@@ -489,7 +496,7 @@ async function saveRecord(app, zcql, academyId, academy, collection, record, bas
   return { id, record, others };
 }
 
-/* The live seats of one class, oldest first. */
+/* The live seats of one class, in an order every request agrees on. */
 async function enrollments(zcql, academyId, classId) {
   const rows = await query(zcql,
     `SELECT ClassEnrollments.ROWID, ClassEnrollments.PlayerId, ClassEnrollments.Status
@@ -509,8 +516,8 @@ async function dropRows(app, table, ids) {
 
 /* The Data Store cannot promise "one live seat per player, never more seats
    than the class has", so it is checked again after writing. Two requests at
-   the same moment both see the result: a doubled seat is reduced to the oldest
-   one, and whoever took the class past its size gives their seat back. */
+   the same moment both see the result: a doubled seat is reduced to one,
+   and whoever took the class past its size gives their seat back. */
 async function syncEnrollments(app, zcql, academyId, classId, added, removed, capacity) {
   const ds = app.datastore().table('ClassEnrollments');
   const before = await enrollments(zcql, academyId, classId);
@@ -604,6 +611,65 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   await app.datastore().table(table).deleteRow(String(id));
 }
 
+/* ─────────── deleting for good ─────────── */
+
+/* Deletes every row of a table that matches, a page at a time, until none is
+   left or time runs out. Returns {count, done}. */
+const DELETE_BATCH = 100;
+async function deleteWhere(app, zcql, table, where, until) {
+  let count = 0, last = null;
+  for (;;) {
+    if (Date.now() > until) return { count, done: false };
+    const rows = unwrap(await zcql.executeZCQLQuery(`SELECT ${table}.ROWID FROM ${table} WHERE ${where} LIMIT 0, 300`));
+    if (!rows.length) return { count, done: true };
+    const ids = rows.map((r) => sid(r.ROWID));
+    if (ids[0] === last) throw new Error(`Rows of ${table} could not be deleted`);
+    last = ids[0];
+    for (let i = 0; i < ids.length; i += DELETE_BATCH) {
+      const some = ids.slice(i, i + DELETE_BATCH);
+      /* a batch fails whole if one row has just gone; then one at a time */
+      await app.datastore().table(table).deleteRows(some).catch(() => dropRows(app, table, some));
+      count += some.length;
+    }
+  }
+}
+
+/* Everything that belongs to an academy. A new table with an AcademyId goes
+   here too, or deleting an academy leaves its rows behind. Its people go
+   first, so nobody keeps writing into it; the academy itself goes last, so a
+   deletion that ran out of time can simply be asked for again. */
+const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges',
+  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations',
+  'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
+
+/* Old history goes after the academy's keepMonths. There is no scheduler:
+   the planner's 30-second check does it, once a day per running copy of the
+   function, a few seconds at a time. Players, levels, notes and payments are
+   not history in this sense and stay until someone deletes them. */
+const CLEANED = {};
+async function cleanOld(app, zcql, academy, budgetMs) {
+  const today = S.todayIn(academy.timezone);
+  if (CLEANED[academy.id] === today) return;
+  CLEANED[academy.id] = today;
+  const cut = S.keepCutoff(academy.rules, today);
+  if (!cut) return;
+  const until = Date.now() + budgetMs, mine = (t) => `${t}.AcademyId = ${num(academy.id)}`;
+  const found = [];
+  for (const [table, what, where] of [
+    ['Attendance', 'attendance mark(s)', `Attendance.SessionDate <= ${cut}`],
+    ['Makeups', 'make-up(s)', `Makeups.FromDate <= ${cut} AND Makeups.ExpiresOn <= ${cut}`],
+    ['Closures', 'closed day(s)', `Closures.ToDate <= ${cut}`],
+    ['AuditLog', 'log line(s)', `AuditLog.CREATEDTIME <= '${S.ymd(cut)} 23:59:59'`]]) {
+    const r = await deleteWhere(app, zcql, table, `${mine(table)} AND ${where}`, until);
+    if (r.count) found.push(`${r.count} ${what}`);
+    if (!r.done) { delete CLEANED[academy.id]; break; }     // the next check carries on
+  }
+  if (found.length) {
+    await audit(app, { email: 'Bandeja', role: 'automatic' }, academy.id, 'cleanup', 'history', null,
+      `up to ${S.ymd(cut)} · ${found.join(', ')}`);
+  }
+}
+
 /* ─────────── operator surface ─────────── */
 
 async function listAcademies(zcql) {
@@ -685,7 +751,8 @@ function stripContacts(p) {
 }
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
-  if (me.role !== 'coach') return Object.assign({}, data, { coachId: null, players: data.players.map(stripContacts), charges: [] });
+  if (me.role !== 'coach') return Object.assign({}, data, { coachId: null,
+    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '' })), charges: [] });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
@@ -703,7 +770,8 @@ function viewFor(me, data) {
     coachId: mine.id,
     venues: data.venues.filter((v) => venueIds.has(v.id)),
     coaches: [mine],
-    players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null })),
+    players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null,
+      consent: x.consent ? { at: x.consent.at, by: '', method: x.consent.method } : null })),
     classes,
     requests: [],
     today: data.today,
@@ -914,7 +982,7 @@ async function handler(req, res) {
       if (me.actingAs && !academy) return send(404, { error: 'Academy not found' });
       return send(200, {
         email: me.email, name: me.name, isOperator: me.isOperator, actingAs: me.actingAs,
-        role: me.role, academy: publicAcademy(academy, me.email)
+        role: me.role, academy: publicAcademy(academy, me)
       });
     }
 
@@ -934,7 +1002,7 @@ async function handler(req, res) {
       }
       const data = viewFor(me, await readAll(zcql, me.academyId, academy));
       return send(200, Object.assign(sess, { role: me.actingAs ? 'owner' : me.role,
-        academy: publicAcademy(academy, me.email) }, data));
+        academy: publicAcademy(academy, me) }, data));
     }
 
     /* ---- operator endpoints ---- */
@@ -997,12 +1065,20 @@ async function handler(req, res) {
         if (clubs.length) {
           return send(409, { error: `Still has ${clubs.length} club(s). Suspend it instead, or clear its clubs first.` });
         }
-        const users = await query(zcql,
-          `SELECT AcademyUsers.ROWID FROM AcademyUsers WHERE AcademyUsers.AcademyId = ${num(id)}`);
-        if (users.length) await app.datastore().table('AcademyUsers').deleteRows(users.map((u) => sid(u.ROWID)));
         const gone = await loadAcademy(zcql, id);
+        if (!gone) return send(404, { error: 'Academy not found' });
+        /* it takes every player, guardian and payment with it, so the name has
+           to be typed */
+        if (String(body.confirm || '').trim() !== String(gone.name).trim()) {
+          return send(400, { error: 'confirm', message: 'Type the academy’s name to delete it.' });
+        }
+        const until = Date.now() + 15000;
+        for (const t of ACADEMY_TABLES) {
+          const r = await deleteWhere(app, zcql, t, `${t}.AcademyId = ${num(id)}`, until);
+          if (!r.done) return send(200, { ok: false, more: true });
+        }
         await app.datastore().table('Academies').deleteRow(String(id));
-        await audit(app, me, id, 'admin:delete', 'academy', id, gone ? gone.name : '');
+        await audit(app, me, id, 'admin:delete', 'academy', id, gone.name);
         return send(200, { ok: true });
       }
 
@@ -1144,12 +1220,13 @@ async function handler(req, res) {
     /* The planner's 30-second check: just the academy's revision, which the
        academy lookup above has already read — no extra query. */
     if (path === 'version') {
+      await cleanOld(app, zcql, academy, 5000).catch((e) => console.error('clean-up failed:', e && e.message));
       return send(200, { revision: academy.revision || '' });
     }
 
     if (path === 'data') {
       const data = viewFor(me, await readAll(zcql, me.academyId, academy));
-      return send(200, Object.assign({ academy: publicAcademy(academy, me.email), role: me.actingAs ? 'owner' : me.role }, data));
+      return send(200, Object.assign({ academy: publicAcademy(academy, me), role: me.actingAs ? 'owner' : me.role }, data));
     }
 
     /* The first-login tour. Finishing or skipping it records the caller's email

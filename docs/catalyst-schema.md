@@ -200,6 +200,14 @@ the text of a note never reaches `AuditLog`.
 One Academies row: **The Hyve**, slug `hyve`, ROWID `5361000000046783`,
 PlanStatus `TRIAL`, with the default rules JSON in Settings.
 
+## How long things are kept
+
+`Academies.Settings.keepMonths` (12–120, default 24, 0 = for good): older
+`Attendance`, `Closures`, finished `Makeups` and `AuditLog` rows are deleted by
+the function. Everything else stays until someone deletes it. Checked on the
+live project (25 Dec 2026): ZCQL compares `CREATEDTIME <= '2026-11-30 00:00:00'`
+as a date and time, and ROWIDs do **not** follow creation order.
+
 ## Verified behaviour — read this before writing the client
 
 All three of these were confirmed by probing the live project, not inferred.
