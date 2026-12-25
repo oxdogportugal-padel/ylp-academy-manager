@@ -25,7 +25,7 @@ while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1]
  'Only when the player lets us know', 'For any absence', 'Never',
  /* payments: tab labels, filters, METHOD_LABEL, REFUSAL */
  'Payments', 'Fees', 'All', 'Unpaid', 'Paid', 'Cash', 'MB Way', 'Bank transfer', 'Card', 'Other',
- 'Check the month.', 'Check the payment method and date.',
+ 'Check the hours.', 'Check the month.', 'Check the payment method and date.',
  /* MSG_SUBJECT */
  'Class cancelled', 'Make-up class booked', 'Fee reminder', 'Message from {academy}',
  /* REFUSAL */

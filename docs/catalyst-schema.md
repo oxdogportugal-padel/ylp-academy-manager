@@ -31,6 +31,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Requests | `5361000000048360` |
 | RequestWindows | `5361000000048719` |
 | CourtAllocations | `5361000000049116` |
+| CoachHours | `5361000000127498` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -126,7 +127,17 @@ indexed · DayOfWeek int req · FromTime varchar(5) req · ToTime varchar(5) req
 Courts int req
 
 Court time as a contract, not a building. No rows for a club means the whole
-club is available all week.
+club (`Clubs.Courts`) is available all week. Used since 25 Dec 2026.
+
+**CoachHours** — AcademyId bigint req indexed · CoachId bigint req indexed ·
+DayOfWeek int req · FromTime varchar(5) req · ToTime varchar(5) req
+
+When a coach works. No rows means any time. Created 25 Dec 2026, Development
+only so far; App User has no permissions on it.
+
+For both, the function checks the lines (`checkHours` in `sessions.js`: no
+overlaps, never more courts than the club has), replaces them only when they
+changed, and deletes them with their club or coach.
 
 ### Dated sessions
 

@@ -241,6 +241,14 @@ PDF downloadable from there (`client/guia/`).
   the newest 300 activity lines; "Undo" follows the language; the Portuguese
   guide covers attendance, messages, payments and the player card.
   `tests/unit/academies.js`, `tests/browser/switch.js`.
+- **Court and coach hours (December 2026).** A club can say when the academy
+  has its courts, and how many; a coach, when they work (Manage › Clubs /
+  Coaches). Suggestions, "Move", and the class form's warnings follow them; the
+  calendar stripes the hours without a court; classes left outside show on Home
+  and are never changed. No hours means all week, as before. Uses
+  `CourtAllocations`, until now unused, and the new table `CoachHours`
+  (Development only): the function needs that table to load any academy.
+  `tests/unit/hours.js`, `tests/browser/hours.js`.
 
 ## Still outstanding
 
@@ -260,7 +268,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

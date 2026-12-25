@@ -222,6 +222,13 @@ the Catalyst console or through its MCP tools; there is no setup script.
 - **A player fits a class** when the level gap is within tolerance and a seat is
   free. Ranking then weighs time-window match, how close the current group's
   average level is, and seats left.
+- **Hours are weekly lines, and none means all week.** A club's court hours
+  (`CourtAllocations`) and a coach's working hours (`CoachHours`) reach the
+  planner as `hours: [{day, from, to, courts}]`. `courtRoom` and `coachWorks`
+  answer for the whole length of a class, at its tightest moment; every
+  suggestion goes through them. A class already in the week is never moved or
+  refused because hours changed: `hoursProblem` flags it on Home and in the
+  class list. Viewers are not sent coaches' hours.
 - **Court time is a contract, not a building.** `court_allocations` records how
   many of a venue's courts the academy actually controls and when. An academy
   renting 3 of 8 courts on Tuesday evenings is normal, and ignoring it is the

@@ -201,7 +201,29 @@ function keepCutoff(rules, today) {
   return addDays(fromUTC(d), -1);
 }
 
+/* Weekly hours — of a club's courts or of a coach: [{day, from, to, courts}].
+   Returns them clean and in order, or null when a line makes no sense or two
+   overlap. `courts` is how many the club has; leave it out for a coach. */
+function checkHours(list, courts) {
+  if (!Array.isArray(list) || list.length > 100) return null;
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/, out = [];
+  for (const h of list) {
+    if (!h || h.day === null || h.day === '') return null;
+    const day = Number(h.day), from = String(h.from), to = String(h.to);
+    if (![0, 1, 2, 3, 4, 5, 6].includes(day) || !time.test(from) || !time.test(to) || from >= to) return null;
+    const line = { day, from, to };
+    if (courts !== undefined) {
+      line.courts = Number(h.courts);
+      if (!Number.isInteger(line.courts) || line.courts < 1 || line.courts > courts) return null;
+    }
+    out.push(line);
+  }
+  out.sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+  return out.some((h, i) => i && out[i - 1].day === h.day && out[i - 1].to > h.from) ? null : out;
+}
+
 module.exports = {
+  checkHours,
   KEEP_MONTHS, keepMonths, keepCutoff,
   renewExpiry, mergeClass,
   MAKEUP_DEFAULTS, makeupRules, dint, ymd, addDays, weekday, todayIn, sessionDates,

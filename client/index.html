@@ -370,6 +370,10 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .acadname .signout{color:var(--ink2);border-color:var(--line);opacity:1;font-weight:600}
 .acadname .signout:hover{color:var(--ink);border-color:var(--ink2);background:var(--sunken)}
 .rochip{background:var(--honeyBg);color:var(--honeyInk)}
+.nocourt{position:absolute;left:0;right:0;pointer-events:none;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 75%,transparent) 0 4px,transparent 5px 10px)}
+.hrsline{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.hrsline .chip{padding:5px 9px}.hrstimes{align-items:flex-end;margin-top:8px;flex-wrap:nowrap}.hrstimes .f{flex:1 1 0;min-width:0;margin:0}.hrstimes .inp{min-width:0;width:100%}
+@media(max-width:560px){.hrstimes{flex-wrap:wrap}.hrstimes .f{flex:1 1 40%}.hrstimes .f:nth-child(3){flex:0 1 48%}}
 #acadPick{font:inherit;letter-spacing:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis;cursor:pointer}
 #acadPick[hidden],#acadName[hidden]{display:none}
 nav.tabs button{color:var(--ink2);font-weight:600}
@@ -906,8 +910,8 @@ var I18N={
   "Everyone still waiting, with what they want and when they can play.":"Todos os que ainda esperam, com o que querem e quando podem jogar.",
   "Clubs, coaches and players":"Clubes, treinadores e jogadores",
   "The people and places behind the week.":"As pessoas e os lugares por trás da semana.",
-  "Each club and how many courts the academy really uses there.":"Cada clube e quantos campos a academia realmente usa lá.",
-  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nome, certificação e clubes. Acrescente o email de entrada para que vejam só as suas aulas.",
+  "Each club, how many courts the academy uses there, and at what times it has them.":"Cada clube, quantos campos a academia lá usa e a que horas os tem.",
+  "Name, certification, clubs and working hours. Add their sign-in email so they see only their own classes.":"Nome, certificação, clubes e horário de trabalho. Acrescente o email de entrada para que vejam só as suas aulas.",
   "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Cole uma lista inteira de uma vez. Jogadores menores de 18 anos precisam de um encarregado de educação e do consentimento registado.",
   "Every class in one list, to check or change quickly.":"Todas as aulas numa lista, para ver ou alterar depressa.",
   "Your academy's rules":"As regras da academia",
@@ -1164,6 +1168,25 @@ var I18N={
   "Switch academy":"Mudar de academia",
   "You no longer have access to this academy. Reload the page.":"Já não tem acesso a esta academia. Recarregue a página.",
   "{n} overdue in other months:":"{n} em atraso noutros meses:",
+  "Court hours":"Horário dos campos",
+  "Working hours":"Horário de trabalho",
+  "No hours set: every court, all week. Add hours if the academy has them only at certain times.":"Sem horário: todos os campos, toda a semana. Adicione horas se a academia só os tem a certas horas.",
+  "No hours set: can teach at any time. Add hours if they only work at certain times.":"Sem horário: pode dar aulas a qualquer hora. Adicione horas se só trabalha a certas horas.",
+  "Add hours":"Adicionar horas",
+  "Pick at least one day on each line of hours.":"Escolha pelo menos um dia em cada linha de horas.",
+  "Check the hours.":"Verifique as horas.",
+  "Two lines overlap on {day}.":"Duas linhas sobrepõem-se: {day}.",
+  "The club has only {n} court(s).":"O clube só tem {n} campo(s).",
+  "{n} court(s)":"{n} campo(s)",
+  "The academy has no court at {club} at that time.":"A academia não tem campo em {club} a essa hora.",
+  "{coach} does not work at that time.":"{coach} não trabalha a essa hora.",
+  "{n} class(es) without a court or a working coach at that time":"{n} aula(s) a uma hora sem campo ou sem treinador",
+  "Striped hours: no court.":"Horas às riscas: sem campo.",
+  "No classes on {day}. The academy has no court that day.":"Sem aulas: {day}. A academia não tem campo nesse dia.",
+  "No classes on {day}. Courts from {hours}.":"Sem aulas: {day}. Campos: {hours}.",
+  "To":"Às",
+  "Courts":"Campos",
+  "The only court at {club} is booked then.":"O único campo de {club} está ocupado a essa hora.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1595,8 +1618,8 @@ var I18N={
   "Everyone still waiting, with what they want and when they can play.":"Todos los que aún esperan, con lo que quieren y cuándo pueden jugar.",
   "Clubs, coaches and players":"Clubes, entrenadores y jugadores",
   "The people and places behind the week.":"Las personas y los lugares detrás de la semana.",
-  "Each club and how many courts the academy really uses there.":"Cada club y cuántas pistas usa realmente la academia allí.",
-  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nombre, certificación y clubes. Añade su email de acceso para que vean solo sus clases.",
+  "Each club, how many courts the academy uses there, and at what times it has them.":"Cada club, cuántas pistas usa allí la academia y a qué horas las tiene.",
+  "Name, certification, clubs and working hours. Add their sign-in email so they see only their own classes.":"Nombre, certificación, clubes y horario de trabajo. Añade su email de acceso para que vean solo sus clases.",
   "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Pega una lista entera de una vez. Los jugadores menores de 18 años necesitan un tutor y su consentimiento registrado.",
   "Every class in one list, to check or change quickly.":"Todas las clases en una lista, para revisar o cambiar rápido.",
   "Your academy's rules":"Las reglas de la academia",
@@ -1853,6 +1876,25 @@ var I18N={
   "Switch academy":"Cambiar de academia",
   "You no longer have access to this academy. Reload the page.":"Ya no tiene acceso a esta academia. Recargue la página.",
   "{n} overdue in other months:":"{n} con retraso en otros meses:",
+  "Court hours":"Horario de las pistas",
+  "Working hours":"Horario de trabajo",
+  "No hours set: every court, all week. Add hours if the academy has them only at certain times.":"Sin horario: todas las pistas, toda la semana. Añade horas si la academia solo las tiene a ciertas horas.",
+  "No hours set: can teach at any time. Add hours if they only work at certain times.":"Sin horario: puede dar clase a cualquier hora. Añade horas si solo trabaja a ciertas horas.",
+  "Add hours":"Añadir horas",
+  "Pick at least one day on each line of hours.":"Elige al menos un día en cada línea de horas.",
+  "Check the hours.":"Revisa las horas.",
+  "Two lines overlap on {day}.":"Dos líneas se solapan: {day}.",
+  "The club has only {n} court(s).":"El club solo tiene {n} pista(s).",
+  "{n} court(s)":"{n} pista(s)",
+  "The academy has no court at {club} at that time.":"La academia no tiene pista en {club} a esa hora.",
+  "{coach} does not work at that time.":"{coach} no trabaja a esa hora.",
+  "{n} class(es) without a court or a working coach at that time":"{n} clase(s) a una hora sin pista o sin entrenador",
+  "Striped hours: no court.":"Horas rayadas: sin pista.",
+  "No classes on {day}. The academy has no court that day.":"Sin clases: {day}. La academia no tiene pista ese día.",
+  "No classes on {day}. Courts from {hours}.":"Sin clases: {day}. Pistas: {hours}.",
+  "To":"Hasta",
+  "Courts":"Pistas",
+  "The only court at {club} is booked then.":"La única pista de {club} está ocupada a esa hora.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2284,8 +2326,8 @@ var I18N={
   "Everyone still waiting, with what they want and when they can play.":"Tous ceux qui attendent encore, avec ce qu'ils veulent et quand ils peuvent jouer.",
   "Clubs, coaches and players":"Clubs, entraîneurs et joueurs",
   "The people and places behind the week.":"Les personnes et les lieux derrière la semaine.",
-  "Each club and how many courts the academy really uses there.":"Chaque club et le nombre de terrains que l'académie y utilise vraiment.",
-  "Name, certification and clubs. Add their sign-in email so they see only their own classes.":"Nom, certification et clubs. Ajoutez leur e-mail de connexion pour qu'ils ne voient que leurs cours.",
+  "Each club, how many courts the academy uses there, and at what times it has them.":"Chaque club, combien de terrains l’académie y utilise et à quelles heures elle en dispose.",
+  "Name, certification, clubs and working hours. Add their sign-in email so they see only their own classes.":"Nom, certification, clubs et horaires de travail. Ajoutez leur e-mail de connexion pour qu'ils ne voient que leurs cours.",
   "Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.":"Collez toute une liste d'un coup. Les joueurs de moins de 18 ans ont besoin d'un responsable légal et d'un consentement enregistré.",
   "Every class in one list, to check or change quickly.":"Tous les cours dans une liste, pour vérifier ou modifier vite.",
   "Your academy's rules":"Les règles de l'académie",
@@ -2542,6 +2584,25 @@ var I18N={
   "Switch academy":"Changer d’académie",
   "You no longer have access to this academy. Reload the page.":"Vous n’avez plus accès à cette académie. Rechargez la page.",
   "{n} overdue in other months:":"{n} en retard sur d’autres mois :",
+  "Court hours":"Horaires des terrains",
+  "Working hours":"Horaires de travail",
+  "No hours set: every court, all week. Add hours if the academy has them only at certain times.":"Aucun horaire : tous les terrains, toute la semaine. Ajoutez des horaires si l’académie n’en dispose qu’à certaines heures.",
+  "No hours set: can teach at any time. Add hours if they only work at certain times.":"Aucun horaire : peut enseigner à toute heure. Ajoutez des horaires si cette personne ne travaille qu’à certaines heures.",
+  "Add hours":"Ajouter des horaires",
+  "Pick at least one day on each line of hours.":"Choisissez au moins un jour sur chaque ligne d’horaires.",
+  "Check the hours.":"Vérifiez les horaires.",
+  "Two lines overlap on {day}.":"Deux lignes se chevauchent : {day}.",
+  "The club has only {n} court(s).":"Le club n’a que {n} terrain(s).",
+  "{n} court(s)":"{n} terrain(s)",
+  "The academy has no court at {club} at that time.":"L’académie n’a pas de terrain à {club} à cette heure-là.",
+  "{coach} does not work at that time.":"{coach} ne travaille pas à cette heure-là.",
+  "{n} class(es) without a court or a working coach at that time":"{n} cours à une heure sans terrain ou sans coach",
+  "Striped hours: no court.":"Heures hachurées : pas de terrain.",
+  "No classes on {day}. The academy has no court that day.":"Aucun cours : {day}. L’académie n’a pas de terrain ce jour-là.",
+  "No classes on {day}. Courts from {hours}.":"Aucun cours : {day}. Terrains : {hours}.",
+  "To":"À",
+  "Courts":"Terrains",
+  "The only court at {club} is booked then.":"Le seul terrain de {club} est occupé à cette heure-là.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -2806,8 +2867,39 @@ function fmtLvl(l){return (Math.round(l*10)/10).toString().replace(/\.0$/,"");}
 /* ─────────── rules engine ─────────── */
 function coachMax(co){var r=rules();if(!co)return r.levelMax;var v=r.coachCertification[co.certLevel];return v===undefined?r.levelMax:v;}
 function capOf(c){return c.capacity||rules().classCapacity;}
-function courtsInUse(venueId,day,s,dur,ignore){
-  return S.classes.filter(function(c){return c.venueId===venueId&&c.day===day&&c.id!==ignore&&overl(toMin(c.start),c.duration,s,dur);}).length;
+/* Weekly hours of a club's courts or of a coach: [{day,from,to,courts}].
+   None at all means all week. */
+function hoursAt(list,day,m){   /* how many courts (1 for a coach) at that minute */
+  return list.reduce(function(n,h){ return h.day===day&&toMin(h.from)<=m&&toMin(h.to)>m?Math.max(n,h.courts||1):n; },0);
+}
+function hourEdges(list,day,s,dur){   /* the start, and every change inside */
+  var out=[s];
+  list.forEach(function(h){ if(h.day===day) [toMin(h.from),toMin(h.to)].forEach(function(m){ if(m>s&&m<s+dur) out.push(m); }); });
+  return out;
+}
+/* The tightest moment of that time: courts the academy has, and how many of
+   them no class is using. */
+function courtRoom(v,day,s,dur,ignore){
+  var hrs=v.hours||[], cls=S.classes.filter(function(c){return c.venueId===v.id&&c.day===day&&c.id!==ignore&&overl(toMin(c.start),c.duration,s,dur);});
+  var at=hourEdges(hrs,day,s,dur).concat(cls.map(function(c){return toMin(c.start);}).filter(function(m){return m>s;}));
+  return at.map(function(m){
+    var n=hrs.length?hoursAt(hrs,day,m):v.courts;
+    return {courts:n,free:n-cls.filter(function(c){return toMin(c.start)<=m&&endOf(c)>m;}).length};
+  }).sort(function(a,b){return (a.courts?1:0)-(b.courts?1:0)||a.free-b.free;})[0];
+}
+function coachWorks(co,day,s,dur){
+  var hrs=co.hours||[];
+  return !hrs.length||hourEdges(hrs,day,s,dur).every(function(m){return hoursAt(hrs,day,m)>0;});
+}
+function courtProblem(v,k){
+  var room=courtRoom(v,k.day,toMin(k.start),k.duration,k.id);
+  return !room.courts?t("The academy has no court at {club} at that time.",{club:v.name}):
+    room.free<=0?room.courts===1?t("The only court at {club} is booked then.",{club:v.name}):t("All {n} courts at {club} are booked then.",{n:room.courts,club:v.name}):null;
+}
+/* a class already in the week that its club or coach no longer has time for */
+function hoursProblem(k){
+  var v=byId(S.venues,k.venueId), co=byId(S.coaches,k.coachId);
+  return (v&&courtProblem(v,k))||(co&&!coachWorks(co,k.day,toMin(k.start),k.duration)?t("{coach} does not work at that time.",{coach:co.name}):null);
 }
 function coachFree(coachId,day,s,dur,ignore){
   return !S.classes.some(function(c){return c.coachId===coachId&&c.day===day&&c.id!==ignore&&overl(toMin(c.start),c.duration,s,dur);});
@@ -2819,9 +2911,11 @@ function canSchedule(k){
   if(!co) out.push(t("Pick a coach."));
   if(r.durations.indexOf(k.duration)<0) out.push(t("This academy runs {d} minute classes.",{d:r.durations.join(", ")}));
   if(k.level<r.levelMin||k.level>r.levelMax) out.push(t("Level must be between {a} and {b}.",{a:r.levelMin,b:r.levelMax}));
-  if(v && courtsInUse(k.venueId,k.day,s,k.duration,k.id)>=v.courts) out.push(t("All {n} courts at {club} are booked then.",{n:v.courts,club:v.name}));
+  var noCourt=v&&courtProblem(v,k);
+  if(noCourt) out.push(noCourt);
   if(co){
     if(co.venueIds&&co.venueIds.length&&co.venueIds.indexOf(k.venueId)<0) out.push(t("{coach} does not work at this club.",{coach:co.name}));
+    if(!coachWorks(co,k.day,s,k.duration)) out.push(t("{coach} does not work at that time.",{coach:co.name}));
     if(!coachFree(k.coachId,k.day,s,k.duration,k.id)) out.push(t("{coach} already teaches at that time.",{coach:co.name}));
     if(k.level>coachMax(co)) out.push(t("{coach} teaches up to level {n}.",{coach:co.name,n:coachMax(co)}));
   }
@@ -2904,10 +2998,16 @@ function findSlot(group,v){
     var to=Math.min.apply(null,mem.map(function(x){return Math.max.apply(null,x.windows.filter(function(w){return w.day===day;}).map(function(w){return toMin(w.to);}));}));
     for(var di=0;di<durs.length;di++){
       var dur=durs[di];
-      for(var s=from;s+dur<=to;s+=30){
-        if(courtsInUse(v.id,day,s,dur)>=v.courts)continue;
+      /* every half hour, and the moment courts or a coach become available */
+      var starts=[]; for(var m0=from;m0+dur<=to;m0+=30) starts.push(m0);
+      [v].concat(S.coaches).forEach(function(x){ (x.hours||[]).forEach(function(h){
+        var m=toMin(h.from); if(h.day===day&&m>=from&&m+dur<=to&&starts.indexOf(m)<0) starts.push(m); }); });
+      starts.sort(function(a,b){return a-b;});
+      for(var si=0;si<starts.length;si++){
+        var s=starts[si];
+        if(courtRoom(v,day,s,dur).free<=0)continue;
         var lvl=Math.round(mem.reduce(function(a,x){return a+x.level;},0)/mem.length);
-        var co=S.coaches.filter(function(c){return (!c.venueIds||!c.venueIds.length||c.venueIds.indexOf(v.id)>=0)&&lvl<=coachMax(c)&&coachFree(c.id,day,s,dur);})[0];
+        var co=S.coaches.filter(function(c){return (!c.venueIds||!c.venueIds.length||c.venueIds.indexOf(v.id)>=0)&&lvl<=coachMax(c)&&coachWorks(c,day,s,dur)&&coachFree(c.id,day,s,dur);})[0];
         if(!co)continue;
         return {day:day,start:hhmm(s),duration:dur,level:lvl,coachId:co.id,members:mem};
       }
@@ -3675,6 +3775,56 @@ A.editAcademy=function(){
 function keepMonths(){ var v=rules().keepMonths; return v==null||v===""?24:+v; }
 function keepLabel(n){ return n?t("{n} months",{n:n}):t("For good"); }
 
+/* ── weekly hours, in the club and the coach form ──
+   Shown as lines (several days, one time), kept as one row per day. */
+var HRS=null;   /* {courts:bool, lines:[{days:["0"],from,to,courts}]} */
+function hoursField(list,courts){
+  var lines=[], by={};
+  (list||[]).forEach(function(h){ var k=[h.from,h.to,h.courts||""].join();
+    if(!by[k]) lines.push(by[k]={days:[],from:h.from,to:h.to,courts:h.courts});
+    by[k].days.push(String(h.day)); });
+  HRS={courts:courts,lines:lines};
+  return '<div class="f" style="margin:14px 0"><span class="tiny muted" style="display:block;margin-bottom:5px">'+(courts?t("Court hours"):t("Working hours"))+'</span><div id="hrsBox">'+hoursLines()+'</div></div>';
+}
+function hoursLines(){
+  return (HRS.lines.length?HRS.lines.map(function(l,i){
+    return '<div class="hrsline"><div class="row">'+DAYS.map(function(d,n){ var on=l.days.indexOf(String(n))>=0;
+        return '<button type="button" class="chip pick'+(on?" on":"")+'" data-multi="hrs'+i+'" data-val="'+n+'" data-act="toggleMulti" aria-label="'+esc(DAYF[n])+'">'+esc(d)+'</button>'; }).join("")+'</div>'+
+      '<div class="row hrstimes">'+fTime("hrsF"+i,t("From"),l.from)+fTime("hrsT"+i,t("To"),l.to)+
+        (HRS.courts?fNum("hrsC"+i,t("Courts"),l.courts,1,30,1):"")+
+        '<button type="button" class="btn icon" data-act="dropHours" data-id="'+i+'" aria-label="'+esc(t("Remove"))+'" title="'+esc(t("Remove"))+'">🗑</button></div></div>';
+  }).join(""):'<div class="tiny muted mb">'+(HRS.courts?t("No hours set: every court, all week. Add hours if the academy has them only at certain times."):t("No hours set: can teach at any time. Add hours if they only work at certain times."))+'</div>')+
+    '<button type="button" class="btn sm" data-act="addHours">＋ '+t("Add hours")+'</button>';
+}
+function hoursRead(){ HRS.lines.forEach(function(l,i){ l.days=mchecked("hrs"+i); l.from=mval("hrsF"+i); l.to=mval("hrsT"+i); if(HRS.courts) l.courts=mnum("hrsC"+i); }); }
+function hoursDraw(){ document.getElementById("hrsBox").innerHTML=hoursLines(); }
+A.addHours=function(){ hoursRead(); var last=HRS.lines[HRS.lines.length-1]||{from:"18:00",to:"22:00"};
+  HRS.lines.push({days:[],from:last.from,to:last.to,courts:last.courts||(HRS.courts?Math.max(1,mnum("vCourts")):undefined)}); hoursDraw(); };
+A.dropHours=function(i){ hoursRead(); HRS.lines.splice(+i,1); hoursDraw(); };
+/* one row per day, or null after saying what is wrong */
+function hoursValue(max){
+  hoursRead();
+  var out=[], bad=null;
+  HRS.lines.forEach(function(l){
+    if(!l.days.length) bad=bad||t("Pick at least one day on each line of hours.");
+    if(!l.from||!l.to||l.from>=l.to) bad=bad||t("Check the hours.");
+    if(HRS.courts&&!(l.courts>=1)) bad=bad||t("Check the hours.");
+    if(HRS.courts&&l.courts>max) bad=bad||t("The club has only {n} court(s).",{n:max});
+    l.days.forEach(function(d){
+      if(out.some(function(h){return h.day===+d&&h.from<l.to&&l.from<h.to;})) bad=bad||t("Two lines overlap on {day}.",{day:DAYF[+d]});
+      out.push(Object.assign({day:+d,from:l.from,to:l.to},HRS.courts?{courts:l.courts}:{}));
+    });
+  });
+  if(bad){ toast(bad); return null; }
+  return out.sort(function(a,b){return a.day-b.day||toMin(a.from)-toMin(b.from);});
+}
+function hoursText(list){
+  var by=[], at={};
+  (list||[]).forEach(function(h){ var k=h.from+"–"+h.to+(h.courts?" · "+t("{n} court(s)",{n:h.courts}):"");
+    if(!at[k]) by.push(at[k]={k:k,d:[]}); at[k].d.push(DAYS[h.day]); });
+  return by.map(function(x){return x.d.join(", ")+" "+x.k;}).join("  |  ");
+}
+
 /* venues */
 A.reloadNow=function(){ location.reload(); };
 A.newVenue=function(){
@@ -3690,11 +3840,13 @@ A.editVenue=function(id){ venueForm(clone(byId(S.venues,id))); };
 function venueForm(v){
   openModal(v.name?t("Edit club"):t("New club"),
     fText("vName",t("Club name"),v.name,t("e.g. Matosinhos"))+
-    fNum("vCourts",t("Courts available to the academy"),v.courts,1,30,1),
+    fNum("vCourts",t("Courts available to the academy"),v.courts,1,30,1)+
+    hoursField(v.hours,true),
     footCS(),
     function(){
       if(!mval("vName").trim()){toast(t("The club needs a name."));return;}
-      v.name=mval("vName").trim(); v.courts=Math.max(1,mnum("vCourts"));
+      var hrs=hoursValue(Math.max(1,mnum("vCourts"))); if(!hrs) return;
+      v.name=mval("vName").trim(); v.courts=Math.max(1,mnum("vCourts")); v.hours=hrs;
       put("venues",v); if(!UI.venueId)UI.venueId=v.id; closeModal();
     });
 }
@@ -3714,6 +3866,7 @@ function coachForm(c){
     fText("cName",t("Coach name"),c.name)+
     fSel("cLevel",t("Certification"),c.certLevel,[1,2,3].map(function(n){return {v:n,t:t("Level {c} — up to {n}",{c:n,n:rules().coachCertification[n]})};}))+
     (S.venues.length?fMulti("coachVenues",t("Works at"),c.venueIds||[],venueOpts()):'<div class="note warn">'+t("Create a club first.")+'</div>')+
+    hoursField(c.hours,false)+
     fText("cEmail",t("Sign-in email (optional)"),c.email,"coach@academy.pt")+
     '<div class="note info">'+t("With the email they use to sign in, this coach sees only their own classes and players. They need a Bandeja account with that email: ask YLP Solutions to invite them as a coach.")+'</div>',
     footCS(),
@@ -3722,6 +3875,7 @@ function coachForm(c){
       var em=mval("cEmail").trim().toLowerCase();
       if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(t("That does not look like an email address."));return;}
       if(em&&S.coaches.some(function(o){return o.id!==c.id&&o.email===em;})){toast(t("Another coach in this academy already uses that email."));return;}
+      var hrs=hoursValue(); if(!hrs) return; c.hours=hrs;
       c.name=mval("cName").trim(); c.certLevel=+mval("cLevel"); c.venueIds=mchecked("coachVenues"); c.email=em;
       put("coaches",c); closeModal();
     });
@@ -3879,7 +4033,8 @@ function houseTimes(k){
 function allTimes(k){
   var out=[];
   for(var m=DAY_START;m+k.duration<=DAY_END;m+=30) out.push(hhmm(m));
-  return out;
+  ((byId(S.venues,k.venueId)||{}).hours||[]).forEach(function(h){ if(out.indexOf(h.from)<0&&toMin(h.from)>=DAY_START) out.push(h.from); });
+  return out.sort(function(a,b){return toMin(a)-toMin(b);});
 }
 function freeStarts(k,day,all){
   var out=[], times=all?allTimes(k):houseTimes(k);
@@ -4330,6 +4485,8 @@ function attentionItems(){
       out.push({tone:"warn",text:t("{month} fees not created yet",{month:monthLabel(thisPeriod())}),btn:t("See"),act:"tab",id:"payments"});
   }
   if(toOpen) out.push({tone:"good",text:t("{n} new class(es) could open from the waiting list",{n:toOpen}),btn:t("See"),act:"tab",id:"waitlist"});
+  var off=READONLY?0:S.classes.filter(hoursProblem).length;
+  if(off) out.push({tone:"bad",text:t("{n} class(es) without a court or a working coach at that time",{n:off}),btn:t("See"),act:"goSub",id:"classes"});
   var weak=S.classes.filter(function(c){return (c.playerIds||[]).length<=1;}).length;
   if(weak) out.push({tone:"warn",text:t("{n} class(es) with one player or none",{n:weak}),btn:t("See"),act:"goSub",id:"classes"});
   var idle=S.players.filter(function(p){return !n.inClass[p.id];}).length;
@@ -4575,9 +4732,9 @@ function guideChapters(){
        text:t("Everyone still waiting, with what they want and when they can play.")}]},
     {key:"people", title:t("Clubs, coaches and players"), desc:t("The people and places behind the week."), stops:[
       {view:"manage", sub:"venues", target:'[data-act="newVenue"]', write:true, title:t("Clubs"),
-       text:t("Each club and how many courts the academy really uses there.")},
+       text:t("Each club, how many courts the academy uses there, and at what times it has them.")},
       {view:"manage", sub:"coaches", target:'[data-act="newCoach"]', write:true, title:t("Coaches"),
-       text:t("Name, certification and clubs. Add their sign-in email so they see only their own classes.")},
+       text:t("Name, certification, clubs and working hours. Add their sign-in email so they see only their own classes.")},
       {view:"manage", sub:"players", target:'[data-act="importPlayers"], #plist, main .wrap .sub + div', title:t("Players"),
        text:t("Paste a whole list at once. Players under 18 need a guardian, and their consent recorded.")},
       {view:"manage", sub:"classes", target:".stackwrap", title:t("Classes"),
@@ -4771,7 +4928,7 @@ function viewCalendar(){
     (UI.showFilters?filterPanel():"")+
     '<div class="card scroll only-d">'+weekGrid(cls)+'</div>'+
     '<div class="only-m">'+dayList(cls)+'</div>'+
-    '<div class="note info mt">'+t("Colour is the level, height is the length, dots are the seats. Side-by-side cards are simultaneous classes on different courts.")+'</div>';
+    '<div class="note info mt">'+t("Colour is the level, height is the length, dots are the seats. Side-by-side cards are simultaneous classes on different courts.")+(((venue()||{}).hours||[]).length?'<span class="only-d"> '+t("Striped hours: no court.")+'</span>':'')+'</div>';
   return h;
 }
 function filterPanel(){
@@ -4816,6 +4973,15 @@ function pips(k,date){
   for(var i=0;i<n;i++) s+='<span class="pip'+(i<f?" on":"")+'"></span>';
   return '<div class="pips">'+s+(n-f>0?'<span style="font-size:10px;margin-left:3px;opacity:.9">'+t("{n} free",{n:n-f})+'</span>':"")+'</div>';
 }
+/* the parts of a day when the academy has no court at the club on screen */
+function noCourt(day){
+  var hrs=((venue()||{}).hours||[]), out=[], at=DAY_START;
+  if(!hrs.length) return out;
+  hrs.filter(function(h){return h.day===day;}).sort(function(a,b){return toMin(a.from)-toMin(b.from);}).forEach(function(h){
+    if(toMin(h.from)>at) out.push([at,Math.min(DAY_END,toMin(h.from))]); at=Math.max(at,toMin(h.to)); });
+  if(at<DAY_END) out.push([at,DAY_END]);
+  return out;
+}
 function weekGrid(cls){
   var rows=(DAY_END-DAY_START)/30;
   var ws=weekStart(UI.week);
@@ -4830,6 +4996,7 @@ function weekGrid(cls){
   for(var d=0;d<7;d++){
     var items=laneOut(cls.filter(function(c){return c.day===d;}));
     var col='<div class="daycol'+(dAdd(ws,d)===today()?' today':'')+'" style="height:'+rows*ROW+'px">';
+    noCourt(d).forEach(function(x){ col+='<div class="nocourt" style="top:'+((x[0]-DAY_START)/30*ROW)+'px;height:'+((x[1]-x[0])/30*ROW)+'px"></div>'; });
     for(var i2=0;i2<rows;i2++) col+='<div class="hline'+(i2%2?" half":"")+'" style="top:'+(i2*ROW)+'px"></div>';
     items.forEach(function(c){
       var co=byId(S.coaches,c.coachId);
@@ -4850,7 +5017,12 @@ function dayList(cls){
     return '<button class="'+(i===UI.day?"on":"")+(date===today()?" istoday":"")+'" data-act="day" data-id="'+i+'"><b>'+d+'</b><span class="dnum">'+dayNum(date)+'</span><span class="tiny">'+cls.filter(function(c){return c.day===i;}).length+'</span></button>';
   }).join("")+'</div>';
   var items=cls.filter(function(c){return c.day===UI.day;}).sort(function(a,b){return toMin(a.start)-toMin(b.start);});
-  if(!items.length) return strip+'<div class="empty">'+t("No classes on {day}. Courts are free all day.",{day:esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"}))})+'</div>';
+  if(!items.length){
+    var dname=esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"})), all=(venue()||{}).hours||[], hrs=all.filter(function(h){return h.day===UI.day;});
+    return strip+'<div class="empty">'+(!all.length?t("No classes on {day}. Courts are free all day.",{day:dname}):
+      !hrs.length?t("No classes on {day}. The academy has no court that day.",{day:dname}):
+      t("No classes on {day}. Courts from {hours}.",{day:dname,hours:hrs.map(function(h){return h.from+"–"+h.to;}).join(", ")}))+'</div>';
+  }
   return strip+items.map(function(c){
     var co=byId(S.coaches,c.coachId);
     var shut=closureOf(c,sel);
@@ -5023,7 +5195,7 @@ function viewManage(){
   if(UI.sub==="venues"){
     h+=crudHead(t("Clubs"),"newVenue",t("New club"));
     h+= S.venues.length? S.venues.map(function(v){
-      return '<div class="listrow"><span class="grow"><b>'+esc(v.name)+'</b></span>'+
+      return '<div class="listrow"><span class="grow"><b>'+esc(v.name)+'</b>'+((v.hours||[]).length?'<span class="tiny muted" style="display:block">'+esc(hoursText(v.hours))+'</span>':'')+'</span>'+
         '<span class="muted small">'+t("{n} courts",{n:v.courts})+'</span>'+
         '<span class="muted small">'+t("{n} classes",{n:S.classes.filter(function(c){return c.venueId===v.id;}).length})+'</span>'+
         '<button class="btn icon" data-act="editVenue" data-id="'+v.id+'">✎</button>'+
@@ -5034,7 +5206,7 @@ function viewManage(){
   if(UI.sub==="coaches"){
     h+=crudHead(t("Coaches"),"newCoach",t("New coach"));
     h+= S.coaches.length? S.coaches.map(function(c){
-      return '<div class="listrow"><span class="grow"><b>'+esc(c.name)+'</b></span>'+
+      return '<div class="listrow"><span class="grow"><b>'+esc(c.name)+'</b>'+((c.hours||[]).length?'<span class="tiny muted" style="display:block">'+esc(hoursText(c.hours))+'</span>':'')+'</span>'+
         '<span class="muted small">L'+c.certLevel+' · '+t("up to")+' '+coachMax(c)+'</span>'+
         (c.email?'<span class="chip ok" style="padding:0 7px;font-size:11px" title="'+esc(c.email)+'">'+t("sign-in linked")+'</span>':'')+
         '<span class="muted small">'+((c.venueIds||[]).map(function(i){return (byId(S.venues,i)||{}).name;}).filter(Boolean).join(", ")||t("any club"))+'</span>'+
@@ -5066,9 +5238,10 @@ function viewManage(){
   var sorted=S.classes.slice().sort(function(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start);});
   h+= sorted.length? '<div class="card scroll stackwrap"><table class="stack"><thead><tr>'+thead(["Day","Time","Level","Coach","Club","Seats",""])+'</tr></thead><tbody>'+
     sorted.map(function(k){
+      var off=READONLY?null:hoursProblem(k);
       return '<tr><td class="th">'+DAYS[k.day]+'<span class="only-m">· '+k.start+'–'+hhmm(endOf(k))+'</span></td><td class="only-d" data-label="'+t("Time")+'">'+k.start+'–'+hhmm(endOf(k))+'</td><td data-label="'+t("Level")+'">'+lvlTag(k.level,22)+'</td>'+
         '<td data-label="'+t("Coach")+'">'+esc((byId(S.coaches,k.coachId)||{}).name||"—")+'</td>'+
-        '<td class="muted" data-label="'+t("Club")+'">'+esc((byId(S.venues,k.venueId)||{}).name||"—")+'</td>'+
+        '<td class="muted" data-label="'+t("Club")+'">'+esc((byId(S.venues,k.venueId)||{}).name||"—")+(off?'<div class="tiny" style="color:var(--alertInk)">⚠ '+esc(off)+'</div>':'')+'</td>'+
         '<td data-label="'+t("Seats")+'">'+(k.playerIds||[]).length+'/'+capOf(k)+'</td>'+
         '<td class="acts" style="text-align:right;white-space:nowrap"><button class="btn icon" data-act="openClassDetail" data-id="'+k.id+'">👥</button>'+
         '<button class="btn icon" data-act="editClass" data-id="'+k.id+'">✎</button>'+
@@ -5227,7 +5400,7 @@ function unmarkedSessions(){
 /* ── writes that the server works out (make-ups owed, seats freed): send, then
    reload, so what is on screen is what the server decided ── */
 /* what the server's refusals mean, in the planner's words (and languages) */
-var REFUSAL={"lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
+var REFUSAL={"bad-hours":"Check the hours.","lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
   expired:"This make-up class has expired.",past:"That session has already happened.",
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",

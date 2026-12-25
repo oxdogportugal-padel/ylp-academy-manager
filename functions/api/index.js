@@ -234,7 +234,7 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -262,8 +262,15 @@ async function readAll(zcql, academyId, academy) {
                         Makeups.ClosureId, Makeups.Status, Makeups.ToClassId, Makeups.ToDate, Makeups.ExpiresOn
                  FROM Makeups WHERE Makeups.${where} AND Makeups.FromDate >= ${creditSince}`),
     query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.${where} AND Charges.Period >= ${feeSince}`),
-    query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.${where} AND Charges.Status = 'due' AND Charges.Period <= ${F.addMonths(feeSince, -1)}`)
+    query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.${where} AND Charges.Status = 'due' AND Charges.Period <= ${F.addMonths(feeSince, -1)}`),
+    query(zcql, `SELECT CourtAllocations.ROWID, CourtAllocations.ClubId, CourtAllocations.DayOfWeek, CourtAllocations.FromTime,
+                        CourtAllocations.ToTime, CourtAllocations.Courts
+                 FROM CourtAllocations WHERE CourtAllocations.${where}`),
+    query(zcql, `SELECT CoachHours.ROWID, CoachHours.CoachId, CoachHours.DayOfWeek, CoachHours.FromTime, CoachHours.ToTime
+                 FROM CoachHours WHERE CoachHours.${where}`)
   ]);
+  const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
+    .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
   const charges = recentCharges.concat(oldDue);
 
   const alive = (r) => !r.Status || r.Status === 'active';
@@ -290,10 +297,11 @@ async function readAll(zcql, academyId, academy) {
   });
 
   return {
-    venues: clubs.filter(alive).map((c) => ({ id: sid(c.ROWID), name: c.Name, courts: num(c.Courts) })),
+    venues: clubs.filter(alive).map((c) => ({ id: sid(c.ROWID), name: c.Name, courts: num(c.Courts),
+      hours: hoursOf(courtHours, 'ClubId', sid(c.ROWID)) })),
     coaches: coaches.filter(alive).map((c) => ({
       id: sid(c.ROWID), name: c.Name, certLevel: num(c.CertLevel), venueIds: venuesByCoach[sid(c.ROWID)] || [],
-      email: c.Email || ''
+      email: c.Email || '', hours: hoursOf(coachHours, 'CoachId', sid(c.ROWID))
     })),
     players: players.filter(alive).map((p) => ({
       id: sid(p.ROWID), name: p.Name, level: num(p.Level), contact: p.Contact || '', notes: p.Notes || '',
@@ -346,6 +354,9 @@ function mapMakeup(m) {
            status: m.Status === 'booked' ? 'booked' : 'open',
            toClassId: m.ToClassId ? sid(m.ToClassId) : null, toDate: S.ymd(m.ToDate), expires: S.ymd(m.ExpiresOn) };
 }
+
+const mapHours = (h) => Object.assign({ day: num(h.DayOfWeek), from: String(h.FromTime).slice(0, 5), to: String(h.ToTime).slice(0, 5) },
+  h.Courts === undefined ? {} : { courts: num(h.Courts) });
 
 /* ─────────── writing one academy ─────────── */
 
@@ -479,6 +490,11 @@ async function saveRecord(app, zcql, academyId, academy, collection, record, bas
   } else {
     assertComplete(collection, record);
     if (!isNew) await assertOwned(zcql, table, record.id, academyId);
+    if (HOURS[collection] && record.hours !== undefined) {
+      const hours = S.checkHours(record.hours, collection === 'venues' ? num(record.courts) : undefined);
+      if (!hours) throw refuse(400, 'bad-hours', 'Check the hours.');
+      record = Object.assign({}, record, { hours });
+    }
     if (collection === 'coaches') await assertRefs(zcql, academyId, Array.from(new Set((record.venueIds || []).map(sid))).map((v) => ['venueId', v]));
     if (collection === 'requests') {
       await assertRefs(zcql, academyId, [['venueId', record.venueId]]);
@@ -505,6 +521,7 @@ async function saveRecord(app, zcql, academyId, academy, collection, record, bas
     await syncEnrollments(app, zcql, academyId, id, added, removed, capacityOf(record, academy));
   }
   if (collection === 'coaches') await syncClubCoaches(app, zcql, academyId, id, record.venueIds || []);
+  if (HOURS[collection] && record.hours !== undefined) await syncHours(app, zcql, academyId, HOURS[collection], id, record.hours);
   if (collection === 'requests') await syncWindows(app, zcql, academyId, id, record.windows || []);
   return { id, record, others };
 }
@@ -567,6 +584,24 @@ async function syncClubCoaches(app, zcql, academyId, coachId, want) {
   if (add.length) await ds.insertRows(add);
 }
 
+/* When the academy has a club's courts, and when a coach works. No rows means
+   all week. The new lines go in before the old ones go out, so a failure half
+   way never reads as "all week". */
+const HOURS = { venues: ['CourtAllocations', 'ClubId'], coaches: ['CoachHours', 'CoachId'] };
+async function syncHours(app, zcql, academyId, [table, fk], id, hours) {
+  const rows = await query(zcql,
+    `SELECT ${table}.ROWID, ${table}.DayOfWeek, ${table}.FromTime, ${table}.ToTime${table === 'CourtAllocations' ? `, ${table}.Courts` : ''}
+     FROM ${table} WHERE ${table}.${fk} = ${num(id)} AND ${table}.AcademyId = ${num(academyId)}`);
+  const key = (h) => [h.day, h.from, h.to, h.courts || ''].join();
+  if (rows.map(mapHours).map(key).sort().join('|') === hours.map(key).sort().join('|')) return;
+  const ds = app.datastore().table(table), old = rows.map((r) => sid(r.ROWID));
+  if (hours.length) {
+    await ds.insertRows(hours.map((h) => Object.assign({ AcademyId: academyId, [fk]: id, DayOfWeek: h.day, FromTime: h.from, ToTime: h.to },
+      h.courts ? { Courts: h.courts } : {})));
+  }
+  if (old.length) await ds.deleteRows(old).catch(() => dropRows(app, table, old));
+}
+
 async function syncWindows(app, zcql, academyId, requestId, windows) {
   const ds = app.datastore().table('RequestWindows');
   const rows = await query(zcql,
@@ -590,11 +625,11 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   if (!table) throw new Error(`Unknown collection: ${collection}`);
   await assertOwned(zcql, table, id, academyId);
 
-  const children = { classes: ['ClassEnrollments', 'ClassId'],
-                     coaches: ['ClubCoaches', 'CoachId'],
-                     requests: ['RequestWindows', 'RequestId'] }[collection];
-  if (children) {
-    const [childTable, fk] = children;
+  const children = { classes: [['ClassEnrollments', 'ClassId']],
+                     venues: [HOURS.venues],
+                     coaches: [['ClubCoaches', 'CoachId'], HOURS.coaches],
+                     requests: [['RequestWindows', 'RequestId']] }[collection] || [];
+  for (const [childTable, fk] of children) {
     const rows = await query(zcql,
       `SELECT ${childTable}.ROWID FROM ${childTable}
        WHERE ${childTable}.${fk} = ${num(id)} AND ${childTable}.AcademyId = ${num(academyId)}`);
@@ -652,7 +687,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
 const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges',
-  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations',
+  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
 /* Old history goes after the academy's keepMonths. There is no scheduler:
@@ -782,7 +817,7 @@ function stripContacts(p) {
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
   if (me.role !== 'coach') return Object.assign({}, data, { coachId: null,
-    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '' })), charges: [] });
+    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [] });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
@@ -852,8 +887,9 @@ function describe(collection, r) {
       (Array.isArray(r.playerIds) ? ` · ${r.playerIds.length} player(s)` : '');
   }
   if (collection === 'requests') return `${r.name || ''} · level ${r.level} · ${num(r.sessions)}×/week`;
-  if (collection === 'venues') return `${r.name || ''} · ${num(r.courts)} court(s)`;
-  if (collection === 'coaches') return `${r.name || ''} · L${num(r.certLevel)}`;
+  const hours = (r.hours || []).map((h) => `${DAY_NAMES[h.day]} ${h.from}–${h.to}${h.courts ? ` ×${h.courts}` : ''}`).join(', ');
+  if (collection === 'venues') return `${r.name || ''} · ${num(r.courts)} court(s)` + (hours && ` · ${hours}`);
+  if (collection === 'coaches') return `${r.name || ''} · L${num(r.certLevel)}` + (hours && ` · ${hours}`);
   return `${r.name || ''}${r.level !== undefined ? ' · level ' + r.level : ''}`;
 }
 /* What a row was, read just before it is deleted, so the log can say it. */

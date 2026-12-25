@@ -91,6 +91,7 @@
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"){
         out.charges=[]; (out.players||[]).forEach(function(x){ x.monthlyFee=null; });
         if(MODE.role==="viewer") (out.players||[]).forEach(function(x){ x.contact=""; x.notes=""; x.guardianName=""; x.guardianContact=""; });
+        if(MODE.role==="viewer") (out.coaches||[]).forEach(function(c){ c.email=""; c.hours=[]; });
       }
       if(MODE.role==="coach"){
         var own={}; (out.classes||[]).forEach(function(k){own[k.id]=1;});

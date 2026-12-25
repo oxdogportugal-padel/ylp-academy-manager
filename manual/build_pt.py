@@ -283,13 +283,20 @@ def build():
     f.append(P("A <b>tolerância de nível</b> é a que merece reflexão. Com 1, um jogador de nível 5 vê aulas de "
                "4, 5 e 6. Com 0, só de 5 — grupos mais iguais, que enchem mais devagar. Com 2, enchem depressa "
                "e jogam com mais diferença."))
+    f.append(P("Horário dos campos e dos treinadores", "h2"))
+    f.append(P("Se só tem os campos a certas horas, diga-o em <b>Gerir › Clubes</b>: por exemplo, 3 campos à terça "
+               "e à quinta, das 18:00 às 22:00. Em <b>Gerir › Treinadores</b> faz o mesmo com as horas em que cada um "
+               "trabalha. Sem horário, tudo funciona como dantes: todos os campos e treinadores, toda a semana."))
+    f.append(figure("court-hours", "O Bandeja deixa de sugerir aulas fora dessas horas e o calendário mostra-as às "
+                                   "riscas. As aulas que já existem não mudam: as que ficarem de fora aparecem no "
+                                   "<b>Início</b>, para decidir o que fazer.", 0.58, 290))
 
     # ---------- 15. telemóvel ----------
     f.append(P("15. No telemóvel", "h1"))
     f.append(P("O mesmo endereço funciona no telemóvel, com a semana um dia de cada vez e os separadores em baixo."))
     f.append(pair("mobile", "mobile-waitlist",
                   "À esquerda, o dia: toque num dia em cima, numa aula para ver quem lá está. À direita, a lista "
-                  "de espera, com cada pedido num cartão.", 0.4, 320))
+                  "de espera, com cada pedido num cartão.", 0.4, 255))
 
     # ---------- 16. o que gostaríamos de saber ----------
     f.append(P("16. O que gostaríamos de saber", "h1"))

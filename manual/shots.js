@@ -185,6 +185,16 @@ function seedHistory() {
   await p.fill('#pGContact', '912 345 678'); await p.check('#pConsent'); await p.selectOption('#pConsentMethod', 'signed form');
   await shot(p, 'player-minor', '#modalBox');
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  /* invented court hours, only typed into the form: closed without saving */
+  await p.locator('.sub [data-id="venues"]').click(); await sleep(200);
+  await p.locator('[data-act="editVenue"]').first().click(); await sleep(250);
+  await p.locator('[data-act="addHours"]').click();
+  for (const d of [1, 3]) await p.locator(`[data-multi="hrs0"][data-val="${d}"]`).click();
+  await p.locator('[data-act="addHours"]').click();
+  await p.locator('[data-multi="hrs1"][data-val="5"]').click();
+  await p.fill('#hrsF1', '09:00'); await p.fill('#hrsT1', '13:00'); await p.fill('#hrsC1', '2');
+  await shot(p, 'court-hours', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
   await p.locator('.sub [data-id="coaches"]').click(); await sleep(200);
   await p.locator('[data-act="editCoach"]').first().click(); await sleep(250);
   await p.fill('#cEmail', 'alex.reed@academy.pt');
