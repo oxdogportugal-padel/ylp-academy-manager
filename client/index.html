@@ -374,6 +374,7 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .hrsline{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .hrsline .chip{padding:5px 9px}.hrstimes{align-items:flex-end;margin-top:8px;flex-wrap:nowrap}.hrstimes .f{flex:1 1 0;min-width:0;margin:0}.hrstimes .inp{min-width:0;width:100%}
 @media(max-width:560px){.hrstimes{flex-wrap:wrap}.hrstimes .f{flex:1 1 40%}.hrstimes .f:nth-child(3){flex:0 1 48%}}
+.subm{font-weight:700}
 #acadPick{font:inherit;letter-spacing:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis;cursor:pointer}
 #acadPick[hidden],#acadName[hidden]{display:none}
 nav.tabs button{color:var(--ink2);font-weight:600}
@@ -1187,6 +1188,30 @@ var I18N={
   "To":"Às",
   "Courts":"Campos",
   "The only court at {club} is booked then.":"O único campo de {club} está ocupado a essa hora.",
+  "Substitute":"Substituto",
+  "Substitute coach":"Treinador substituto",
+  "Does not teach at {club}.":"Não dá aulas em {club}.",
+  "Certified up to level {n}.":"Habilitado até ao nível {n}.",
+  "Does not work at that time.":"Não trabalha a essa hora.",
+  "Already teaches at that time.":"Já dá aula a essa hora.",
+  "Someone else has just chosen a substitute.":"Outra pessoa acabou de escolher um substituto.",
+  "You are covering for {coach}.":"Está a substituir {coach}.",
+  "{sub} gives this session instead of {coach}.":"{sub} dá esta sessão em vez de {coach}.",
+  "Change":"Mudar",
+  "The usual coach is back":"Volta o treinador habitual",
+  "Only this day. {coach} carries on the other weeks.":"Só neste dia. Nas outras semanas continua {coach}.",
+  "Free at that time":"Livre a essa hora",
+  "Choose":"Escolher",
+  "Choose anyway":"Escolher na mesma",
+  "No other coach to choose.":"Não há outro treinador para escolher.",
+  "{coach} gives this session.":"{coach} dá esta sessão.",
+  "{coach} gives this session. They see it when they sign in.":"{coach} dá esta sessão e vê-a quando entrar no Bandeja.",
+  "The usual coach gives this session again.":"O treinador habitual volta a dar esta sessão.",
+  "Another coach for one class":"Outro treinador numa aula",
+  "Hello {name}! On {date} at {time}, {player}'s class will be given by {coach}.":"Olá {name}! A aula de {player} ({date}, {time}) será dada por {coach}.",
+  "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"Olá {name}! A sua aula ({date}, {time}) será dada por {coach}.",
+  "A substitute for one day":"Um substituto por um dia",
+  "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"Também aí, “Treinador substituto” entrega esse dia a outro treinador. Quem está livre aparece primeiro; essa pessoa vê a aula e os jogadores e pode marcar presenças.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1895,6 +1920,30 @@ var I18N={
   "To":"Hasta",
   "Courts":"Pistas",
   "The only court at {club} is booked then.":"La única pista de {club} está ocupada a esa hora.",
+  "Substitute":"Sustituto",
+  "Substitute coach":"Entrenador sustituto",
+  "Does not teach at {club}.":"No da clases en {club}.",
+  "Certified up to level {n}.":"Habilitado hasta el nivel {n}.",
+  "Does not work at that time.":"No trabaja a esa hora.",
+  "Already teaches at that time.":"Ya da clase a esa hora.",
+  "Someone else has just chosen a substitute.":"Otra persona acaba de elegir un sustituto.",
+  "You are covering for {coach}.":"Sustituyes a {coach}.",
+  "{sub} gives this session instead of {coach}.":"{sub} da esta sesión en lugar de {coach}.",
+  "Change":"Cambiar",
+  "The usual coach is back":"Vuelve el entrenador habitual",
+  "Only this day. {coach} carries on the other weeks.":"Solo este día. Las demás semanas sigue {coach}.",
+  "Free at that time":"Libre a esa hora",
+  "Choose":"Elegir",
+  "Choose anyway":"Elegir igualmente",
+  "No other coach to choose.":"No hay otro entrenador que elegir.",
+  "{coach} gives this session.":"{coach} da esta sesión.",
+  "{coach} gives this session. They see it when they sign in.":"{coach} da esta sesión y la ve al entrar en Bandeja.",
+  "The usual coach gives this session again.":"El entrenador habitual vuelve a dar esta sesión.",
+  "Another coach for one class":"Otro entrenador en una clase",
+  "Hello {name}! On {date} at {time}, {player}'s class will be given by {coach}.":"¡Hola {name}! La clase de {player} ({date}, {time}) la dará {coach}.",
+  "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"¡Hola {name}! Tu clase ({date}, {time}) la dará {coach}.",
+  "A substitute for one day":"Un sustituto por un día",
+  "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"También ahí, “Entrenador sustituto” da ese día a otro entrenador. Quien está libre aparece primero; esa persona ve la clase y sus jugadores y puede pasar lista.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2603,6 +2652,30 @@ var I18N={
   "To":"À",
   "Courts":"Terrains",
   "The only court at {club} is booked then.":"Le seul terrain de {club} est occupé à cette heure-là.",
+  "Substitute":"Remplaçant",
+  "Substitute coach":"Coach remplaçant",
+  "Does not teach at {club}.":"N’enseigne pas à {club}.",
+  "Certified up to level {n}.":"Certifié jusqu’au niveau {n}.",
+  "Does not work at that time.":"Ne travaille pas à cette heure-là.",
+  "Already teaches at that time.":"Enseigne déjà à cette heure-là.",
+  "Someone else has just chosen a substitute.":"Quelqu’un d’autre vient de choisir un remplaçant.",
+  "You are covering for {coach}.":"Vous remplacez {coach}.",
+  "{sub} gives this session instead of {coach}.":"{sub} assure cette séance à la place de {coach}.",
+  "Change":"Changer",
+  "The usual coach is back":"Le coach habituel revient",
+  "Only this day. {coach} carries on the other weeks.":"Ce jour-là seulement. Les autres semaines, {coach} continue.",
+  "Free at that time":"Libre à cette heure-là",
+  "Choose":"Choisir",
+  "Choose anyway":"Choisir quand même",
+  "No other coach to choose.":"Aucun autre coach à choisir.",
+  "{coach} gives this session.":"{coach} assure cette séance.",
+  "{coach} gives this session. They see it when they sign in.":"{coach} assure cette séance et la voit en se connectant.",
+  "The usual coach gives this session again.":"Le coach habituel assure de nouveau cette séance.",
+  "Another coach for one class":"Un autre coach pour un cours",
+  "Hello {name}! On {date} at {time}, {player}'s class will be given by {coach}.":"Bonjour {name} ! Le cours de {player} ({date}, {time}) sera assuré par {coach}.",
+  "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"Bonjour {name} ! Votre cours ({date}, {time}) sera assuré par {coach}.",
+  "A substitute for one day":"Un remplaçant pour un jour",
+  "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"Au même endroit, « Coach remplaçant » confie ce jour à un autre coach. Les coachs libres apparaissent en premier ; la personne choisie voit le cours et ses joueurs et peut faire l’appel.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -2841,7 +2914,7 @@ var DEFAULT_RULES={
 /* ─────────── state ─────────── */
 var S={ academy:{name:"My Padel Academy", rules:clone(DEFAULT_RULES)},
         venues:[], coaches:[], players:[], classes:[], requests:[],
-        today:"", closures:[], attendance:[], makeups:[], charges:[] };
+        today:"", closures:[], attendance:[], makeups:[], substitutes:[], charges:[] };
 var UI={ view:"home", sub:"academy", venueId:null, day:(new Date().getDay()+6)%7, week:0, showFilters:false,
          filters:{minLvl:null,maxLvl:null,coachId:"",duration:"",onlyFree:false} };
 var storage="off", booted=false;
@@ -3205,7 +3278,7 @@ function applyData(d){
     S.academy={ name:d.academy.name, rules:d.academy.rules||{} };
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
-    S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[];
+    S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[];
     S.charges=d.charges||[];
     COACH_ID=d.coachId||null;
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
@@ -3326,7 +3399,7 @@ function tabsFor(){
 var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoach","newPlayer","editPlayer","delPlayer",
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
-  "cancelSession","reopenSession","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
+  "cancelSession","reopenSession","pickSub","setSub","clearSub","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
   "genFees","payCharge","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
 (function(){
   var st=document.createElement("style");
@@ -3621,10 +3694,11 @@ function visibleClasses(){
   var f=UI.filters,v=venue();
   if(!v) return [];
   return S.classes.filter(function(c){
-    if(c.venueId!==v.id) return false;
+    var date=dateIn(c,UI.week);
+    if(c.venueId!==v.id||!runsFor(c,date)) return false;
     if(f.minLvl!=null&&c.level<f.minLvl) return false;
     if(f.maxLvl!=null&&c.level>f.maxLvl) return false;
-    if(f.coachId&&c.coachId!==f.coachId) return false;
+    if(f.coachId&&(teacherOn(c,date)||{}).id!==f.coachId) return false;
     if(f.duration&&c.duration!==+f.duration) return false;
     if(f.onlyFree&&(c.playerIds||[]).length>=capOf(c)) return false;
     return true;
@@ -3984,6 +4058,7 @@ A.openClassDetail=function(id,el){ classDetail(id,el&&el.dataset&&el.dataset.dat
 function classDetail(id,date){
   var k=byId(S.classes,id); if(!k)return;
   if(!date||dDay(date)!==k.day) date=(DETAIL&&DETAIL.id===id&&DETAIL.date)||nextDate(k);
+  if(!runsFor(k,date)) date=coverDate(k);
   var co=byId(S.coaches,k.coachId), v=byId(S.venues,k.venueId);
   var roster=(k.playerIds||[]).map(function(i){return byId(S.players,i);}).filter(Boolean);
   var free=capOf(k)-roster.length, r=rules(), closed=!!closureOf(k,date);
@@ -4438,7 +4513,7 @@ function longDate(){
 }
 function homeNumbers(){
   var seats=0, filled=0, inClass={};
-  S.classes.forEach(function(c){ seats+=capOf(c); filled+=(c.playerIds||[]).length;
+  weekly().forEach(function(c){ seats+=capOf(c); filled+=(c.playerIds||[]).length;
     (c.playerIds||[]).forEach(function(id){ inClass[id]=1; }); });
   return { seats:seats, filled:filled, pct:seats?Math.round(filled/seats*100):0,
            active:Object.keys(inClass).length, inClass:inClass, waiting:openRequests().length };
@@ -4449,18 +4524,18 @@ function kpi(label,value,sub,act,id){
     (sub?'<span class="kpisub">'+esc(sub)+'</span>':'')+'</button>';
 }
 function classRow(c,isNext){
-  var co=byId(S.coaches,c.coachId), v=byId(S.venues,c.venueId), n=(c.playerIds||[]).length, cap=capOf(c);
+  var v=byId(S.venues,c.venueId), n=(c.playerIds||[]).length, cap=capOf(c);
   var shut=closureOf(c,today()), marked=markedCount(c,today());
   return '<button class="hrow'+(isNext&&!shut?' next':'')+(shut?' shut':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+today()+'">'+
     '<span class="htime">'+c.start+'<small>'+hhmm(endOf(c))+'</small></span>'+lvlTag(c.level,26)+
-    '<span class="grow"><b>'+esc(co?co.name:"—")+'</b>'+(S.venues.length>1&&v?'<small> · '+esc(v.name)+'</small>':'')+
+    '<span class="grow"><b>'+teacherName(c,today())+'</b>'+(S.venues.length>1&&v?'<small> · '+esc(v.name)+'</small>':'')+
     (shut?' <span class="chip bad hnext">'+t("Cancelled")+'</span>':isNext?' <span class="chip warn hnext">'+t("Next")+'</span>':'')+
     (marked&&!shut?' <span class="chip ok hnext" title="'+esc(t("Attendance taken"))+'">✓</span>':'')+'</span>'+
     '<span class="hseats'+(n>=cap?' full':n<=1?' low':'')+'">'+t("{a} of {b}",{a:shut?0:Math.max(0,takenOn(c,today())),b:cap})+'</span></button>';
 }
 function todayCard(){
   var d=todayIdx(), now=nowMin();
-  var list=S.classes.filter(function(c){return c.day===d;}).sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+  var list=S.classes.filter(function(c){return c.day===d&&runsFor(c,today());}).sort(function(a,b){return toMin(a.start)-toMin(b.start);});
   var nextId=null; for(var i=0;i<list.length;i++){ if(toMin(list[i].start)+list[i].duration>now){ nextId=list[i].id; break; } }
   return '<section class="card pad hcard"><div class="hhead"><h3>'+t("Today")+'</h3>'+
     '<button class="btn sm" data-act="tab" data-id="calendar">'+t("Calendar")+' →</button></div>'+
@@ -4507,7 +4582,7 @@ function attentionCard(){
 }
 function weekCard(){
   var rows=DAYS.map(function(dn,d){
-    var cls=S.classes.filter(function(c){return c.day===d;}), seats=0, filled=0;
+    var cls=weekly().filter(function(c){return c.day===d;}), seats=0, filled=0;
     cls.forEach(function(c){ seats+=capOf(c); filled+=(c.playerIds||[]).length; });
     var pct=seats?Math.round(filled/seats*100):0;
     return '<div class="mrow'+(d===todayIdx()?' today':'')+'" title="'+esc(DAYF[d])+': '+esc(t("{a} of {b}",{a:filled,b:seats}))+'">'+
@@ -4545,7 +4620,7 @@ function viewHome(){
   if(COACH_MODE){
     var nC=homeNumbers();
     return hi+'<div class="kpis">'+
-      kpi(t("My classes this week"),S.classes.length,"","tab","calendar")+
+      kpi(t("My classes this week"),S.classes.filter(function(c){return (teacherOn(c,dateIn(c,0))||{}).id===COACH_ID;}).length,"","tab","calendar")+
       kpi(t("My players"),S.players.length,"")+
       kpi(t("Seats filled"),nC.pct+'%',t("{a} of {b}",{a:nC.filled,b:nC.seats}))+'</div>'+
       '<div class="hgrid">'+todayCard()+(attentionItems().length?attentionCard():'')+weekCard()+'</div>';
@@ -4699,6 +4774,8 @@ function guideChapters(){
        text:t("Open a class: each player has Here, No-show and Excused. “Everyone here” marks the rest in one tap. Coaches can do it from their phone.")},
       {view:"calendar", target:".ev, .daycard", write:true, title:t("Cancelling one session"),
        text:t("In the same window, “Cancel this session” cancels only that day, and can owe its players a make-up class.")},
+      {view:"calendar", target:".ev, .daycard", write:true, title:t("A substitute for one day"),
+       text:t("Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.")},
       {view:"waitlist", target:"#makeups, main h3", write:true, title:t("Make-up classes"),
        text:t("What is owed, and until when. “Find a session” lists the sessions with a free seat at the player's level; one tap books it.")},
       {view:"calendar", target:".ev, .daycard", title:t("Telling the players"),
@@ -4999,12 +5076,11 @@ function weekGrid(cls){
     noCourt(d).forEach(function(x){ col+='<div class="nocourt" style="top:'+((x[0]-DAY_START)/30*ROW)+'px;height:'+((x[1]-x[0])/30*ROW)+'px"></div>'; });
     for(var i2=0;i2<rows;i2++) col+='<div class="hline'+(i2%2?" half":"")+'" style="top:'+(i2*ROW)+'px"></div>';
     items.forEach(function(c){
-      var co=byId(S.coaches,c.coachId);
       var top=((toMin(c.start)-DAY_START)/30)*ROW, h=(c.duration/30)*ROW;
       var w=100/c._lanes;
       var date=dAdd(ws,d), shut=closureOf(c,date);
       col+='<button class="ev'+(c._lanes>1?' narrow':'')+(shut?' closed':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+date+'" style="top:'+(top+1)+'px;height:'+(h-3)+'px;left:calc('+(c._lane*w)+'% + 2px);width:calc('+w+'% - 4px);background:'+lvlColor(c.level)+'">'+
-        '<b>'+c.start+'</b><i>'+(shut?t("Cancelled"):'L'+fmtLvl(c.level)+' · '+esc(co?co.name.split(" ")[0]:"—"))+'</i>'+(shut?'':pips(c,date))+'</button>';
+        '<b>'+c.start+'</b><i>'+(shut?t("Cancelled"):'L'+fmtLvl(c.level)+' · '+teacherName(c,date,true))+'</i>'+(shut?'':pips(c,date))+'</button>';
     });
     cols+=col+'</div>';
   }
@@ -5024,11 +5100,10 @@ function dayList(cls){
       t("No classes on {day}. Courts from {hours}.",{day:dname,hours:hrs.map(function(h){return h.from+"–"+h.to;}).join(", ")}))+'</div>';
   }
   return strip+items.map(function(c){
-    var co=byId(S.coaches,c.coachId);
     var shut=closureOf(c,sel);
     return '<button class="daycard'+(shut?' closed':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+sel+'" style="background:'+lvlColor(c.level)+'">'+
       '<div class="row" style="justify-content:space-between"><b>'+c.start+'–'+hhmm(endOf(c))+'</b><span class="tiny">'+(shut?t("Cancelled"):c.duration+' min')+'</span></div>'+
-      '<div class="tiny">'+t("Level")+' '+fmtLvl(c.level)+' · '+esc(co?co.name:"—")+'</div>'+(shut?'':pips(c,sel))+'</button>';
+      '<div class="tiny">'+t("Level")+' '+fmtLvl(c.level)+' · '+teacherName(c,sel)+'</div>'+(shut?'':pips(c,sel))+'</button>';
   }).join("");
 }
 /* ── setup checklist ──
@@ -5235,7 +5310,7 @@ function viewManage(){
     return h;
   }
   h+=crudHead(t("Classes"),"newClass",t("New class"));
-  var sorted=S.classes.slice().sort(function(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start);});
+  var sorted=weekly().sort(function(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start);});
   h+= sorted.length? '<div class="card scroll stackwrap"><table class="stack"><thead><tr>'+thead(["Day","Time","Level","Coach","Club","Seats",""])+'</tr></thead><tbody>'+
     sorted.map(function(k){
       var off=READONLY?null:hoursProblem(k);
@@ -5363,6 +5438,33 @@ function closureOf(k,date){
   return (S.closures||[]).filter(function(c){ return date>=c.from&&date<=c.to&&
     (c.classId?c.classId===k.id:(!c.venueId||c.venueId===k.venueId)); })[0]||null;
 }
+/* ── substitutes: another coach for one session ──
+   A coach is sent the classes they stand in for marked `cover`: those exist
+   for them only on the dates of the substitution. */
+function subOf(k,date){ return (S.substitutes||[]).filter(function(x){return x.classId===k.id&&x.date===date;})[0]||null; }
+function teacherOn(k,date){ var x=subOf(k,date); return byId(S.coaches,x?x.coachId:k.coachId); }
+function runsFor(k,date){ return !k.cover||!!subOf(k,date); }
+function weekly(){ return S.classes.filter(function(k){return !k.cover;}); }
+function coverDate(k){
+  var ds=(S.substitutes||[]).filter(function(x){return x.classId===k.id;}).map(function(x){return x.date;}).sort(), t0=today();
+  return ds.filter(function(d){return d>=t0;})[0]||ds[ds.length-1]||nextDate(k);
+}
+function teacherName(k,date,first){
+  var co=teacherOn(k,date), n=co?(first?co.name.split(" ")[0]:co.name):"—";
+  return (subOf(k,date)?'<span class="subm" title="'+esc(t("Substitute"))+'">⇄</span> ':'')+esc(n);
+}
+/* why this coach could not take this session, in words; none when they can */
+function subProblems(co,k,date){
+  var out=[], s=toMin(k.start), v=byId(S.venues,k.venueId);
+  if(v&&co.venueIds&&co.venueIds.length&&co.venueIds.indexOf(v.id)<0) out.push(t("Does not teach at {club}.",{club:v.name}));
+  if(k.level>coachMax(co)) out.push(t("Certified up to level {n}.",{n:fmtLvl(coachMax(co))}));
+  if(!coachWorks(co,k.day,s,k.duration)) out.push(t("Does not work at that time."));
+  if(S.classes.some(function(c){
+    if(c.id===k.id||c.day!==k.day||closureOf(c,date)||!overl(toMin(c.start),c.duration,s,k.duration)) return false;
+    var x=subOf(c,date); return (x?x.coachId:c.coachId)===co.id;
+  })) out.push(t("Already teaches at that time."));
+  return out;
+}
 function markOf(k,date,pid){
   var a=(S.attendance||[]).filter(function(x){return x.classId===k.id&&x.date===date&&x.playerId===pid;})[0];
   return a?a.status:"";
@@ -5376,7 +5478,7 @@ function awayOn(k,date){
 /* seats actually taken that day: the class's players who are coming, plus guests */
 function takenOn(k,date){ return (k.playerIds||[]).length-awayOn(k,date)+guestsOf(k,date).length; }
 function freeOn(k,date){ return capOf(k)-takenOn(k,date); }
-function canMark(k){ return !READONLY||(COACH_MODE&&k&&k.coachId===COACH_ID); }
+function canMark(k,date){ var x; return !READONLY||(COACH_MODE&&k&&(k.coachId===COACH_ID||!!((x=subOf(k,date))&&x.coachId===COACH_ID))); }
 function markedCount(k,date){ return (S.attendance||[]).filter(function(x){return x.classId===k.id&&x.date===date;}).length; }
 function makeupExpired(m){ return m.status==="open"&&m.expires&&m.expires<today(); }
 function makeupsToBook(){ return (S.makeups||[]).filter(function(m){return m.status==="open"&&!makeupExpired(m)&&byId(S.players,m.playerId);}); }
@@ -5390,7 +5492,8 @@ function unmarkedSessions(){
       if(dDay(d)!==k.day) continue;
       if(i===0&&endOf(k)>now) continue;
       if(closureOf(k,d)||markedCount(k,d)) continue;
-      if(!canMark(k)) continue;
+      if(!canMark(k,d)||!runsFor(k,d)) continue;
+      if(COACH_MODE&&(teacherOn(k,d)||{}).id!==COACH_ID) continue;   /* the substitute's to mark */
       out.push({k:k,date:d});
     }
   });
@@ -5400,7 +5503,7 @@ function unmarkedSessions(){
 /* ── writes that the server works out (make-ups owed, seats freed): send, then
    reload, so what is on screen is what the server decided ── */
 /* what the server's refusals mean, in the planner's words (and languages) */
-var REFUSAL={"bad-hours":"Check the hours.","lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
+var REFUSAL={"bad-hours":"Check the hours.",taken:"Someone else has just chosen a substitute.","lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
   expired:"This make-up class has expired.",past:"That session has already happened.",
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
@@ -5437,35 +5540,42 @@ function weekNav(){
 function sessionPanel(k,date){
   var cl=closureOf(k,date), t0=today(), r=sessRules();
   var when=date===t0?t("Today"):date<t0?t("Past"):t("Upcoming");
+  var arrow=k.cover?' style="visibility:hidden"':'';
   var head='<div class="sesshead">'+
-    '<button class="btn sm icon" data-act="sessPrev" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Previous week"))+'">‹</button>'+
+    '<button class="btn sm icon"'+arrow+' data-act="sessPrev" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Previous week"))+'">‹</button>'+
     '<div class="grow" style="text-align:center"><b>'+esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))+'</b>'+
       ' <span class="chip '+(date===t0?"ok":"")+'" style="padding:1px 8px;font-size:11px">'+when+'</span></div>'+
-    '<button class="btn sm icon" data-act="sessNext" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Next week"))+'">›</button></div>';
+    '<button class="btn sm icon"'+arrow+' data-act="sessNext" data-id="'+k.id+'" data-date="'+date+'" aria-label="'+esc(t("Next week"))+'">›</button></div>';
   if(cl){
     var scope=cl.classId?t("This session is cancelled."):cl.venueId?t("{club} is closed.",{club:(byId(S.venues,cl.venueId)||{}).name||"—"}):t("The academy is closed.");
     return '<div class="sess">'+head+'<div class="note warn mt"><div><b>'+esc(scope)+'</b>'+(cl.reason?' '+esc(cl.reason):'')+
       (cl.makeup?'<div class="tiny" style="margin-top:3px">'+t("Its players are owed a make-up class.")+'</div>':'')+'</div></div>'+
-      '<div class="row mt">'+(canMark(k)?'<button class="btn sm primary" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Tell the players")+'</button>':'')+
+      '<div class="row mt">'+(canMark(k,date)?'<button class="btn sm primary" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Tell the players")+'</button>':'')+
       (cl.classId?'<button class="btn sm" data-act="reopenSession" data-id="'+cl.id+'">'+t("Undo the cancellation")+'</button></div>'
         :'</div><div class="tiny muted mt">'+t("Closed days are managed in Manage › Closed days.")+'</div>')+'</div>';
   }
-  var free=freeOn(k,date), guests=guestsOf(k,date);
-  return '<div class="sess">'+head+
+  var free=freeOn(k,date), guests=guestsOf(k,date), sub=subOf(k,date), usual=byId(S.coaches,k.coachId)||{name:"—"}, sco=sub&&byId(S.coaches,sub.coachId);
+  var subNote=!sco?'':'<div class="note info mt subnote"><div class="grow"><b>⇄ '+esc(sco.id===COACH_ID?t("You are covering for {coach}.",{coach:usual.name})
+      :t("{sub} gives this session instead of {coach}.",{sub:sco.name,coach:usual.name}))+'</b>'+
+    (READONLY||date<t0?'':subProblems(sco,k,date).map(function(x){return '<div class="tiny">⚠ '+esc(x)+'</div>';}).join(""))+
+    (READONLY||!subDay(date)?'':'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="pickSub" data-id="'+k.id+'" data-date="'+date+'">'+t("Change")+'</button>'+
+      '<button class="btn sm" data-act="clearSub" data-id="'+k.id+'" data-date="'+date+'">'+t("The usual coach is back")+'</button></div>')+'</div></div>';
+  return '<div class="sess">'+head+subNote+
     '<div class="row mt" style="justify-content:space-between;gap:6px">'+
       '<span class="small muted">'+t("{a} of {b} seat(s) taken that day",{a:takenOn(k,date),b:capOf(k)})+
         (guests.length?' · '+t("{n} make-up(s)",{n:guests.length}):'')+'</span>'+
-      (canMark(k)&&date<=t0&&((k.playerIds||[]).length||guests.length)?'<button class="btn sm" data-act="allHere" data-id="'+k.id+'" data-date="'+date+'">✓ '+t("Everyone here")+'</button>':'')+
+      (canMark(k,date)&&date<=t0&&((k.playerIds||[]).length||guests.length)?'<button class="btn sm" data-act="allHere" data-id="'+k.id+'" data-date="'+date+'">✓ '+t("Everyone here")+'</button>':'')+
     '</div>'+
-    (date>t0&&canMark(k)?'<div class="tiny muted" style="margin-top:4px">'+t("Who came is marked on the day. Before it, you can note who has let you know they will miss it.")+'</div>':'')+
-    (canMark(k)||(!READONLY&&date>=t0)?'<div class="row mt">'+
-      (canMark(k)?'<button class="btn sm" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Message the players")+'</button>':'')+
+    (date>t0&&canMark(k,date)?'<div class="tiny muted" style="margin-top:4px">'+t("Who came is marked on the day. Before it, you can note who has let you know they will miss it.")+'</div>':'')+
+    (canMark(k,date)||(!READONLY&&date>=t0)?'<div class="row mt">'+
+      (!READONLY&&!sco&&subDay(date)&&S.coaches.length>1?'<button class="btn sm" data-act="pickSub" data-id="'+k.id+'" data-date="'+date+'">⇄ '+t("Substitute coach")+'</button>':'')+
+      (canMark(k,date)?'<button class="btn sm" data-act="msgSession" data-id="'+k.id+'" data-date="'+date+'">💬 '+t("Message the players")+'</button>':'')+
       (!READONLY&&date>=t0?'<button class="btn sm danger" data-act="cancelSession" data-id="'+k.id+'" data-date="'+date+'">'+t("Cancel this session")+'</button>':'')+'</div>':'')+
     '</div>';
 }
 function markSeg(k,date,pid,guest){
   var cur=markOf(k,date,pid);
-  if(!canMark(k)){
+  if(!canMark(k,date)){
     return cur?'<span class="chip '+(cur==="present"?"ok":cur==="excused"?"warn":"bad")+'">'+t(MARK_LABEL[cur])+'</span>':'';
   }
   var future=date>today();
@@ -5483,14 +5593,14 @@ A.sessPrev=function(id,el){ classDetail(id,dAdd(el.dataset.date,-7)); };
 A.sessNext=function(id,el){ classDetail(id,dAdd(el.dataset.date,7)); };
 A.mark=function(id,el){
   var k=byId(S.classes,id), date=el.dataset.date, pid=el.dataset.p, s=el.dataset.s;
-  if(!k||!canMark(k)) return;
+  if(!k||!canMark(k,date)) return;
   if(s==="present"&&date>today()){ toast(t("Who came is marked on the day itself.")); return; }
   var next=markOf(k,date,pid)===s?"":s;
   setMarks(k,date,(function(){ var o={}; o[pid]=next; return o; })());
 };
 A.allHere=function(id,el){
   var k=byId(S.classes,id), date=el.dataset.date, o={};
-  if(!k||!canMark(k)) return;
+  if(!k||!canMark(k,date)) return;
   (k.playerIds||[]).concat(guestsOf(k,date).map(function(m){return m.playerId;})).forEach(function(pid){
     if(!markOf(k,date,pid)) o[pid]="present";
   });
@@ -5511,6 +5621,33 @@ function setMarks(k,date,marks){
   }).catch(function(){});
 }
 A.openSession=function(id,el){ classDetail(id,el.dataset.date); };
+
+/* another coach for one session: who can take it first, and why the others cannot */
+function subDay(date){ return date>=dAdd(today(),-60)&&date<=dAdd(today(),366); }
+A.pickSub=function(id,el){
+  var k=byId(S.classes,id), date=el.dataset.date; if(!k) return;
+  var cur=subOf(k,date), usual=byId(S.coaches,k.coachId);
+  var list=S.coaches.filter(function(c){return c.id!==k.coachId&&!(cur&&cur.coachId===c.id);})
+    .map(function(c){return {c:c,bad:subProblems(c,k,date)};})
+    .sort(function(a,b){return a.bad.length-b.bad.length||a.c.name.localeCompare(b.c.name);});
+  openModal(t("Substitute coach"),
+    '<p style="margin:0 0 10px"><b>'+esc(fmtDate(date,{weekday:"long",day:"numeric",month:"long"}))+' · '+k.start+'</b></p>'+
+    '<p class="muted small" style="margin:0 0 12px">'+t("Only this day. {coach} carries on the other weeks.",{coach:esc(usual?usual.name:"—")})+'</p>'+
+    (list.length?list.map(function(x){
+      return '<div class="listrow"><span class="grow"><b>'+esc(x.c.name)+'</b><span class="tiny" style="display:block;color:'+(x.bad.length?'var(--alertInk)':'var(--turfInk)')+'">'+
+        (x.bad.length?x.bad.map(esc).join(" "):'✓ '+t("Free at that time"))+'</span></span>'+
+        '<button class="btn sm'+(x.bad.length?'':' primary')+'" data-act="setSub" data-id="'+k.id+'" data-date="'+date+'" data-c="'+x.c.id+'">'+(x.bad.length?t("Choose anyway"):t("Choose"))+'</button></div>';
+    }).join(""):'<div class="empty">'+t("No other coach to choose.")+'</div>'),
+    '<button class="btn" data-act="openSession" data-id="'+k.id+'" data-date="'+date+'">'+t("Back")+'</button>',null);
+};
+function saveSub(id,date,coachId,said){
+  act("substitute",{classId:id,date:date,coachId:coachId}).then(function(){ toast(said); classDetail(id,date); }).catch(function(){});
+}
+A.setSub=function(id,el){
+  var c=byId(S.coaches,el.dataset.c); if(!c) return;
+  closeModal(); saveSub(id,el.dataset.date,c.id,c.email?t("{coach} gives this session. They see it when they sign in.",{coach:c.name}):t("{coach} gives this session.",{coach:c.name}));
+};
+A.clearSub=function(id,el){ saveSub(id,el.dataset.date,null,t("The usual coach gives this session again.")); };
 
 /* cancel one session */
 A.cancelSession=function(id,el){
@@ -5594,7 +5731,7 @@ A.findMakeup=function(id){
     '<p class="muted small" style="margin:0 0 12px">'+t("Sessions with a free seat at level {a}–{b}, until {date}.",
       {a:fmtLvl(p.level-rules().levelTolerance),b:fmtLvl(p.level+rules().levelTolerance),date:fmtDate(m.expires&&m.expires<dAdd(today(),27)?m.expires:dAdd(today(),27))})+'</p>'+
     (opts.length?opts.map(function(o){
-      var v=byId(S.venues,o.k.venueId), co=byId(S.coaches,o.k.coachId), f=freeOn(o.k,o.date);
+      var v=byId(S.venues,o.k.venueId), co=teacherOn(o.k,o.date), f=freeOn(o.k,o.date);
       return '<div class="listrow">'+lvlTag(o.k.level,24)+'<span class="grow"><b>'+esc(fmtDate(o.date))+' · '+o.k.start+'</b>'+
         '<span class="tiny muted" style="display:block">'+esc((v?v.name:"—")+' · '+(co?co.name:"—"))+' · '+t("{n} seat(s) free",{n:f})+'</span></span>'+
         '<button class="btn sm primary" data-act="bookMakeup" data-id="'+m.id+'" data-k="'+o.k.id+'" data-date="'+o.date+'">'+t("Book")+'</button></div>';
@@ -5893,7 +6030,11 @@ function canNote(pid){
   if(!READONLY) return true;
   return COACH_MODE&&S.classes.some(function(k){return k.coachId===COACH_ID&&(k.playerIds||[]).indexOf(pid)>=0;});
 }
-function plink(p){ return '<button class="plink" data-act="openPlayer" data-id="'+p.id+'">'+esc(p.name)+'</button>'; }
+function plink(p){
+  /* a player a coach meets for one day only: a name, not their history */
+  if(COACH_MODE&&!canNote(p.id)) return '<b>'+esc(p.name)+'</b>';
+  return '<button class="plink" data-act="openPlayer" data-id="'+p.id+'">'+esc(p.name)+'</button>';
+}
 A.openPlayer=function(id){
   var p=byId(S.players,id); if(!p) return;
   CARD={id:id,data:null}; DETAIL=null; MSG=null;
@@ -6035,7 +6176,7 @@ function recipientsFor(p){
   if(p.minor&&p.guardianContact) return [{name:p.guardianName||p.name,guardian:true,player:p,ways:parseContact(p.guardianContact)}];
   return [{name:p.name,guardian:false,player:p,ways:parseContact(p.contact)}];
 }
-var MSG_SUBJECT={cancel:"Class cancelled",makeup:"Make-up class booked",fee:"Fee reminder",closed:"Closed days",general:"Message from {academy}"};
+var MSG_SUBJECT={cancel:"Class cancelled",sub:"Another coach for one class",makeup:"Make-up class booked",fee:"Fee reminder",closed:"Closed days",general:"Message from {academy}"};
 function msgText(kind,r,v){
   var g=r.guardian, n=firstName(r.name), pl=r.player.name, A0=S.academy.name||"", lines=[];
   if(kind==="cancel"){
@@ -6043,6 +6184,9 @@ function msgText(kind,r,v){
                 :t("Hello {name}! Your class on {date} at {time} is cancelled.",{name:n,date:v.date,time:v.time}));
     if(v.reason) lines.push(t("Reason: {reason}.",{reason:v.reason}));
     if(v.owed) lines.push(t("A make-up class is owed; we will suggest a time."));
+  } else if(kind==="sub"){
+    lines.push(g?t("Hello {name}! On {date} at {time}, {player}'s class will be given by {coach}.",{name:n,player:pl,date:v.date,time:v.time,coach:v.coach})
+                :t("Hello {name}! On {date} at {time}, your class will be given by {coach}.",{name:n,date:v.date,time:v.time,coach:v.coach}));
   } else if(kind==="makeup"){
     lines.push(g?t("Hello {name}! {player}'s make-up class is booked for {date} at {time}, at {club}.",{name:n,player:pl,date:v.date,time:v.time,club:v.club})
                 :t("Hello {name}! Your make-up class is booked for {date} at {time}, at {club}.",{name:n,date:v.date,time:v.time,club:v.club}));
@@ -6123,7 +6267,8 @@ A.msgSession=function(id,el){
   var cl=closureOf(k,date), players=(k.playerIds||[]).map(function(i){return byId(S.players,i);}).filter(Boolean);
   if(!cl) players=players.concat(guestsOf(k,date).map(function(m){return byId(S.players,m.playerId);}).filter(Boolean));
   var v={date:fmtDate(date,{weekday:"long",day:"numeric",month:"long"}),time:k.start,reason:cl?cl.reason:"",owed:cl?cl.makeup:false};
-  openMessages(cl?"cancel":"general",cl?t("Tell the players"):t("Message the players"),itemsFor(players,v));
+  var sub=!cl&&date>=today()&&subOf(k,date)&&teacherOn(k,date); if(sub) v.coach=sub.name;
+  openMessages(cl?"cancel":sub?"sub":"general",cl?t("Tell the players"):t("Message the players"),itemsFor(players,v));
 };
 A.msgPlayer=function(id){ var p=byId(S.players,id); if(p) openMessages("general",t("Message {name}",{name:p.name}),itemsFor([p],{})); };
 A.msgMakeup=function(id){

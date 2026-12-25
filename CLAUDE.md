@@ -229,6 +229,13 @@ the Catalyst console or through its MCP tools; there is no setup script.
   suggestion goes through them. A class already in the week is never moved or
   refused because hours changed: `hoursProblem` flags it on Home and in the
   class list. Viewers are not sent coaches' hours.
+- **A substitute is one coach for one session** (`Substitutions`, path
+  `substitute`); the class keeps its weekly coach. Ask `teacherOn(k, date)`,
+  never `k.coachId`, when showing or checking a dated session. `viewFor` sends
+  the substitute that class marked `cover`, its players with contacts but no
+  notes, and marks for that date only, until `SUB_DAYS` after; `coachOwns`
+  allows attendance on the same terms. In the planner, `runsFor` hides a cover
+  on other dates and `weekly()` leaves covers out of weekly totals.
 - **Court time is a contract, not a building.** `court_allocations` records how
   many of a venue's courts the academy actually controls and when. An academy
   renting 3 of 8 courts on Tuesday evenings is normal, and ignoring it is the

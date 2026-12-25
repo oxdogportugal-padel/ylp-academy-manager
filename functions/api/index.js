@@ -225,6 +225,8 @@ function publicAcademy(academy, me) {
 /* Dated history is read for a window, not forever: the last nine weeks of
    attendance and closures, and the make-ups that could still matter. */
 const HISTORY_DAYS = 63;
+/* how long after the session a substitute still sees it, to mark who came */
+const SUB_DAYS = 7;
 const CHARGE_COLS = ['ROWID', 'PlayerId', 'PlayerName', 'Period', 'Kind', 'Description', 'Amount', 'Status',
   'DueOn', 'PaidOn', 'Method', 'Note'].map((c) => 'Charges.' + c).join(', ');
 async function readAll(zcql, academyId, academy) {
@@ -234,7 +236,7 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -267,7 +269,9 @@ async function readAll(zcql, academyId, academy) {
                         CourtAllocations.ToTime, CourtAllocations.Courts
                  FROM CourtAllocations WHERE CourtAllocations.${where}`),
     query(zcql, `SELECT CoachHours.ROWID, CoachHours.CoachId, CoachHours.DayOfWeek, CoachHours.FromTime, CoachHours.ToTime
-                 FROM CoachHours WHERE CoachHours.${where}`)
+                 FROM CoachHours WHERE CoachHours.${where}`),
+    query(zcql, `SELECT Substitutions.ROWID, Substitutions.ClassId, Substitutions.SessionDate, Substitutions.CoachId
+                 FROM Substitutions WHERE Substitutions.${where} AND Substitutions.SessionDate >= ${since}`)
   ]);
   const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
     .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
@@ -335,6 +339,9 @@ async function readAll(zcql, academyId, academy) {
       playerId: sid(a.PlayerId), status: a.Status
     })),
     makeups: credits.map(mapMakeup),
+    substitutes: S.liveSubs(subs.map(mapSub),
+      classes.filter(alive).map((k) => ({ id: sid(k.ROWID), day: num(k.DayOfWeek), coachId: sid(k.CoachId) })),
+      coaches.filter(alive).map((c) => sid(c.ROWID))).map((x) => Object.assign(x, { date: S.ymd(x.date) })),
     charges: charges.map(mapCharge)
   };
 }
@@ -344,6 +351,7 @@ function mapCharge(c) {
            status: F.STATUSES.includes(c.Status) ? c.Status : 'due', dueOn: S.ymd(c.DueOn), paidOn: S.ymd(c.PaidOn),
            method: c.Method || '', note: c.Note || '' };
 }
+const mapSub = (x) => ({ id: sid(x.ROWID), classId: sid(x.ClassId), date: num(x.SessionDate), coachId: sid(x.CoachId) });
 function mapClosure(c) {
   return { id: sid(c.ROWID), venueId: c.ClubId ? sid(c.ClubId) : null, classId: c.ClassId ? sid(c.ClassId) : null,
            from: S.ymd(c.FromDate), to: S.ymd(c.ToDate), reason: c.Reason || '', makeup: num(c.OwesMakeup) === 1 };
@@ -625,9 +633,9 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   if (!table) throw new Error(`Unknown collection: ${collection}`);
   await assertOwned(zcql, table, id, academyId);
 
-  const children = { classes: [['ClassEnrollments', 'ClassId']],
+  const children = { classes: [['ClassEnrollments', 'ClassId'], ['Substitutions', 'ClassId']],
                      venues: [HOURS.venues],
-                     coaches: [['ClubCoaches', 'CoachId'], HOURS.coaches],
+                     coaches: [['ClubCoaches', 'CoachId'], ['Substitutions', 'CoachId'], HOURS.coaches],
                      requests: [['RequestWindows', 'RequestId']] }[collection] || [];
   for (const [childTable, fk] of children) {
     const rows = await query(zcql,
@@ -687,7 +695,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
 const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges',
-  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours',
+  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
 /* Old history goes after the academy's keepMonths. There is no scheduler:
@@ -706,6 +714,7 @@ async function cleanOld(app, zcql, academy, budgetMs) {
   for (const [table, what, where] of [
     ['Attendance', 'attendance mark(s)', `Attendance.SessionDate <= ${cut}`],
     ['Makeups', 'make-up(s)', `Makeups.FromDate <= ${cut} AND Makeups.ExpiresOn <= ${cut}`],
+    ['Substitutions', 'substitute(s)', `Substitutions.SessionDate <= ${cut}`],
     ['Closures', 'closed day(s)', `Closures.ToDate <= ${cut}`],
     ['AuditLog', 'log line(s)', `AuditLog.CREATEDTIME <= '${S.ymd(cut)} 23:59:59'`]]) {
     const r = await deleteWhere(app, zcql, table, `${mine(table)} AND ${where}`, until);
@@ -821,28 +830,43 @@ function viewFor(me, data) {
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
-             today: data.today, closures: [], attendance: [], makeups: [], charges: [] };
+             today: data.today, closures: [], attendance: [], makeups: [], substitutes: [], charges: [] };
   }
-  const classes = data.classes.filter((k) => k.coachId === mine.id);
+  /* their own classes, and the ones they stand in for: those come marked
+     `cover`, for the dates in `substitutes` only, until SUB_DAYS after */
+  const own = data.classes.filter((k) => k.coachId === mine.id), ownIds = new Set(own.map((k) => k.id));
+  const seenFrom = S.ymd(S.addDays(S.dint(data.today), -SUB_DAYS));
+  const covers = (data.substitutes || []).filter((x) => x.coachId === mine.id && x.date >= seenFrom);
+  const classes = own.concat(data.classes.filter((k) => !ownIds.has(k.id) && covers.some((x) => x.classId === k.id))
+    .map((k) => Object.assign({}, k, { cover: true })));
   const classIds = new Set(classes.map((k) => k.id));
+  const sees = (classId, date) => ownIds.has(classId) || covers.some((x) => x.classId === classId && x.date === date);
+  const substitutes = (data.substitutes || []).filter((x) => ownIds.has(x.classId) || covers.includes(x));
+  /* the names, and only the names, of the other coaches in those sessions */
+  const others = new Set(substitutes.map((x) => x.coachId).concat(classes.map((k) => k.coachId)));
+  others.delete(mine.id);
   const playerIds = new Set(); classes.forEach((k) => (k.playerIds || []).forEach((id) => playerIds.add(id)));
   /* only the make-ups that land in this coach's sessions; those players are at
      their court that day, so the coach sees who they are */
-  const makeups = (data.makeups || []).filter((m) => m.status === 'booked' && classIds.has(m.toClassId));
+  const makeups = (data.makeups || []).filter((m) => m.status === 'booked' && sees(m.toClassId, m.toDate));
   makeups.forEach((m) => playerIds.add(m.playerId));
   const venueIds = new Set(classes.map((k) => k.venueId).concat(mine.venueIds || []));
   return {
     coachId: mine.id,
     venues: data.venues.filter((v) => venueIds.has(v.id)),
-    coaches: [mine],
+    coaches: [mine].concat(data.coaches.filter((c) => others.has(c.id))
+      .map((c) => ({ id: c.id, name: c.name, certLevel: c.certLevel, venueIds: [], email: '', hours: [] }))),
     players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null,
+      /* met for one day only: who they are and how to reach them, no notes */
+      notes: own.some((k) => (k.playerIds || []).includes(x.id)) ? x.notes : '',
       consent: x.consent ? { at: x.consent.at, by: '', method: x.consent.method } : null })),
     classes,
     requests: [],
     today: data.today,
     closures: (data.closures || []).filter((c) => !c.classId || classIds.has(c.classId)),
-    attendance: (data.attendance || []).filter((a) => classIds.has(a.classId)),
+    attendance: (data.attendance || []).filter((a) => sees(a.classId, a.date)),
     makeups,
+    substitutes,
     charges: []
   };
 }
@@ -963,12 +987,19 @@ async function sessionRows(zcql, academyId, classId, n) {
       .map((m) => ({ id: sid(m.ROWID), playerId: sid(m.PlayerId), status: 'booked', toClassId: sid(classId), toDate: n }))
   };
 }
-/* A coach may take attendance in their own classes, and only there. */
-async function coachOwns(zcql, me, cls) {
+const subsOn = (zcql, academyId, classId, n) => query(zcql,
+  `SELECT Substitutions.ROWID, Substitutions.ClassId, Substitutions.SessionDate, Substitutions.CoachId FROM Substitutions
+   WHERE Substitutions.AcademyId = ${num(academyId)} AND Substitutions.ClassId = ${num(classId)} AND Substitutions.SessionDate = ${num(n)}`);
+/* A coach may take attendance in their own classes and in a session they stand
+   in for (until SUB_DAYS after it), and only there. */
+async function coachOwns(zcql, me, cls, n, today) {
   if (me.role !== 'coach' || !cls) return false;
   const rows = await query(zcql,
     `SELECT Coaches.ROWID FROM Coaches WHERE Coaches.AcademyId = ${num(me.academyId)} AND Coaches.Email = ${q(me.email)}`);
-  return rows.some((c) => sid(c.ROWID) === cls.coachId);
+  if (rows.some((c) => sid(c.ROWID) === cls.coachId)) return true;
+  if (!rows.length || n < S.addDays(today, -SUB_DAYS)) return false;
+  const sub = (await subsOn(zcql, me.academyId, cls.id, n))[0];   // the first row is the one that counts
+  return !!sub && rows.some((c) => sid(c.ROWID) === sid(sub.CoachId));
 }
 const capacityOf = (cls, academy) => cls.capacity || num(academy.rules && academy.rules.classCapacity) || 4;
 const sessionLabel = (cls, n) => `${DAY_NAMES[cls.day] || '?'} ${S.ymd(n)} ${cls.start || ''}`.trim();
@@ -1390,7 +1421,7 @@ async function handler(req, res) {
       if (!n || S.weekday(n) !== cls.day) {
         return send(400, { error: 'wrong-day', message: 'That date is not a day this class runs.' });
       }
-      if (!canWrite(me) && !(await coachOwns(zcql, me, cls))) return send(403, READ_ONLY);
+      if (!canWrite(me) && !(await coachOwns(zcql, me, cls, n, S.todayIn(academy.timezone)))) return send(403, READ_ONLY);
       const today = S.todayIn(academy.timezone);
       const [closures, sess, credits] = await Promise.all([
         closuresOn(zcql, me.academyId, n),
@@ -1479,6 +1510,42 @@ async function handler(req, res) {
         `${S.ymd(from)}${to !== from ? ' → ' + S.ymd(to) : ''} · ${scope}` + (c.reason ? ` · ${String(c.reason).slice(0, 80)}` : '') +
         (owed.length ? ` · ${owed.length} make-up(s) owed` : '') + (bumped.length ? ` · ${bumped.length} make-up(s) to rebook` : ''));
       return send(200, { id: closureId, makeupsOwed: owed.length, makeupsToRebook: bumped.length });
+    }
+
+    /* Another coach for one session; no coach (or the usual one) gives it back.
+       Two people choosing at once: the first row stays, the other is told. */
+    if (path === 'substitute') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const n = S.dint(body.date), today = S.todayIn(academy.timezone);
+      const cls = await loadClass(zcql, me.academyId, body.classId);
+      if (!cls) return send(404, { error: 'gone', message: 'Class not found' });
+      if (!n || S.weekday(n) !== cls.day) return send(400, { error: 'wrong-day', message: 'That date is not a day this class runs.' });
+      if (n < S.addDays(today, -HISTORY_DAYS) || n > S.addDays(today, 366)) return send(400, { error: 'bad-dates', message: 'Check the dates.' });
+      const want = body.coachId && sid(body.coachId) !== cls.coachId ? sid(body.coachId) : null;
+      if (want) {
+        await assertRefs(zcql, me.academyId, [['coachId', want]]);
+        if (S.closureFor(await closuresOn(zcql, me.academyId, n), cls, n)) {
+          return send(409, { error: 'closed', message: 'This session is cancelled.' });
+        }
+      }
+      const rows = await subsOn(zcql, me.academyId, cls.id, n), table = app.datastore().table('Substitutions');
+      let lost = false;
+      if (!want) await dropRows(app, 'Substitutions', rows.map((x) => sid(x.ROWID)));
+      else if (rows.length) {
+        await table.updateRow({ ROWID: sid(rows[0].ROWID), CoachId: want });
+        await dropRows(app, 'Substitutions', rows.slice(1).map((x) => sid(x.ROWID)));
+      } else {
+        const mine = await table.insertRow({ AcademyId: me.academyId, ClassId: cls.id, SessionDate: n, CoachId: want });
+        const now = await subsOn(zcql, me.academyId, cls.id, n), first = now[0], id = sid(mine && (mine.ROWID || mine.rowid));
+        if (first && sid(first.ROWID) !== id) {
+          await dropRows(app, 'Substitutions', [id]);
+          lost = sid(first.CoachId) !== want;
+        } else await dropRows(app, 'Substitutions', now.slice(1).map((x) => sid(x.ROWID)));
+      }
+      if (lost) return send(409, { error: 'taken', message: 'Someone else has just chosen a substitute.' });
+      const who = want ? await describeStored(zcql, 'coaches', want) : '';
+      await audit(app, me, me.academyId, 'substitute', 'classes', cls.id, `${sessionLabel(cls, n)} · ${want ? who : 'usual coach again'}`);
+      return send(200, { ok: true });
     }
 
     /* Reopening: the make-ups the closure gave and nobody booked go with it. */

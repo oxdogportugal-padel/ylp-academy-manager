@@ -32,6 +32,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | RequestWindows | `5361000000048719` |
 | CourtAllocations | `5361000000049116` |
 | CoachHours | `5361000000127498` |
+| Substitutions | `5361000000131862` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -192,6 +193,15 @@ together: the function looks again after writing and keeps one per player.
 Coaches and viewers receive no charges and no fees (`viewFor`).
 
 ### Player history
+
+**Substitutions** — AcademyId bigint req indexed · ClassId bigint req indexed ·
+SessionDate int req indexed (YYYYMMDD) · CoachId bigint req indexed
+
+Another coach for one session. One row per class and date is the function's
+job: after inserting it reads again, and the first row by ROWID is the one
+that counts. Rows that no longer mean anything (class moved to another
+weekday, coach now teaches it weekly) are ignored by `liveSubs`. Created 25
+Dec 2026, Development only so far; App User has no permissions on it.
 
 **PlayerNotes** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
 Kind varchar(20) req (`note` | `level`) · Body text · ClassId bigint ·

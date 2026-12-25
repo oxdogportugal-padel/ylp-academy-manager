@@ -211,6 +211,8 @@ function seedHistory() {
   await tab('calendar');
   await p.locator('.ev[data-id="20"]').click(); await sleep(300);
   await shot(p, 'session', '#modalBox');
+  await p.locator('[data-act="pickSub"]').click(); await sleep(300);
+  await shot(p, 'substitute', '#modalBox');
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
   await tab('waitlist'); await shot(p, 'makeups', '#makeups');
   await tab('payments'); await shot(p, 'payments', 'main .wrap');

@@ -7,7 +7,7 @@
      about language and the tour set these themselves. */
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
-  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[] };
+  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
 
@@ -79,10 +79,15 @@
       if(MODE.role==="coach"){
         if(!MODE.coachId) out={venues:[],coaches:[],players:[],classes:[],requests:[],coachUnlinked:true};
         else {
-          var ks=out.classes.filter(function(k){return k.coachId===MODE.coachId;}), pids={}, vids={};
+          var ks=out.classes.filter(function(k){return k.coachId===MODE.coachId;}), pids={}, vids={}, names={};
+          out.classes.forEach(function(k){ if(k.coachId!==MODE.coachId&&covers(k.id)){ k.cover=true; ks.push(k); names[k.coachId]=1; } });
+          var ss=subs().filter(function(x){ var k=cls(x.classId); return k.coachId===MODE.coachId||(x.coachId===MODE.coachId&&covers(x.classId,x.date)); });
+          ss.forEach(function(x){names[x.coachId]=1;});
           ks.forEach(function(k){ vids[k.venueId]=1; (k.playerIds||[]).forEach(function(i){pids[i]=1;}); });
           out={coachId:MODE.coachId,classes:ks,requests:[],
-               coaches:out.coaches.filter(function(c){return c.id===MODE.coachId;}),
+               substitutes:ss,
+               coaches:out.coaches.filter(function(c){return c.id===MODE.coachId;}).concat(out.coaches.filter(function(c){return c.id!==MODE.coachId&&names[c.id];})
+                 .map(function(c){return {id:c.id,name:c.name,certLevel:c.certLevel,venueIds:[],email:"",hours:[]};})),
                venues:out.venues.filter(function(v){return vids[v.id];}),
                players:out.players.filter(function(x){return pids[x.id];})};
         }
@@ -94,16 +99,16 @@
         if(MODE.role==="viewer") (out.coaches||[]).forEach(function(c){ c.email=""; c.hours=[]; });
       }
       if(MODE.role==="coach"){
-        var own={}; (out.classes||[]).forEach(function(k){own[k.id]=1;});
-        out.attendance=DB.attendance.filter(function(a){return own[a.classId];});
-        out.makeups=DB.makeups.filter(function(m){return m.status==="booked"&&own[m.toClassId];});
+        var own={}, sees=function(id,d){return own[id]===1||(own[id]&&covers(id,d));}; (out.classes||[]).forEach(function(k){own[k.id]=k.cover?2:1;});
+        out.attendance=DB.attendance.filter(function(a){return sees(a.classId,a.date);});
+        out.makeups=DB.makeups.filter(function(m){return m.status==="booked"&&sees(m.toClassId,m.toDate);});
         out.closures=DB.closures.filter(function(c){return !c.classId||own[c.classId];});
         out.makeups.forEach(function(m){ if(!out.players.some(function(x){return x.id===m.playerId;})){
           var p=DB.players.filter(function(x){return x.id===m.playerId;})[0]; if(p) out.players.push(JSON.parse(JSON.stringify(p))); } });
       }
       return out;
     }
-    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge)/.test(path)) A.revision="r"+(++SEQ);
+    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|substitute)/.test(path)) A.revision="r"+(++SEQ);
     var sess=sessionCall(path,body); if(sess) return sess;
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
@@ -154,6 +159,9 @@
   function rulesM(){ var r=A.rules||{}; return {on:["excused","any","none"].indexOf(r.makeupOnAbsence)>=0?r.makeupOnAbsence:"excused",
     days:r.makeupValidDays>=1?r.makeupValidDays:30}; }
   function cls(id){ return DB.classes.filter(function(k){return String(k.id)===String(id);})[0]; }
+  /* mirrors liveSubs(); a coach's covers reach back a week */
+  function subs(){ return DB.substitutes.filter(function(x){ var k=cls(x.classId); return k&&wday(x.date)===k.day&&x.coachId!==k.coachId; }); }
+  function covers(id,d){ return subs().some(function(x){return x.coachId===MODE.coachId&&x.classId===id&&(!d||x.date===d)&&x.date>=dAdd(fToday(),-7);}); }
   function closed(k,d){ return DB.closures.filter(function(c){ return d>=c.from&&d<=c.to&&
     (c.classId?c.classId===k.id:(!c.venueId||c.venueId===k.venueId)); })[0]; }
   function sessionCall(path,body){
@@ -161,7 +169,7 @@
     if(path==="attendance"){
       k=cls(body.classId); if(!k) return respond(404,{error:"Class not found"});
       if(wday(body.date)!==k.day) return respond(400,{error:"wrong-day",message:"That date is not a day this class runs."});
-      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"&&!(MODE.role==="coach"&&k.coachId===MODE.coachId))
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"&&!(MODE.role==="coach"&&(k.coachId===MODE.coachId||covers(k.id,body.date))))
         return respond(403,{error:"read-only"});
       if(closed(k,body.date)) return respond(409,{error:"closed",message:"This session is cancelled."});
       var out={ok:true,refused:[],makeupsOwed:0,makeupsTakenBack:0};
@@ -198,6 +206,14 @@
             DB.makeups.push({id:nid(),playerId:pid,fromClassId:k.id,fromDate:d,reason:"cancelled",closureId:rec.id,
               status:"open",toClassId:null,toDate:null,expires:dAdd(d>t0?d:t0,R.days)}); owed++; }); } });
       return respond(200,{id:rec.id,makeupsOwed:owed,makeupsToRebook:rebook});
+    }
+    if(path==="substitute"){
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+      k=cls(body.classId); if(!k) return respond(404,{error:"gone"});
+      if(MODE.subTaken){ MODE.subTaken=false; return respond(409,{error:"taken",message:"refused by test"}); }
+      DB.substitutes=DB.substitutes.filter(function(x){return !(x.classId===k.id&&x.date===body.date);});
+      if(body.coachId&&body.coachId!==k.coachId) DB.substitutes.push({id:nid(),classId:k.id,date:body.date,coachId:body.coachId});
+      return respond(200,{ok:true});
     }
     if(path==="closure/delete"){
       var n0=DB.makeups.length;

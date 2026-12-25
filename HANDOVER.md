@@ -249,6 +249,12 @@ PDF downloadable from there (`client/guia/`).
   `CourtAllocations`, until now unused, and the new table `CoachHours`
   (Development only): the function needs that table to load any academy.
   `tests/unit/hours.js`, `tests/browser/hours.js`.
+- **Substitutes (December 2026).** Open a session › "Substitute coach" gives
+  that day to another coach: free ones first, the others with the reason they
+  cannot. The substitute sees the class and its players until a week after and
+  can take attendance; the calendar, Home and the message to players name them.
+  New table `Substitutions` (Development only): the function needs it to load
+  any academy. `tests/unit/subs.js`, `tests/browser/subs.js`.
 
 ## Still outstanding
 
@@ -268,7 +274,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

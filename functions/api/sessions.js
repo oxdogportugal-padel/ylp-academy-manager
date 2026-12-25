@@ -222,7 +222,21 @@ function checkHours(list, courts) {
   return out.some((h, i) => i && out[i - 1].day === h.day && out[i - 1].to > h.from) ? null : out;
 }
 
+/* Substitutes that still mean something: [{id, classId, date (int), coachId}].
+   One per session; a class that has since moved to another weekday, or a
+   coach who now teaches it every week, leaves nothing to stand in for. */
+function liveSubs(subs, classes, coachIds) {
+  const seen = new Set();
+  return (subs || []).filter((x) => {
+    const k = classes.find((c) => c.id === x.classId), key = `${x.classId}|${x.date}`;
+    if (!k || weekday(x.date) !== k.day || x.coachId === k.coachId || !coachIds.includes(x.coachId) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 module.exports = {
+  liveSubs,
   checkHours,
   KEEP_MONTHS, keepMonths, keepCutoff,
   renewExpiry, mergeClass,

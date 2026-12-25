@@ -195,6 +195,10 @@ def build():
     f.append(figure("session", "A sessão de um dia. Só esse dia muda: a aula semanal fica como está.", 0.55, 380))
     f.append(P("<b>Cancelar esta sessão</b> cancela só esse dia e pode ficar a dever uma aula a cada jogador. Para "
                "feriados ou obras, use <b>Gerir › Dias fechados</b>, para um clube ou para toda a academia."))
+    f.append(P("<b>O treinador não pode vir?</b> Na mesma janela, <b>Treinador substituto</b> entrega só esse dia a "
+               "outro. Quem substitui vê a aula e os jogadores quando entra no Bandeja, até uma semana depois, e pode "
+               "marcar presenças. <b>Mensagem aos jogadores</b> já leva o nome de quem vai dar a aula."))
+    f.append(figure("substitute", "Quem está livre aparece primeiro; os outros dizem porque não podem.", 0.5, 170))
     f.append(figure("makeups", "Na lista de espera, as aulas em dívida e até quando. <b>Procurar sessão</b> mostra as "
                                "sessões com lugar livre ao nível do jogador; um toque marca.", 1.0, 200))
     f.append(P("Se uma falta dá direito a compensação, e durante quantos dias, decide-se nas regras da academia."))
