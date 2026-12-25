@@ -20,27 +20,30 @@ work. A confidently wrong method name costs more than the lookup.
 skeleton come from the CLI, not from us. Don't hand-edit them into a shape you
 remember; regenerate, or read the docs.
 
-**The engine stays pure.** `matching-engine.js` imports nothing — no SDK, no
-HTTP, no database. It takes plain objects and returns plain objects. This is
-deliberate: it is the piece that survives a change of host. Any change that
-adds an import to it is wrong. Its tests run with `node --test` and no
-dependencies; keep it that way.
+**The rules stay pure.** `sessions.js` (dates, attendance, make-ups, merging
+two edits, how long history is kept) and `fees.js` import nothing — no SDK, no
+HTTP, no database. They take plain objects and return plain objects: they are
+the piece that survives a change of host. Any change that adds an import to
+them is wrong. The matching itself (`canSchedule`, `fit`, `formable`,
+`freeStarts`) lives in `client/index.html`; keep those free of page and network
+calls too, so it can move out one day.
 
 **Every query is scoped by academy.** All tables carry `academy_id`. The Data
 Store has no row-level security, so the repository layer is the only security
-boundary. Build one accessor — `forAcademy(id)` returning pre-scoped finders —
-and route every handler through it. Never take an academy id from the client,
-never build a query inline in a handler. One place to audit beats discipline
-applied endpoint by endpoint.
+boundary, and it is `functions/api/index.js`: every query there names
+`AcademyId = ${num(me.academyId)}`, a row given by id is looked up within the
+academy before it is touched (`assertRefs`), and `me.academyId` comes from
+`resolveCaller`, never from the client. Read through `query()`, which pages in
+a fixed order.
 
 **The rules are data, not constants.** Level scale, level tolerance, class
 capacity, allowed durations, coach certification caps and scoring weights live
 in `academies.settings` and are read per request. If you ever find yourself
-writing `=== 4` or `<= 1` in the engine, stop — that number belongs in the
+writing `=== 4` or `<= 1` in a rule, stop — that number belongs in the
 settings object. Every academy disagrees with at least one default.
 
-**Constraints the Data Store cannot express** are marked `[app]` in
-`schema.sql` and must be enforced in the function layer: CHECK constraints,
+**Constraints the Data Store cannot express** are noted in
+`docs/catalyst-schema.md` and must be enforced in the function layer: CHECK constraints,
 partial indexes, and the "one live seat per class" uniqueness. There is no
 JSONB either — settings and audit payloads are text, parsed on read.
 
@@ -56,6 +59,12 @@ planner). `resolveCaller` honours it only when the caller is in
 `PlatformAdmins`; for anyone else it is ignored. Keep that check in
 `resolveCaller` and nowhere else, and keep the unit tests that prove a
 non-operator cannot read or write through it.
+
+`inAcademy` is a different thing: the academy the page has open, sent with
+every request. It only picks among the caller's own memberships (someone may
+belong to two academies; the name at the top is then a list). Opening falls
+back to one of theirs; any other call is refused with `lost-academy` rather
+than landing in the other academy. `tests/unit/academies.js`.
 
 **Roles are enforced in the function.** `owner` and `coordinator` may write;
 `coach` and `viewer` are read-only (`canWrite` in `functions/api/index.js`).
@@ -158,16 +167,23 @@ only forward old or slash-less addresses to `/admin/`.
 ## Layout
 
 ```
-functions/api/        Advanced I/O function — HTTP handlers
-  matching-engine.js  pure domain logic (do not add imports)
-  sessions.js         pure date/attendance/make-up rules (no imports either)
-  fees.js             pure monthly-fee rules (no imports either)
-  repository.js       tenant-scoped Data Store access — the security boundary
-  setup.js            applies schema.sql; idempotent, safe to re-run
-client/
-  index.html          single-file frontend, no build step
-schema.sql            source of truth for the schema
+functions/api/          Advanced I/O function
+  index.js              every handler, identity, tenant scoping, roles
+  sessions.js           pure date/attendance/make-up/merge rules (no imports)
+  fees.js               pure monthly-fee rules (no imports)
+client/                 the Slate app, no build step
+  index.html            the planner, one file: styles, strings, rules, screens
+  admin/index.html      the operator console
+  guia/                 the PDF guide the planner offers for download
+  app/, admin.html, 404.html   only forward addresses
+docs/catalyst-schema.md the tables as they really are — source of truth
+docs/DEPLOY.md, docs/slate-notes.md
+manual/                 the PDF guide: shots.js (screens), build_pt.py (text)
+tests/                  unit/, browser/ (Playwright), fake/ (SDK and API)
 ```
+
+Run everything with `node tests/run-all.js`. The Data Store tables are made in
+the Catalyst console or through its MCP tools; there is no setup script.
 
 ---
 

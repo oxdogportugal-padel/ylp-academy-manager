@@ -78,7 +78,7 @@ def build():
                "encaixa?</b> Reúne os seus clubes, treinadores, jogadores e aulas semanais num só sítio e, "
                "quando alguém pede aulas, diz-lhe que aulas lhe servem e porquê."))
     f.append(P("Todas as imagens deste guia são ecrãs reais do Bandeja, com nomes inventados. "
-               "Lê-se em cerca de dez minutos — e configura a academia em mais ou menos o mesmo tempo."))
+               "Lê-se em cerca de quinze minutos — e configura a academia em mais ou menos o mesmo tempo."))
     f.append(PageBreak())
 
     # ---------- 1. entrar ----------
@@ -92,7 +92,8 @@ def build():
                               "antes de o Bandeja saber quem é.", 0.86, 320))
     f.append(note("Uma única entrada — e é ela que escolhe a academia",
                   "Toda a gente usa o mesmo endereço e a mesma página de entrada. O que abre depende de quem "
-                  "é: não cai por engano no horário de outra academia, e ninguém cai no seu."))
+                  "é: não cai por engano no horário de outra academia, e ninguém cai no seu. Se trabalha em duas "
+                  "academias, o nome no topo passa a ser uma lista para mudar de uma para a outra."))
     f.append(P("O idioma", "h2"))
     f.append(P("O Bandeja fala português, espanhol, francês e inglês. O idioma da academia é escolhido quando a "
                "criamos e todos na academia veem o planeador nesse idioma. Antes de entrar, a página segue o "
@@ -185,9 +186,67 @@ def build():
                   "Uma aula que nunca se teria formado é receita nova, de jogadores que já tinha. Se só vir um "
                   "ecrã por semana, veja este — o Início avisa quando há aulas para abrir."))
 
-    # ---------- 8. jogadores e proteção de dados ----------
+    # ---------- 8. presenças ----------
     f.append(PageBreak())
-    f.append(P("8. Jogadores e proteção de dados", "h1"))
+    f.append(P("8. Presenças e aulas de compensação", "h1"))
+    f.append(P("O calendário mostra uma semana com datas reais; as setas andam para a frente e para trás. Abra uma "
+               "aula e marque cada jogador: <b>Presente</b>, <b>Faltou</b> ou <b>Avisou</b>. <b>Todos presentes</b> "
+               "marca os que faltam num só toque. Os treinadores fazem-no no telemóvel, para as suas aulas."))
+    f.append(figure("session", "A sessão de um dia. Só esse dia muda: a aula semanal fica como está.", 0.55, 380))
+    f.append(P("<b>Cancelar esta sessão</b> cancela só esse dia e pode ficar a dever uma aula a cada jogador. Para "
+               "feriados ou obras, use <b>Gerir › Dias fechados</b>, para um clube ou para toda a academia."))
+    f.append(figure("makeups", "Na lista de espera, as aulas em dívida e até quando. <b>Procurar sessão</b> mostra as "
+                               "sessões com lugar livre ao nível do jogador; um toque marca.", 1.0, 200))
+    f.append(P("Se uma falta dá direito a compensação, e durante quantos dias, decide-se nas regras da academia."))
+
+    # ---------- 9. mensagens ----------
+    f.append(PageBreak())
+    f.append(P("9. Mensagens aos jogadores", "h1"))
+    f.append(P("O Bandeja escreve a mensagem, mas é a academia que a envia, do seu telemóvel ou email. Encontra-a "
+               "numa aula (<b>Mensagem aos jogadores</b>), numa sessão cancelada, na ficha de um jogador e nos "
+               "pagamentos."))
+    f.append(figure("messages", "Uma mensagem por jogador, pronta a abrir no WhatsApp ou no email, ou a copiar. A de um "
+                                "menor vai para o encarregado de educação.", 0.72, 380))
+    f.extend(steps([
+        "Se quiser, acrescente uma linha: entra em todas as mensagens.",
+        "Toque em <b>WhatsApp</b> ou <b>Email</b>. A mensagem abre já escrita e ainda a pode alterar.",
+        "Envie. O Bandeja assinala as que já abriu; não sabe se foram enviadas.",
+    ]))
+    f.append(P("Quem não tem contacto na ficha aparece na lista, mas sem WhatsApp nem email. Em <b>Gerir › Academia › Editar</b> indica como pagar (entra "
+               "nos lembretes) e o indicativo do país para os números de telefone."))
+
+    # ---------- 10. pagamentos ----------
+    f.append(PageBreak())
+    f.append(P("10. Pagamentos", "h1"))
+    f.append(P("Diga uma vez o preço de 1, 2, 3 ou 4 aulas por semana, nas regras da academia. Todos os meses, "
+               "<b>Criar as mensalidades</b> calcula a de cada jogador pelas aulas em que está. Repetir nunca cobra "
+               "duas vezes, e um jogador pode ter uma mensalidade própria."))
+    f.append(figure("payments", "O mês: o que devia entrar, o que entrou e o que falta. O que está em atraso aparece "
+                                "primeiro, a vermelho.", 1.0, 360))
+    f.extend(steps([
+        "<b>Marcar pago</b> pergunta como e quando. Enganou-se? <b>Anular</b> volta atrás.",
+        "<b>Lembrar em atraso</b> escreve um lembrete para cada um, com a forma de pagar.",
+        "<b>Outra cobrança</b> serve para um torneio, uma raquete, uma aula particular.",
+        "<b>Exportar CSV</b> guarda o mês numa folha de cálculo, para o contabilista.",
+    ]))
+    f.append(P("O que ficou por pagar noutros meses, por mais antigo que seja, aparece num aviso no topo. O Bandeja "
+               "não recebe dinheiro nem emite faturas: regista o que combinou e o que recebeu. Só o dono e o "
+               "coordenador veem pagamentos."))
+
+    # ---------- 11. ficha do jogador ----------
+    f.append(PageBreak())
+    f.append(P("11. A ficha do jogador", "h1"))
+    f.append(P("Toque no nome de um jogador, em qualquer ecrã, e abre a ficha dele: tudo o que precisa quando um pai "
+               "pergunta como está a correr."))
+    f.append(figure("player-card", "Aulas, presenças dos últimos 12 meses, compensações, pagamentos, histórico de nível "
+                                   "e notas. Um quadrado por sessão: verde veio, laranja avisou, vermelho faltou.", 0.62, 470))
+    f.append(P("<b>O nível</b> fica registado sozinho sempre que muda, com a data e quem o mudou. <b>As notas</b> são "
+               "da equipa: o treinador escreve as dos seus jogadores e só apaga as que escreveu. Quem tem o perfil "
+               "de consulta não as vê, e um treinador não vê pagamentos."))
+
+    # ---------- 12. jogadores e proteção de dados ----------
+    f.append(PageBreak())
+    f.append(P("12. Jogadores e proteção de dados", "h1"))
     f.append(figure("manage-players", "Os jogadores ordenados por nível. <b>&lt;18</b> marca menores; "
                                       "<b>sem consentimento</b>, os que ainda não o têm registado.", 1.0, 260))
     f.append(P("Num jogador menor de 18 anos, marque <b>Menor de 18 anos</b>: o Bandeja passa a pedir o nome e o "
@@ -195,25 +254,28 @@ def build():
                "tratar os dados do jogador — num menor, dado pelo encarregado — marque-o e diga como foi dado."))
     f.append(figure("player-minor", "O Bandeja regista sozinho quando e por quem o consentimento foi registado. "
                                     "Guarde o formulário assinado: é ele que vale.", 0.58, 420))
+    f.append(P("O Bandeja também não guarda o histórico para sempre: presenças, dias fechados, compensações terminadas "
+               "e registo de atividade são eliminados ao fim de 24 meses, ou do prazo que escolher nas regras da "
+               "academia. Jogadores, notas, níveis e pagamentos ficam até os apagar."))
     f.append(note("Durante o período de teste",
                   "Use iniciais ou nomes inventados em vez de jogadores reais, sobretudo menores, até o acordo "
                   "de proteção de dados estar assinado. O Bandeja funciona exatamente da mesma forma."))
 
-    # ---------- 9. treinadores e perfis ----------
-    f.append(P("9. Treinadores e quem vê o quê", "h1"))
+    # ---------- 13. treinadores e perfis ----------
+    f.append(P("13. Treinadores e quem vê o quê", "h1"))
     f.append(P("Cada pessoa da academia tem um perfil:"))
     f.extend(steps([
         "<b>Dono</b> e <b>coordenador</b> — veem e alteram tudo.",
         "<b>Treinador</b> — vê só as suas aulas e os jogadores delas, com o contacto do encarregado para o "
-        "caso de ser preciso no campo. Não vê a lista de espera nem o resto da academia.",
+        "caso de ser preciso no campo. Marca presenças e escreve notas; não vê pagamentos, a lista de espera nem o resto da academia.",
         "<b>Consulta</b> — vê a semana, sem contactos nem dados de encarregados, e não altera nada.",
     ]))
     f.append(figure("coach-email", "Para um treinador ver as suas aulas, ponha na ficha dele o email com que entra "
                                    "no Bandeja. Peça-nos para o convidar com esse email.", 0.58, 330))
 
-    # ---------- 10. regras ----------
+    # ---------- 14. regras ----------
     f.append(PageBreak())
-    f.append(P("10. À sua maneira", "h1"))
+    f.append(P("14. À sua maneira", "h1"))
     f.append(P("As academias não concordam em nada disto, por isso as regras são suas, em <b>Gerir › Academia › "
                "Editar</b>. Mude-as e todas as recomendações mudam com elas."))
     f.append(figure("rules", "Escala de níveis, tolerância, jogadores por aula, durações e até que nível cada "
@@ -222,15 +284,15 @@ def build():
                "4, 5 e 6. Com 0, só de 5 — grupos mais iguais, que enchem mais devagar. Com 2, enchem depressa "
                "e jogam com mais diferença."))
 
-    # ---------- 11. telemóvel ----------
-    f.append(P("11. No telemóvel", "h1"))
+    # ---------- 15. telemóvel ----------
+    f.append(P("15. No telemóvel", "h1"))
     f.append(P("O mesmo endereço funciona no telemóvel, com a semana um dia de cada vez e os separadores em baixo."))
     f.append(pair("mobile", "mobile-waitlist",
                   "À esquerda, o dia: toque num dia em cima, numa aula para ver quem lá está. À direita, a lista "
-                  "de espera, com cada pedido num cartão.", 0.4, 400))
+                  "de espera, com cada pedido num cartão.", 0.4, 320))
 
-    # ---------- 12. o que gostaríamos de saber ----------
-    f.append(P("12. O que gostaríamos de saber", "h1"))
+    # ---------- 16. o que gostaríamos de saber ----------
+    f.append(P("16. O que gostaríamos de saber", "h1"))
     f.append(P("Está entre as primeiras academias a usar o Bandeja, e o objetivo do teste é descobrir onde não "
                "encaixa. Tudo é útil, mas sobretudo:"))
     f.extend(steps([

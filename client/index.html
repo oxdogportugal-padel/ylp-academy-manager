@@ -370,6 +370,8 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .acadname .signout{color:var(--ink2);border-color:var(--line);opacity:1;font-weight:600}
 .acadname .signout:hover{color:var(--ink);border-color:var(--ink2);background:var(--sunken)}
 .rochip{background:var(--honeyBg);color:var(--honeyInk)}
+#acadPick{font:inherit;letter-spacing:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis;cursor:pointer}
+#acadPick[hidden],#acadName[hidden]{display:none}
 nav.tabs button{color:var(--ink2);font-weight:600}
 nav.tabs button:hover{color:var(--ink);background:var(--sunken)}
 nav.tabs button.on{background:var(--brandBg);color:var(--brandInk)}
@@ -634,7 +636,7 @@ body.gated, body.gated #gate{background:var(--gate)}
           <svg viewBox="0 0 120 100" width="19" height="16" aria-hidden="true" focusable="false"><circle cx="60" cy="38" r="21" fill="currentColor"></circle><path d="M14 44 Q60 90 106 44" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"></path></svg>
           <span class="wm">BANDEJA</span><span class="by" id="byline">by YLP Solutions</span>
         </div>
-        <div class="acadname"><span id="acadName">—</span>
+        <div class="acadname"><span id="acadName">—</span><select id="acadPick" hidden></select>
           <button data-act="editAcademy" id="editAcBtn" title="Edit academy" aria-label="Edit academy">✎</button>
           <span class="rochip" id="roChip"></span>
           <span class="grow"></span>
@@ -1155,10 +1157,13 @@ var I18N={
   "Same person":"Mesma pessoa",
   "Someone else: add a new player":"Outra pessoa: adicionar novo",
   "Keep old history for":"Guardar o histórico antigo durante",
-  "Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.":"As presenças, os dias fechados, as aulas de reposição usadas ou expiradas e o registo de atividade mais antigos são depois eliminados de vez. Os jogadores, notas, níveis e pagamentos ficam.",
+  "Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.":"As presenças, os dias fechados, as aulas de compensação usadas ou expiradas e o registo de atividade mais antigos são depois eliminados de vez. Os jogadores, notas, níveis e pagamentos ficam.",
   "{n} months":"{n} meses",
   "For good":"Para sempre",
   "Old history kept":"Histórico guardado",
+  "Switch academy":"Mudar de academia",
+  "You no longer have access to this academy. Reload the page.":"Já não tem acesso a esta academia. Recarregue a página.",
+  "{n} overdue in other months:":"{n} em atraso noutros meses:",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1845,6 +1850,9 @@ var I18N={
   "{n} months":"{n} meses",
   "For good":"Para siempre",
   "Old history kept":"Historial conservado",
+  "Switch academy":"Cambiar de academia",
+  "You no longer have access to this academy. Reload the page.":"Ya no tiene acceso a esta academia. Recargue la página.",
+  "{n} overdue in other months:":"{n} con retraso en otros meses:",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2531,6 +2539,9 @@ var I18N={
   "{n} months":"{n} mois",
   "For good":"Toujours",
   "Old history kept":"Historique conservé",
+  "Switch academy":"Changer d’académie",
+  "You no longer have access to this academy. Reload the page.":"Vous n’avez plus accès à cette académie. Rechargez la page.",
+  "{n} overdue in other months:":"{n} en retard sur d’autres mois :",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3038,8 +3049,8 @@ function api(path, payload, retried){
     if(opening) STEP=(path==="data"||path==="boot"?"data":path==="session"?"session":path);
     var token=tk.v;
     var url=FUNCTION_URL, opts={ headers:{ "Authorization":token, "Content-Type":"application/json" } };
-    if(payload){ opts.method="POST"; opts.body=JSON.stringify(Object.assign({path:path},AS_ACADEMY?{asAcademy:AS_ACADEMY}:{},payload)); }
-    else { opts.method="GET"; url+="?path="+encodeURIComponent(path)+(AS_ACADEMY?"&as="+encodeURIComponent(AS_ACADEMY):""); }
+    if(payload){ opts.method="POST"; opts.body=JSON.stringify(Object.assign({path:path},AS_ACADEMY?{asAcademy:AS_ACADEMY}:IN_ACADEMY?{inAcademy:IN_ACADEMY}:{},payload)); }
+    else { opts.method="GET"; url+="?path="+encodeURIComponent(path)+(AS_ACADEMY?"&as="+encodeURIComponent(AS_ACADEMY):IN_ACADEMY?"&in="+encodeURIComponent(IN_ACADEMY):""); }
     /* a request the network never answers would otherwise wait forever */
     var ctl=window.AbortController?new AbortController():null;
     if(ctl) opts.signal=ctl.signal;
@@ -3234,6 +3245,16 @@ var AS_ACADEMY=null;
     else AS_ACADEMY=sessionStorage.getItem("bandeja.as");
   }catch(e){ AS_ACADEMY=m?m[1]:null; }
 })();
+/* The academy this page has open, sent with every request. For someone in two
+   academies it says which one (the last used on this device, or in this tab);
+   the server only accepts one of their own. */
+var IN_ACADEMY=null, MY_ACADEMIES=[];
+try{ IN_ACADEMY=sessionStorage.getItem("bandeja.in")||localStorage.getItem("bandeja.in"); }catch(e){}
+function openedAcademy(id){
+  IN_ACADEMY=id?String(id):null;
+  try{ if(id){ sessionStorage.setItem("bandeja.in",IN_ACADEMY); localStorage.setItem("bandeja.in",IN_ACADEMY); }
+       else { sessionStorage.removeItem("bandeja.in"); localStorage.removeItem("bandeja.in"); } }catch(e){}
+}
 
 function markSvg(w,h,label){
   return '<svg viewBox="0 0 120 100" width="'+w+'" height="'+h+'" '+(label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+' focusable="false">'+
@@ -3313,6 +3334,8 @@ function start(){
     ACTING=!!sess.actingAs;
     if(!ACTING){ AS_ACADEMY=null; try{ sessionStorage.removeItem("bandeja.as"); }catch(e){} }
     if(IS_OPERATOR&&!ACTING&&(WANTS_ADMIN||!sess.academy)){ hop("./admin/"); return; }
+    MY_ACADEMIES=ACTING?[]:(sess.academies||[]);
+    if(!ACTING) openedAcademy(sess.academy&&sess.academy.id);
     if(!sess.academy){
       storage="blocked";
       return gate("message",{title:t("No academy yet"),
@@ -3516,10 +3539,10 @@ function toast(msg,undoFn){
   if(!el){el=document.createElement("div");el.id="toastEl";el.className="toast";document.body.appendChild(el);}
   toastUndoFn=undoFn||null;
   el.innerHTML="";
-  var t=document.createElement("span"); t.textContent=msg; el.appendChild(t);
+  var s=document.createElement("span"); s.textContent=msg; el.appendChild(s);
   if(undoFn){
     var b=document.createElement("button");
-    b.className="tundo"; b.type="button"; b.textContent="Undo";
+    b.className="tundo"; b.type="button"; b.textContent=t("Undo");
     b.onclick=function(){ var f=toastUndoFn; toastUndoFn=null; el.style.display="none"; if(f) f(); };
     el.appendChild(b);
   }
@@ -4668,6 +4691,15 @@ A.guideClose=function(){ guideEnd(); };
 function render(){
   FORM_CACHE=null;
   document.getElementById("acadName").textContent=S.academy.name||t("Academy");
+  var many=MY_ACADEMIES.length>1, pick=document.getElementById("acadPick");
+  document.getElementById("acadName").hidden=many; pick.hidden=!many;
+  if(many){
+    pick.setAttribute("aria-label",t("Switch academy")); pick.title=t("Switch academy");
+    pick.innerHTML=MY_ACADEMIES.map(function(a){ var on=String(a.id)===IN_ACADEMY;
+      return '<option value="'+esc(a.id)+'"'+(on?' selected':'')+'>'+esc(on?S.academy.name||a.name:a.name)+'</option>'; }).join("");
+    /* a fresh start: nothing of the other academy stays in the page */
+    pick.onchange=function(){ openedAcademy(pick.value); location.reload(); };
+  }
   document.getElementById("byline").textContent=t("by YLP Solutions");
   var so=document.getElementById("signOutBtn"); so.setAttribute("aria-label",t("Sign out")); so.title=t("Sign out");
   document.getElementById("signOutLbl").textContent=t("Sign out");
@@ -5195,7 +5227,7 @@ function unmarkedSessions(){
 /* ── writes that the server works out (make-ups owed, seats freed): send, then
    reload, so what is on screen is what the server decided ── */
 /* what the server's refusals mean, in the planner's words (and languages) */
-var REFUSAL={closed:"This session is cancelled.",full:"No seat left in that session.",
+var REFUSAL={"lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
   expired:"This make-up class has expired.",past:"That session has already happened.",
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
@@ -5525,6 +5557,7 @@ function chargeDesc(c){
 
 A.payPrev=function(){ UI.period=pAdd(UI.period||thisPeriod(),-1); render(); };
 A.payNext=function(){ UI.period=pAdd(UI.period||thisPeriod(),1); render(); };
+A.payMonth=function(p){ UI.period=p; UI.payFilter="all"; render(); };
 A.payNow=function(){ UI.period=thisPeriod(); render(); };
 A.payFilter=function(f){ UI.payFilter=f; render(); };
 
@@ -5552,6 +5585,12 @@ function viewPayments(){
       kpi(t("Received"),money(sum(paid)),live.length?t("{a} of {b}",{a:paid.length,b:live.length}):"")+
       kpi(t("Outstanding"),money(sum(due)),late.length?t("{n} overdue",{n:late.length}):"")+
     '</div>';
+  /* late fees from other months, however old, would otherwise go unseen here */
+  var older={}; overdueCharges().forEach(function(c){ if(c.period!==p) older[c.period]=(older[c.period]||0)+1; });
+  var oldMonths=Object.keys(older).sort();
+  if(oldMonths.length) h+='<div class="note warn mb" id="feeOlder"><div class="grow">'+
+    t("{n} overdue in other months:",{n:oldMonths.reduce(function(s,m){return s+older[m];},0)})+' '+
+    oldMonths.map(function(m){ return '<button class="chip pick" data-act="payMonth" data-id="'+m+'">'+esc(monthLabel(m))+' · '+older[m]+'</button>'; }).join(" ")+'</div></div>';
   if(!Object.keys(fr.by).length&&!S.players.some(function(x){return x.monthlyFee!=null;})){
     h+='<div class="note info mb" id="feePrices"><div class="grow">'+t("Set the monthly price for 1, 2 or 3 classes a week, and Bandeja works out each player's fee.")+'</div>'+
        '<button class="btn sm primary" data-act="editAcademy">'+t("Set prices")+'</button></div>';

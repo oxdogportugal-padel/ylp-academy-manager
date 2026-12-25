@@ -116,24 +116,13 @@ before it appears on an invoice or a contract, and nobody has checked
 
 ---
 
-## Where the code disagrees with CLAUDE.md
+## Good to know about the code
 
-Worth settling early, because `CLAUDE.md` is what steers every future session.
-
-1. **`matching-engine.js` does not exist.** CLAUDE.md describes a pure,
-   import-free engine in `functions/api/matching-engine.js` that survives a
-   change of host. In reality the matching logic lives inline in
-   `client/index.html` (`canSchedule`, `fit`, `formable`, `freeStarts`) and
-   partly in the function. The POC folder that held the pure engine was lost
-   when a container recycled. Either extract it again and honour the rule, or
-   amend CLAUDE.md to describe what is actually there. Leaving the gap is the
-   worst of the three.
-2. **Layout.** CLAUDE.md says `functions/api/` and `client/`; the working folder
-   used `function/` and root-level HTML. This package follows CLAUDE.md.
-3. **Rules as data.** Mostly honoured — levels, tolerance, capacity, durations
-   and coach caps all read from `academies.settings`. `DAY_START`, `DAY_END`
-   and `ROW` in `client/index.html` are still constants (08:00–22:00 grid).
-   Fine for now; an academy running 07:00 classes will need them moved.
+`CLAUDE.md` was brought in line with the code in December 2026: there is no
+`matching-engine.js`, `repository.js`, `setup.js` or `schema.sql`. The matching
+logic is inline in `client/index.html` (`canSchedule`, `fit`, `formable`,
+`freeStarts`). `DAY_START`, `DAY_END` and `ROW` there are still constants
+(08:00–22:00 grid); an academy running 07:00 classes will need them moved.
 
 ---
 
@@ -246,11 +235,17 @@ PDF downloadable from there (`client/guia/`).
   is typed; Catalyst logins stay and are removed in the Catalyst console. Old
   history goes after 24 months unless the academy chooses otherwise (Manage ›
   Academy). `tests/unit/privacy.js`, `tests/browser/privacy.js`.
+- **Smaller fixes (December 2026).** Someone in two academies switches between
+  them from the name at the top; unpaid fees never drop out of Payments,
+  however old; long lists are read in a fixed order and the console reads only
+  the newest 300 activity lines; "Undo" follows the language; the Portuguese
+  guide covers attendance, messages, payments and the player card.
+  `tests/unit/academies.js`, `tests/browser/switch.js`.
 
 ## Still outstanding
 
-1. **Portuguese edition of the guide** — the screenshots can already be
-   Portuguese; the prose in `manual/build.py` is English.
+1. **English edition of the guide** (`manual/build.py`) is behind the
+   Portuguese one, which is the one the app offers.
 2. **Promote to Production** — a console action, not a CLI one. Then:
    - set the `api` function's environment variables **in Production**:
      `ZAID` (Settings › Environments › General) and `APP_URL` (the live

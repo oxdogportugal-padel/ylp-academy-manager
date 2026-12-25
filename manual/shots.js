@@ -44,6 +44,37 @@ function mockSignIn() {
   }, 10);
 }
 
+/* A small academy with a past: marks, a cancelled session, fees and notes,
+   dated around today. Invented names only. */
+function seedHistory() {
+  const D = window.__API.db, pt = window.__API.academy.language === 'pt', two = (n) => ('0' + n).slice(-2);
+  const now = new Date(), day = (k) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+  const month = (k) => { const d = new Date(now.getFullYear(), now.getMonth() + k, 1); return `${d.getFullYear()}-${two(d.getMonth() + 1)}`; };
+  const wd = (now.getDay() + 6) % 7;
+  Object.assign(window.__API.academy.rules, { feeByWeekly: { 1: 45, 2: 80 }, feeCurrency: 'EUR', feeDueDay: 8, msgPayHow: 'MB Way 912 000 000', msgPhonePrefix: '351' });
+  D.venues.push({ id: '1', name: 'Riverside', courts: 3 });
+  D.coaches.push({ id: '2', name: 'Alex Reed', certLevel: 3, venueIds: ['1'], email: '' }, { id: '3', name: 'Sara Melo', certLevel: 2, venueIds: ['1'], email: '' });
+  const pl = (id, name, level, contact, more) => D.players.push(Object.assign({ id, name, level, contact }, more));
+  pl('10', 'Ana Lima', 3, '912 345 678'); pl('12', 'Carla Reis', 3, 'carla@example.com'); pl('13', 'Duarte Paz', 3.5, '913 222 333');
+  pl('11', 'Tomás Sá', 3, '', { minor: true, guardianName: 'Marta Sá', guardianContact: '913 000 111', consent: { at: day(-60), by: '', method: 'email' } });
+  pl('14', 'Eva Pinto', 3, '914 555 666'); pl('15', 'Filipe Nunes', 3, '915 777 888');
+  const k = (id, coachId, d, start, playerIds) => D.classes.push({ id, venueId: '1', coachId, day: d, start, duration: 60, level: 3, capacity: null, playerIds });
+  k('20', '2', wd, '18:00', ['10', '11', '12', '13']); k('21', '3', (wd + 5) % 7, '19:00', ['10', '14']); k('22', '3', (wd + 3) % 7, '18:30', ['15', '14']);
+  const mark = (classId, playerId, date, status) => D.attendance.push({ id: String(300 + D.attendance.length), classId, playerId, date, status });
+  ['present', 'present', 'excused', 'present', 'absent', 'present', 'present'].forEach((s, i) => mark('20', '10', day(-7 * (i + 1)), s));
+  mark('20', '10', day(0), 'present'); mark('20', '11', day(0), 'excused'); mark('20', '12', day(0), 'present');
+  const owed = (id, playerId, fromClassId, fromDate, reason) => D.makeups.push({ id, playerId, fromClassId, fromDate, reason, closureId: null, status: 'open', toClassId: null, toDate: null, expires: day(24) });
+  owed('50', '11', '20', day(0), 'excused'); owed('51', '10', '20', day(-21), 'excused');
+  const fee = (playerId, name, period, amount, paid) => D.charges.push({ id: String(600 + D.charges.length), playerId, playerName: name, period, kind: 'monthly', description: amount === 80 ? '2x/week' : '1x/week', amount,
+    status: paid ? 'paid' : 'due', dueOn: paid ? period + '-08' : day(-9) < period + '-08' ? day(-9) : period + '-08', paidOn: paid ? period + '-05' : '', method: paid || '', note: '' });
+  fee('10', 'Ana Lima', month(0), 80); fee('11', 'Tomás Sá', month(0), 45); fee('12', 'Carla Reis', month(0), 45, 'mbway');
+  fee('13', 'Duarte Paz', month(0), 45, 'cash'); fee('14', 'Eva Pinto', month(0), 80, 'transfer'); fee('15', 'Filipe Nunes', month(0), 45, 'mbway');
+  fee('10', 'Ana Lima', month(-1), 80, 'mbway');
+  const note = (id, kind, body, k2) => D.notes.push({ id, playerId: '10', kind, body, notedOn: day(k2), authorEmail: 'sara@hyve.pt', author: 'Sara' });
+  note('70', 'level', '2.5', -200); note('71', 'level', '2.5 → 3', -40);
+  note('72', 'note', pt ? 'O vólei de esquerda está muito melhor' : 'Backhand volley much better', -12);
+}
+
 (async () => {
   await new Promise((r) => srv.listen(PORT, r));
   /* the browser process language decides how <input type=time> reads (19:00 vs 07:00 PM) */
@@ -162,6 +193,23 @@ function mockSignIn() {
   await p.locator('.sub [data-id="academy"]').click(); await sleep(150);
   await p.locator('[data-act="editAcademy"]').first().click(); await sleep(250);
   await shot(p, 'rules', '#modalBox');
+  await p.context().close();
+
+  // attendance, make-ups, payments, the player card and messages
+  p = await mk({ viewport: { width: 1280, height: 1100 } }, seedHistory);
+  const tab = async (id) => { await p.locator(`#tabs [data-id="${id}"]`).click(); await sleep(300); };
+  await tab('calendar');
+  await p.locator('.ev[data-id="20"]').click(); await sleep(300);
+  await shot(p, 'session', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  await tab('waitlist'); await shot(p, 'makeups', '#makeups');
+  await tab('payments'); await shot(p, 'payments', 'main .wrap');
+  await p.locator('[data-act="remindOverdue"]').click(); await sleep(400);
+  await shot(p, 'messages', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
+  await tab('manage'); await p.locator('.sub [data-id="players"]').click(); await sleep(200);
+  await p.locator('.plink', { hasText: 'Ana Lima' }).first().click(); await sleep(600);
+  await shot(p, 'player-card', '#modalBox');
   await p.context().close();
 
   // phone

@@ -49,6 +49,10 @@
     if(MODE.netFail&&MODE.netFail[path]>0){ MODE.netFail[path]--; return Promise.reject(new TypeError("Load failed")); }
     if(MODE.unauthOnce){ MODE.unauthOnce=false; return respond(401,{error:"Not signed in"}); }
     var asA=body.asAcademy||(opts.method!=="POST"?new URL(url,location.origin).searchParams.get("as"):null);
+    /* someone in two academies: MODE.academies=[{id,name}], as openAcademy() */
+    var inA=body.inAcademy||(opts.method!=="POST"?new URL(url,location.origin).searchParams.get("in"):null);
+    MODE.inSeen=(MODE.inSeen||[]).concat([path+":"+(inA||"")]);
+    if(MODE.academies&&inA) MODE.academies.forEach(function(a){ if(a.id===inA){ A.id=a.id; A.name=a.name; } });
     if(asA) MODE.asSeen=(MODE.asSeen||[]).concat([path]);
     var acting=!!(MODE.operator&&asA);
 
@@ -66,7 +70,7 @@
       var who={email:"ana@hyve.pt",name:"Ana",isOperator:!!MODE.operator,actingAs:acting};
       if(MODE.noAcademy&&!acting) return respond(200,Object.assign(who,{role:"owner",academy:null}));
       var d=dataView();
-      return respond(200,Object.assign(who,{role:MODE.role||"owner",academy:JSON.parse(JSON.stringify(A))},d));
+      return respond(200,Object.assign(who,{role:MODE.role||"owner",academy:JSON.parse(JSON.stringify(A)),academies:MODE.academies||[]},d));
     }
     if(path==="data") return respond(200,Object.assign({academy:JSON.parse(JSON.stringify(A)),role:MODE.role||"owner"},dataView()));
     function dataView(){

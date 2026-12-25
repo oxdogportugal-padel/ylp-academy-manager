@@ -105,12 +105,14 @@ function unwrap(rows) {
   });
 }
 
-/* ZCQL SELECT is capped at 300 rows, so page explicitly. */
+/* ZCQL SELECT is capped at 300 rows, so page explicitly — in a fixed order,
+   or a row could be read twice and another not at all between two pages. */
 async function query(zcql, sql) {
+  const table = /\sFROM\s+(\w+)/.exec(sql)[1];
   const out = [];
   const page = 300;
   for (let offset = 0; ; offset += page) {
-    const rows = unwrap(await zcql.executeZCQLQuery(`${sql} LIMIT ${offset}, ${page}`));
+    const rows = unwrap(await zcql.executeZCQLQuery(`${sql} ORDER BY ${table}.ROWID LIMIT ${offset}, ${page}`));
     out.push(...rows);
     if (rows.length < page) return out;
   }
@@ -126,7 +128,7 @@ const q = (s) => `'${String(s === null || s === undefined ? '' : s).replace(/'/g
    only for an operator (a PlatformAdmins row, checked here on the server): it
    lets YLP open any academy's planner from the console to help or test. For
    anyone else it is ignored and their membership decides, exactly as before. */
-async function resolveCaller(req, asAcademy) {
+async function resolveCaller(req, asAcademy, inAcademy) {
   const userApp = catalyst.initialize(req);
   let me = null;
   try { me = await userApp.userManagement().getCurrentUser(); } catch (e) { me = null; }
@@ -150,7 +152,13 @@ async function resolveCaller(req, asAcademy) {
        FROM AcademyUsers WHERE AcademyUsers.Email = ${q(email)}`)
   ]);
   const isOperator = admins.some((a) => (a.Status || 'active') === 'active');
-  const live = memberships.filter((m) => (m.Status || 'invited') !== 'removed');
+  const live = memberships.filter((m) => (m.Status || 'invited') !== 'removed')
+    .filter((m, i, all) => all.findIndex((x) => sid(x.AcademyId) === sid(m.AcademyId)) === i);
+
+  /* Someone in two academies says which one is open (`inAcademy`). It only ever
+     picks among the memberships just read for their own email. */
+  const wanted = /^\d+$/.test(String(inAcademy || '')) ? sid(inAcademy) : null;
+  const mine = (wanted && live.find((m) => sid(m.AcademyId) === wanted)) || live[0] || null;
 
   const actingAs = isOperator && /^\d+$/.test(String(asAcademy || ''));
   return {
@@ -158,8 +166,11 @@ async function resolveCaller(req, asAcademy) {
     name: [me.first_name, me.last_name].filter(Boolean).join(' '),
     isOperator,
     actingAs,
-    academyId: actingAs ? sid(asAcademy) : (live.length ? sid(live[0].AcademyId) : null),
-    role: actingAs ? 'owner' : (live.length ? (live[0].Role || 'coordinator') : null),
+    academyId: actingAs ? sid(asAcademy) : (mine ? sid(mine.AcademyId) : null),
+    role: actingAs ? 'owner' : (mine ? (mine.Role || 'coordinator') : null),
+    memberships: live.map((m) => ({ academyId: sid(m.AcademyId), role: m.Role || 'coordinator' })),
+    /* the page has an academy open that is no longer theirs */
+    lostAcademy: !actingAs && !!wanted && !(mine && sid(mine.AcademyId) === wanted),
     app: adminApp,
     zcql,
     stats
@@ -214,13 +225,16 @@ function publicAcademy(academy, me) {
 /* Dated history is read for a window, not forever: the last nine weeks of
    attendance and closures, and the make-ups that could still matter. */
 const HISTORY_DAYS = 63;
+const CHARGE_COLS = ['ROWID', 'PlayerId', 'PlayerName', 'Period', 'Kind', 'Description', 'Amount', 'Status',
+  'DueOn', 'PaidOn', 'Method', 'Note'].map((c) => 'Charges.' + c).join(', ');
 async function readAll(zcql, academyId, academy) {
   const where = `AcademyId = ${num(academyId)}`;
   const today = S.todayIn(academy && academy.timezone);
   const since = S.addDays(today, -HISTORY_DAYS);
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
-    const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, charges] = await Promise.all([
+  /* a year of fees, and whatever is still unpaid from before that */
+  const feeSince = F.addMonths(F.periodOf(today), -12);
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -247,11 +261,10 @@ async function readAll(zcql, academyId, academy) {
     query(zcql, `SELECT Makeups.ROWID, Makeups.PlayerId, Makeups.FromClassId, Makeups.FromDate, Makeups.Reason,
                         Makeups.ClosureId, Makeups.Status, Makeups.ToClassId, Makeups.ToDate, Makeups.ExpiresOn
                  FROM Makeups WHERE Makeups.${where} AND Makeups.FromDate >= ${creditSince}`),
-    query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.PlayerName, Charges.Period, Charges.Kind,
-                        Charges.Description, Charges.Amount, Charges.Status, Charges.DueOn, Charges.PaidOn,
-                        Charges.Method, Charges.Note
-                 FROM Charges WHERE Charges.${where} AND Charges.Period >= ${feeSince}`)
+    query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.${where} AND Charges.Period >= ${feeSince}`),
+    query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.${where} AND Charges.Status = 'due' AND Charges.Period <= ${F.addMonths(feeSince, -1)}`)
   ]);
+  const charges = recentCharges.concat(oldDue);
 
   const alive = (r) => !r.Status || r.Status === 'active';
 
@@ -672,6 +685,23 @@ async function cleanOld(app, zcql, academy, budgetMs) {
 
 /* ─────────── operator surface ─────────── */
 
+/* Opening the planner: the caller's academy and, for someone in more than one,
+   the list to switch between. One that is suspended or gone is left out, and
+   never the one opened while another is available. */
+async function openAcademy(zcql, me) {
+  if (me.actingAs || me.memberships.length < 2) {
+    return { academy: me.academyId ? await loadAcademy(zcql, me.academyId) : null, academies: [] };
+  }
+  const all = await Promise.all(me.memberships.map((m) => loadAcademy(zcql, m.academyId)));
+  const open = all.filter((a) => a && a.plan !== 'SUSPENDED');
+  const academy = open.find((a) => sid(a.id) === me.academyId) || open[0] || all.find(Boolean) || null;
+  if (academy) {
+    me.academyId = sid(academy.id);
+    me.role = me.memberships.find((m) => m.academyId === me.academyId).role;
+  }
+  return { academy, academies: open.length > 1 ? open.map((a) => ({ id: sid(a.id), name: a.name })) : [] };
+}
+
 async function listAcademies(zcql) {
   const [academies, users, clubs] = await Promise.all([
     query(zcql, `SELECT Academies.ROWID, Academies.Name, Academies.PlanStatus, Academies.MaxClubs,
@@ -970,7 +1000,8 @@ async function handler(req, res) {
     const body = req.method === 'GET' ? {} : await getBody(req);
     path = body.path || url.searchParams.get('path') || 'session';
 
-    me = await resolveCaller(req, body.asAcademy || url.searchParams.get('as'));
+    me = await resolveCaller(req, body.asAcademy || url.searchParams.get('as'),
+      body.inAcademy || url.searchParams.get('in'));
     T.identity = Date.now() - T.start;
     if (!me) return send(401, { error: 'Not signed in' });
 
@@ -978,11 +1009,11 @@ async function handler(req, res) {
 
     /* ---- who am I, and what can I see ---- */
     if (path === 'session') {
-      const academy = me.academyId ? await loadAcademy(zcql, me.academyId) : null;
+      const { academy, academies } = await openAcademy(zcql, me);
       if (me.actingAs && !academy) return send(404, { error: 'Academy not found' });
       return send(200, {
         email: me.email, name: me.name, isOperator: me.isOperator, actingAs: me.actingAs,
-        role: me.role, academy: publicAcademy(academy, me)
+        role: me.role, academy: publicAcademy(academy, me), academies
       });
     }
 
@@ -992,7 +1023,7 @@ async function handler(req, res) {
     if (path === 'boot') {
       const sess = { email: me.email, name: me.name, isOperator: me.isOperator, actingAs: me.actingAs };
       if (!me.academyId) return send(200, Object.assign(sess, { role: me.role, academy: null }));
-      const academy = await loadAcademy(zcql, me.academyId);
+      const { academy, academies } = await openAcademy(zcql, me);
       if (!academy) {
         if (me.actingAs) return send(404, { error: 'Academy not found' });
         return send(200, Object.assign(sess, { role: me.role, academy: null }));
@@ -1002,7 +1033,7 @@ async function handler(req, res) {
       }
       const data = viewFor(me, await readAll(zcql, me.academyId, academy));
       return send(200, Object.assign(sess, { role: me.actingAs ? 'owner' : me.role,
-        academy: publicAcademy(academy, me) }, data));
+        academy: publicAcademy(academy, me), academies }, data));
     }
 
     /* ---- operator endpoints ---- */
@@ -1171,15 +1202,17 @@ async function handler(req, res) {
       /* Newest first; one academy, or everything when none is named. */
       if (path === 'admin/audit') {
         const where = body.academyId ? ` WHERE AuditLog.AcademyId = ${num(body.academyId)}` : '';
-        const rows = await query(zcql,
+        /* only the newest 300 are shown, so only those are read */
+        const rows = unwrap(await zcql.executeZCQLQuery(
           `SELECT AuditLog.ROWID, AuditLog.AcademyId, AuditLog.Email, AuditLog.Role, AuditLog.Action,
-                  AuditLog.Target, AuditLog.TargetId, AuditLog.Summary, AuditLog.CREATEDTIME FROM AuditLog${where}`);
+                  AuditLog.Target, AuditLog.TargetId, AuditLog.Summary, AuditLog.CREATEDTIME FROM AuditLog${where}
+           ORDER BY AuditLog.CREATEDTIME DESC LIMIT 0, 300`));
         return send(200, {
           entries: rows.map((r) => ({
             id: sid(r.ROWID), academyId: sid(r.AcademyId), email: r.Email, role: r.Role,
             action: r.Action, target: r.Target || '', targetId: r.TargetId || '',
             summary: r.Summary || '', at: r.CREATEDTIME
-          })).sort((x, y) => String(y.at).localeCompare(String(x.at)) || Number(y.id) - Number(x.id)).slice(0, 300)
+          })).sort((x, y) => String(y.at).localeCompare(String(x.at)) || Number(y.id) - Number(x.id))
         });
       }
 
@@ -1204,6 +1237,9 @@ async function handler(req, res) {
     }
 
     /* ---- academy endpoints ---- */
+    if (me.lostAcademy) {     // never let the change land in their other academy instead
+      return send(403, { error: 'lost-academy', message: 'You no longer have access to this academy. Reload the page.' });
+    }
     if (!me.academyId) {
       return send(403, {
         error: 'no-academy',

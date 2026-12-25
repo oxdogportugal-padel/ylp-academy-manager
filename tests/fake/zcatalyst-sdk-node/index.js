@@ -24,10 +24,10 @@ function wire(row) {
 
 function parse(sql) {
   const m = sql.replace(/\s+/g, ' ').trim()
-    .match(/^SELECT (.+?) FROM (\w+)(?: WHERE (.+?))? LIMIT (\d+), (\d+)$/i);
+    .match(/^SELECT (.+?) FROM (\w+)(?: WHERE (.+?))?(?: ORDER BY \w+\.(\w+)( DESC)?)? LIMIT (\d+), (\d+)$/i);
   if (!m) throw new Error('fake sdk cannot parse: ' + sql);
   return { cols: m[1].split(',').map((c) => c.trim().split('.').pop()),
-           table: m[2], where: m[3] || null, offset: +m[4], limit: +m[5] };
+           table: m[2], where: m[3] || null, order: m[4] || null, desc: !!m[5], offset: +m[6], limit: +m[7] };
 }
 function matches(row, where) {
   if (!where) return true;
@@ -71,7 +71,11 @@ const adminApp = {
   zcql: () => ({
     executeZCQLQuery: async (sql) => {
       const qy = parse(sql);
-      return DB[qy.table].filter((r) => matches(r, qy.where))
+      /* the real store promises no order between pages unless asked for one */
+      if (qy.offset && !qy.order) throw new Error('fake sdk: paging without ORDER BY: ' + sql);
+      const rows = DB[qy.table].filter((r) => matches(r, qy.where));
+      if (qy.order) rows.sort((a, b) => String(a[qy.order]).localeCompare(String(b[qy.order]), 'en', { numeric: true }) * (qy.desc ? -1 : 1));
+      return rows
         .slice(qy.offset, qy.offset + qy.limit)
         .map((r) => { const picked = {}; qy.cols.forEach((c) => { picked[c] = r[c]; });
                       return { [qy.table]: wire(picked) }; });
