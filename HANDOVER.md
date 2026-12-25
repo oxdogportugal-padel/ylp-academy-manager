@@ -266,6 +266,11 @@ PDF downloadable from there (`client/guia/`).
   are joining and counts how many did in the last 12 months. New table `Trials`
   (Development only): the function needs it to load any academy.
   `tests/unit/trials.js`, `tests/browser/trials.js`.
+- **Pausing a player (December 2026).** From the player card: first and last
+  day away. Keeps the weekly seat, frees it for guests, no make-ups, fee by the
+  days not paused (or whole, setting `pauseFee`). New table `Pauses`
+  (Development only): the function needs it to load any academy.
+  `tests/unit/pauses.js`, `tests/browser/pauses.js`.
 
 ## Still outstanding
 
@@ -285,7 +290,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

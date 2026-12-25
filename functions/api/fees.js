@@ -15,7 +15,8 @@
 const FEE_DEFAULTS = {
   feeCurrency: 'EUR',
   feeDueDay: 8,          // fees for a month are due on this day of that month
-  feeByWeekly: {}        // { "1": 45, "2": 80 } — classes a week → monthly price
+  feeByWeekly: {},       // { "1": 45, "2": 80 } — classes a week → monthly price
+  pauseFee: 'days'       // a pause in part of a month: 'days' charges the days left, 'full' the whole month
 };
 const CURRENCIES = ['EUR', 'GBP', 'USD', 'CHF', 'BRL'];
 const STATUSES = ['due', 'paid', 'waived'];
@@ -24,7 +25,8 @@ const METHODS = ['cash', 'mbway', 'transfer', 'card', 'other'];
 const money = (v) => Math.round(Number(v) * 100) / 100;
 
 function feeRules(r) {
-  const o = { feeCurrency: FEE_DEFAULTS.feeCurrency, feeDueDay: FEE_DEFAULTS.feeDueDay, feeByWeekly: {} };
+  const o = { feeCurrency: FEE_DEFAULTS.feeCurrency, feeDueDay: FEE_DEFAULTS.feeDueDay, feeByWeekly: {},
+    pauseFee: r && r.pauseFee === 'full' ? 'full' : FEE_DEFAULTS.pauseFee };
   if (r && CURRENCIES.includes(r.feeCurrency)) o.feeCurrency = r.feeCurrency;
   const d = Number(r && r.feeDueDay);
   if (d >= 1 && d <= 28) o.feeDueDay = Math.round(d);
@@ -78,20 +80,43 @@ function feeFor(player, classes, rules) {
   return v === undefined ? { amount: null, weekly, source: 'unpriced' } : { amount: v, weekly, source: 'list' };
 }
 
+/* How much of a month a player is charged for: {active, days, share}. Pauses
+   are {playerId, from, to} with "YYYY-MM-DD" or integer dates, no `to` = no
+   end yet. A month spent entirely on a pause is never charged. */
+function monthShare(playerId, period, pauses, rules) {
+  const days = dueDate(period, 31) % 100, int = (v) => Number(String(v || 99991231).replace(/-/g, ''));
+  const mine = (pauses || []).filter((x) => x.playerId === playerId);
+  let active = 0;
+  for (let d = 1; d <= days; d++) {
+    const n = period * 100 + d;
+    if (!mine.some((x) => int(x.from) <= n && int(x.to) >= n)) active++;
+  }
+  return { active, days, share: !active ? 0 : feeRules(rules).pauseFee === 'full' ? 1 : active / days };
+}
+/* What a monthly charge is for, as stored: "2x/week", "2x/week 12/31". */
+function feeText(weekly, m) {
+  return [weekly ? `${weekly}x/week` : '', m && m.share > 0 && m.share < 1 ? `${m.active}/${m.days}` : ''].filter(Boolean).join(' ');
+}
+
 /* The charges one "generate the month" makes. Everyone in a class, or with
    their own fee, gets one monthly charge — unless they already have one for
-   that month. A fee of 0 makes no charge. Unpriced players are reported. */
-function planMonth({ players, classes, period, existing, rules }) {
+   that month. A fee of 0 makes no charge. Unpriced players are reported.
+   Pauses take off the days away. */
+function planMonth({ players, classes, period, existing, rules, pauses }) {
   const r = feeRules(rules);
   const have = new Set((existing || []).filter((c) => c.period === period && c.monthly).map((c) => c.playerId));
-  const out = { create: [], unpriced: [], already: 0, free: 0 };
+  const out = { create: [], unpriced: [], already: 0, free: 0, paused: 0 };
   (players || []).forEach((p) => {
     const f = feeFor(p, classes, rules);
     if (f.source === 'none') return;
     if (have.has(p.id)) { out.already++; return; }
+    const m = monthShare(p.id, period, pauses, rules);
+    if (!m.share) { out.paused++; return; }
     if (f.amount === null) { out.unpriced.push({ playerId: p.id, weekly: f.weekly }); return; }
     if (f.amount === 0) { out.free++; return; }
-    out.create.push({ playerId: p.id, playerName: p.name, amount: f.amount, weekly: f.weekly,
+    const amount = money(f.amount * m.share);
+    if (!amount) { out.paused++; return; }
+    out.create.push({ playerId: p.id, playerName: p.name, amount, weekly: f.weekly, text: feeText(f.weekly, m),
                       dueOn: dueDate(period, r.feeDueDay) });
   });
   return out;
@@ -128,5 +153,5 @@ function isOverdue(charge, today) { return charge.status === 'due' && charge.due
 
 module.exports = {
   FEE_DEFAULTS, CURRENCIES, STATUSES, METHODS, money, feeRules, pint, pstr, periodOf, addMonths, dueDate,
-  weeklyCount, feeFor, planMonth, extraMonthly, statusChange, isOverdue
+  weeklyCount, feeFor, monthShare, feeText, planMonth, extraMonthly, statusChange, isOverdue
 };

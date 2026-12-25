@@ -259,6 +259,9 @@ def build():
     f.append(P("<b>O nível</b> fica registado sozinho sempre que muda, com a data e quem o mudou. <b>As notas</b> são "
                "da equipa: o treinador escreve as dos seus jogadores e só apaga as que escreveu. Quem tem o perfil "
                "de consulta não as vê, e um treinador não vê pagamentos."))
+    f.append(P("<b>Pôr em pausa</b> serve para quem está lesionado ou fora: indique o primeiro e o último dia. O lugar "
+               "semanal continua a ser seu, mas nesses dias pode ser usado por outra pessoa, e os dias são descontados na "
+               "mensalidade. Em <b>Gerir › Jogadores</b> vê quem está em pausa; <b>Voltou hoje</b> termina-a."))
 
     # ---------- 12. jogadores e proteção de dados ----------
     f.append(PageBreak())

@@ -606,6 +606,7 @@ body.gated, body.gated #gate{background:var(--gate)}
 .plink{border:none;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
 .plink:hover,.plink:focus-visible{text-decoration-color:var(--brand);color:var(--brandInk)}
 .modal.wide{max-width:680px;width:calc(100vw - 32px)}
+.pausechip{white-space:nowrap}
 .hsec{margin:18px 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
 .linkrow{width:100%;border:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .attstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1279,6 +1280,35 @@ var I18N={
   "Hello {name}! Did you enjoy the trial class on {date}? Tell us if you would like a weekly place.":"Olá {name}! Gostou da aula experimental de {date}? Diga-nos se quer um lugar todas as semanas.",
   "“New trial” books someone into one session with a free seat. Afterwards Bandeja asks whether they are joining, and counts how many did.":"“Nova experimental” marca alguém numa sessão com lugar livre. Depois, o Bandeja pergunta se a pessoa se inscreve e conta quantas ficaram.",
   "Trial booked":"Marcada",
+  "When a pause covers part of a month":"Quando uma pausa apanha parte do mês",
+  "Charge only the days not paused":"Cobrar só os dias sem pausa",
+  "Charge the whole month":"Cobrar o mês inteiro",
+  "A month paused from start to end is never charged.":"Um mês em pausa do princípio ao fim nunca é cobrado.",
+  "{a} of {b} days":"{a} de {b} dias",
+  "Paused {a} to {b}":"Em pausa de {a} a {b}",
+  "Paused from {date}":"Em pausa a partir de {date}",
+  "Paused until {date}":"Em pausa até {date}",
+  "Paused":"Em pausa",
+  "{n} session(s) with more people than seats":"Sessões com mais pessoas do que lugares: {n}",
+  "{n} player(s) back from a pause in the next week":"{n} jogador(es) de volta de uma pausa na próxima semana",
+  "Pauses":"Pausas",
+  "Pause":"Pausa",
+  "Pause this player":"Pôr em pausa",
+  "Back today":"Voltou hoje",
+  "Pause for {name}":"Pausa de {name}",
+  "First day away":"Primeiro dia fora",
+  "Last day away (blank = not known yet)":"Último dia fora (vazio = ainda não se sabe)",
+  "Their weekly seat stays theirs. On those days it is free for a make-up or a trial class.":"O lugar semanal continua a ser seu. Nesses dias fica livre para uma compensação ou uma aula experimental.",
+  "A month paused from start to end is not charged; the others are charged in full.":"Um mês em pausa do princípio ao fim não é cobrado; os outros são cobrados por inteiro.",
+  "Those days are taken off the monthly fee.":"Esses dias são descontados na mensalidade.",
+  "{n} make-up class(es) need a new session.":"{n} aula(s) de compensação precisa(m) de nova sessão.",
+  "Fees already created":"Mensalidades já criadas",
+  "These were created before this change to the pause and are not paid yet.":"Foram criadas antes desta alteração da pausa e ainda não estão pagas.",
+  "Change to {amount}":"Mudar para {amount}",
+  "Leave as they are":"Deixar como estão",
+  "This player already has a pause on some of those days.":"Este jogador já tem uma pausa em alguns desses dias.",
+  "Pausing a player":"Pôr um jogador em pausa",
+  "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"Lesionado ou em viagem? Ponha-o em pausa na ficha: mantém o lugar, outros podem usá-lo entretanto, e os dias fora não são cobrados.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -2074,6 +2104,35 @@ var I18N={
   "Hello {name}! Did you enjoy the trial class on {date}? Tell us if you would like a weekly place.":"¡Hola {name}! ¿Te gustó la clase de prueba del {date}? Dinos si quieres una plaza semanal.",
   "“New trial” books someone into one session with a free seat. Afterwards Bandeja asks whether they are joining, and counts how many did.":"“Nueva prueba” reserva a alguien en una sesión con plaza libre. Después, Bandeja pregunta si se apunta y cuenta cuántos lo hicieron.",
   "Trial booked":"Reservada",
+  "When a pause covers part of a month":"Cuando una pausa cubre parte del mes",
+  "Charge only the days not paused":"Cobrar solo los días sin pausa",
+  "Charge the whole month":"Cobrar el mes entero",
+  "A month paused from start to end is never charged.":"Un mes en pausa de principio a fin nunca se cobra.",
+  "{a} of {b} days":"{a} de {b} días",
+  "Paused {a} to {b}":"En pausa del {a} al {b}",
+  "Paused from {date}":"En pausa desde el {date}",
+  "Paused until {date}":"En pausa hasta el {date}",
+  "Paused":"En pausa",
+  "{n} session(s) with more people than seats":"{n} sesión(es) con más personas que plazas",
+  "{n} player(s) back from a pause in the next week":"{n} jugador(es) de vuelta de una pausa en la próxima semana",
+  "Pauses":"Pausas",
+  "Pause":"Pausa",
+  "Pause this player":"Poner en pausa",
+  "Back today":"Ha vuelto hoy",
+  "Pause for {name}":"Pausa de {name}",
+  "First day away":"Primer día fuera",
+  "Last day away (blank = not known yet)":"Último día fuera (vacío = aún no se sabe)",
+  "Their weekly seat stays theirs. On those days it is free for a make-up or a trial class.":"Su plaza semanal sigue siendo suya. Esos días queda libre para una recuperación o una clase de prueba.",
+  "A month paused from start to end is not charged; the others are charged in full.":"Un mes en pausa de principio a fin no se cobra; los demás se cobran enteros.",
+  "Those days are taken off the monthly fee.":"Esos días se descuentan de la cuota mensual.",
+  "{n} make-up class(es) need a new session.":"{n} clase(s) de recuperación necesita(n) otra sesión.",
+  "Fees already created":"Cuotas ya creadas",
+  "These were created before this change to the pause and are not paid yet.":"Se crearon antes de este cambio en la pausa y aún no están pagadas.",
+  "Change to {amount}":"Cambiar a {amount}",
+  "Leave as they are":"Dejar como están",
+  "This player already has a pause on some of those days.":"Este jugador ya tiene una pausa en algunos de esos días.",
+  "Pausing a player":"Poner a un jugador en pausa",
+  "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"¿Lesionado o de viaje? Ponlo en pausa desde su ficha: conserva su plaza, otros pueden usarla mientras tanto y los días fuera no se cobran.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2869,6 +2928,35 @@ var I18N={
   "Hello {name}! Did you enjoy the trial class on {date}? Tell us if you would like a weekly place.":"Bonjour {name} ! Le cours d’essai du {date} vous a-t-il plu ? Dites-nous si vous souhaitez une place chaque semaine.",
   "“New trial” books someone into one session with a free seat. Afterwards Bandeja asks whether they are joining, and counts how many did.":"« Nouvel essai » réserve une séance avec une place libre. Ensuite, Bandeja demande si la personne s’inscrit et compte combien l’ont fait.",
   "Trial booked":"Réservé",
+  "When a pause covers part of a month":"Quand une pause couvre une partie du mois",
+  "Charge only the days not paused":"Facturer seulement les jours hors pause",
+  "Charge the whole month":"Facturer le mois entier",
+  "A month paused from start to end is never charged.":"Un mois en pause du début à la fin n'est jamais facturé.",
+  "{a} of {b} days":"{a} jours sur {b}",
+  "Paused {a} to {b}":"En pause du {a} au {b}",
+  "Paused from {date}":"En pause à partir du {date}",
+  "Paused until {date}":"En pause jusqu'au {date}",
+  "Paused":"En pause",
+  "{n} session(s) with more people than seats":"{n} séance(s) avec plus de monde que de places",
+  "{n} player(s) back from a pause in the next week":"{n} joueur(s) de retour de pause dans la semaine",
+  "Pauses":"Pauses",
+  "Pause":"Pause",
+  "Pause this player":"Mettre en pause",
+  "Back today":"De retour aujourd'hui",
+  "Pause for {name}":"Pause de {name}",
+  "First day away":"Premier jour d'absence",
+  "Last day away (blank = not known yet)":"Dernier jour d'absence (vide = pas encore connu)",
+  "Their weekly seat stays theirs. On those days it is free for a make-up or a trial class.":"Sa place hebdomadaire reste la sienne. Ces jours-là, elle est libre pour un rattrapage ou un cours d'essai.",
+  "A month paused from start to end is not charged; the others are charged in full.":"Un mois en pause du début à la fin n'est pas facturé ; les autres le sont en entier.",
+  "Those days are taken off the monthly fee.":"Ces jours sont déduits de la cotisation mensuelle.",
+  "{n} make-up class(es) need a new session.":"{n} rattrapage(s) à replacer dans une autre séance.",
+  "Fees already created":"Cotisations déjà créées",
+  "These were created before this change to the pause and are not paid yet.":"Elles ont été créées avant ce changement de pause et ne sont pas encore payées.",
+  "Change to {amount}":"Passer à {amount}",
+  "Leave as they are":"Laisser telles quelles",
+  "This player already has a pause on some of those days.":"Ce joueur a déjà une pause sur certains de ces jours.",
+  "Pausing a player":"Mettre un joueur en pause",
+  "Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.":"Blessé ou en voyage ? Mettez-le en pause depuis sa fiche : il garde sa place, d'autres peuvent l'utiliser entre-temps, et les jours d'absence ne sont pas facturés.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3238,7 +3326,7 @@ function formable(){
   return (FORM_CACHE=formableNow());
 }
 function formableNow(){
-  var r=rules(),out=[],pool0=openRequests();
+  var r=rules(),out=[],pool0=openRequests().filter(function(x){return !(x.playerId&&pauseOn(x.playerId,today()));});
   S.venues.forEach(function(v){
     var pool=pool0.filter(function(x){return x.venueId===v.id;}).sort(function(a,b){return a.level-b.level;});
     var used={};
@@ -3471,7 +3559,7 @@ function applyData(d){
     S.academy={ name:d.academy.name, rules:d.academy.rules||{} };
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
-    S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[]; S.trials=d.trials||[];
+    S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[]; S.trials=d.trials||[]; S.pauses=d.pauses||[];
     S.charges=d.charges||[];
     COACH_ID=d.coachId||null;
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
@@ -3592,7 +3680,7 @@ function tabsFor(){
 var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoach","newPlayer","editPlayer","delPlayer",
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
-  "cancelSession","reopenSession","pickSub","setSub","clearSub","newTrial","trialHere","findTrial","bookTrial","delTrial","joinTrial","enrolTrial","placeTrial","noTrial","reopenTrial","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
+  "cancelSession","reopenSession","pickSub","setSub","clearSub","newTrial","newPause","editPause","endPause","delPause","pauseFix","trialHere","findTrial","bookTrial","delTrial","joinTrial","enrolTrial","placeTrial","noTrial","reopenTrial","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
   "genFees","payCharge","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
 (function(){
   var st=document.createElement("style");
@@ -4008,7 +4096,8 @@ A.editAcademy=function(){
       [1,2,3,4].map(function(n){ var v=feeRules().by[n];
         return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
     '</div>'+
-    '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+'</div>'+
+    fSel("acPause",t("When a pause covers part of a month"),feeRules().pause,[{v:"days",t:t("Charge only the days not paused")},{v:"full",t:t("Charge the whole month")}])+
+    '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+' '+t("A month paused from start to end is never charged.")+'</div>'+
     '<h4 style="margin:16px 0 10px">'+t("Data protection")+'</h4>'+
     fSel("acKeep",t("Keep old history for"),keepMonths(),[12,24,36,60,0].map(function(n){return {v:n,t:keepLabel(n)};}))+
     '<div class="tiny muted">'+t("Older attendance, closed days, used or expired make-up classes and the activity log are then deleted for good. Players, notes, levels and payments stay.")+'</div>'+
@@ -4032,7 +4121,7 @@ A.editAcademy=function(){
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
           makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
-          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,keepMonths:+mval("acKeep"),
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,pauseFee:mval("acPause")==="full"?"full":"days",keepMonths:+mval("acKeep"),
           msgPayHow:mval("acPayHow").trim().slice(0,300),msgPhonePrefix:(mval("acPrefix").replace(/\D/g,"")||"351").slice(0,4)}});
       closeModal();
     });
@@ -4267,7 +4356,7 @@ function classDetail(id,date){
     '<div class="row mt" style="justify-content:space-between"><b>'+t("Players")+'</b><span class="muted small">'+t("{a} of {b}",{a:roster.length,b:capOf(k)})+'</span></div>'+
     '<div class="mt">'+
       roster.map(function(p){return '<div class="listrow prow">'+lvlTag(p.level,22)+'<span class="grow">'+plink(p)+'</span>'+
-        (closed?'':markSeg(k,date,p.id,false))+
+        (closed?'':pauseOn(p.id,date)&&!markOf(k,date,p.id)?'<span class="chip pausechip">⏸ '+esc(pauseText(pauseOn(p.id,date)))+'</span>':markSeg(k,date,p.id,false))+
         '<button class="btn icon" data-act="unenrol" data-id="'+k.id+'" data-p="'+p.id+'" title="'+t("Remove")+'">✕</button></div>';}).join("")+
       guests.map(function(m){ var p=byId(S.players,m.playerId); if(!p) return '';
         return '<div class="listrow prow guest">'+lvlTag(p.level,22)+'<span class="grow">'+plink(p)+
@@ -4746,6 +4835,10 @@ function attentionItems(){
   var mk=COACH_MODE?0:makeupsToBook().length;
   if(mk) out.push({tone:"warn",text:t("{n} make-up class(es) to book",{n:mk}),btn:t("See"),act:"tab",id:"waitlist"});
   if(COACH_MODE) return out;
+  var ob=READONLY?[]:overbooked();
+  if(ob.length) out.push({tone:"bad",text:t("{n} session(s) with more people than seats",{n:ob.length}),btn:t("See"),act:"openSession",id:ob[0].k.id,date:ob[0].date});
+  var back=livePauses().filter(function(x){return x.from<=today()&&x.to&&x.to<=dAdd(today(),7);}).length;
+  if(back) out.push({tone:"info",text:t("{n} player(s) back from a pause in the next week",{n:back}),btn:t("See"),act:"goSub",id:"players"});
   var td=trialsToDo().length;
   if(td) out.push({tone:"warn",text:t("{n} trial class(es) waiting for an answer",{n:td}),btn:t("See"),act:"tab",id:"waitlist"});
   if(!READONLY){
@@ -4762,7 +4855,7 @@ function attentionItems(){
   var weak=S.classes.filter(function(c){return (c.playerIds||[]).length<=1;}).length;
   if(weak) out.push({tone:"warn",text:t("{n} class(es) with one player or none",{n:weak}),btn:t("See"),act:"goSub",id:"classes"});
   var trying={}; trialList().forEach(function(o){ if(o.st!=="no") trying[o.p.id]=1; });   /* counted above */
-  var idle=S.players.filter(function(p){return !n.inClass[p.id]&&!trying[p.id];}).length;
+  var idle=S.players.filter(function(p){return !n.inClass[p.id]&&!trying[p.id]&&!pauseOn(p.id,today());}).length;
   if(idle&&S.classes.length) out.push({tone:"info",text:t("{n} player(s) not in any class",{n:idle}),btn:t("See"),act:"goSub",id:"players"});
   var minors=S.players.filter(function(p){return p.minor&&!p.consent;}).length;
   if(minors) out.push({tone:"bad",text:t("{n} player(s) under 18 without recorded consent.",{n:minors}),btn:t("See"),act:"goSub",id:"players"});
@@ -4982,6 +5075,8 @@ function guideChapters(){
        text:t("“Message the players” and, for a cancelled session, “Tell the players” write the message for each player (or their guardian) and open it in WhatsApp or email.")},
       {view:"manage", sub:"players", target:".plink", title:t("The player card"),
        text:t("Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.")},
+      {view:"manage", sub:"players", target:"#pauses, .plink", write:true, title:t("Pausing a player"),
+       text:t("Injured or travelling? Pause them from their card: they keep their seat, others can use it meanwhile, and the days away are not charged.")},
       {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
        text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")},
       {view:"manage", sub:"hours", target:".kpis, .weeknav", write:true, title:t("Coach hours"),
@@ -5499,6 +5594,10 @@ function viewManage(){
       '<h3 style="font-size:21px">'+t("Players")+' · '+S.players.length+'</h3>'+
       '<span class="row" style="gap:6px"><button class="btn sm" data-act="importPlayers">'+t("Paste a list")+'</button>'+
       '<button class="btn sm primary" data-act="newPlayer">＋ '+t("New player")+'</button></span></div>';
+    var ps=livePauses();
+    if(ps.length) h+='<section class="card pad mb" id="pauses"><h4 style="margin:0 0 8px">'+t("Pauses")+' · '+ps.length+'</h4>'+ps.map(function(x){
+      var p=byId(S.players,x.playerId);
+      return '<div class="listrow trow">'+lvlTag(p.level,24)+'<span class="grow">'+plink(p)+'<span class="tiny muted" style="display:block">'+esc(pauseText(x))+'</span></span>'+pauseActs(x)+'</div>'; }).join("")+'</section>';
     /* Filtering happens in the DOM rather than through render(), so the field
        keeps focus while you type — which on a phone keyboard matters a lot. */
     if(S.players.length>6)
@@ -5506,7 +5605,8 @@ function viewManage(){
     h+= S.players.length? '<div class="grid g3" id="plist">'+S.players.slice().sort(function(a,b){return a.level-b.level;}).map(function(p){
       return '<div class="listrow" data-pname="'+esc(p.name.toLowerCase())+'">'+lvlTag(p.level,24)+'<span class="grow">'+plink(p)+
         (p.minor?' <span class="chip" style="padding:0 6px;font-size:11px;white-space:nowrap">&lt;18</span>':'')+
-        (p.minor&&!p.consent?' <span class="chip bad" style="padding:0 6px;font-size:11px;white-space:nowrap">'+t("no consent")+'</span>':'')+'</span>'+
+        (p.minor&&!p.consent?' <span class="chip bad" style="padding:0 6px;font-size:11px;white-space:nowrap">'+t("no consent")+'</span>':'')+
+        (pauseOn(p.id,today())?' <span class="chip" style="padding:0 6px;font-size:11px;white-space:nowrap">⏸ '+t("Paused")+'</span>':'')+'</span>'+
         '<span class="tiny muted">'+S.classes.filter(function(c){return (c.playerIds||[]).indexOf(p.id)>=0;}).length+'×</span>'+
         '<button class="btn icon" data-act="editPlayer" data-id="'+p.id+'">✎</button>'+
         '<button class="btn icon" data-act="delPlayer" data-id="'+p.id+'">🗑</button></div>';
@@ -5679,8 +5779,33 @@ function guestsOf(k,date){
     .concat((S.trials||[]).filter(function(x){return x.classId===k.id&&x.date===date&&here(x.playerId);})
       .map(function(x){return {id:x.id,playerId:x.playerId,trial:true};}));
 }
+/* a player's pause on that day: {id,playerId,from,to}, `to` the last day away
+   or "" with no end yet. The weekly seat stays theirs; that day it is free. */
+function pauseOn(pid,date){ return (S.pauses||[]).filter(function(x){return x.playerId===pid&&x.from<=date&&(!x.to||x.to>=date);})[0]||null; }
+/* paused now, or about to be */
+function livePauses(pid){
+  return (S.pauses||[]).filter(function(x){return (!pid||x.playerId===pid)&&(!x.to||x.to>=today())&&byId(S.players,x.playerId);})
+    .sort(function(a,b){return a.from<b.from?-1:1;});
+}
+function pauseText(x){
+  var f=function(d){return fmtDate(d,{day:"numeric",month:"short"});};
+  if(x.from>today()) return x.to?t("Paused {a} to {b}",{a:f(x.from),b:f(x.to)}):t("Paused from {date}",{date:f(x.from)});
+  return x.to?t("Paused until {date}",{date:f(x.to)}):t("Paused");
+}
+/* sessions to come with more people than seats: someone came back early to a
+   seat a guest was given */
+function overbooked(){
+  var seen={}, out=[], t0=today();
+  (S.makeups||[]).filter(function(m){return m.status==="booked";}).map(function(m){return [m.toClassId,m.toDate];})
+    .concat((S.trials||[]).map(function(x){return [x.classId,x.date];})).forEach(function(x){
+      var k=byId(S.classes,x[0]), key=x.join("|");
+      if(!k||x[1]<t0||seen[key]||closureOf(k,x[1])||freeOn(k,x[1])>=0) return;
+      seen[key]=1; out.push({k:k,date:x[1]});
+    });
+  return out.sort(function(a,b){return a.date<b.date?-1:1;});
+}
 function awayOn(k,date){
-  return (k.playerIds||[]).filter(function(pid){ var s=markOf(k,date,pid); return s==="absent"||s==="excused"; }).length;
+  return (k.playerIds||[]).filter(function(pid){ var s=markOf(k,date,pid); return s?s!=="present":!!pauseOn(pid,date); }).length;
 }
 /* seats actually taken that day: the class's players who are coming, plus guests */
 function takenOn(k,date){ return (k.playerIds||[]).length-awayOn(k,date)+guestsOf(k,date).length; }
@@ -5697,7 +5822,7 @@ function unmarkedSessions(){
       var d=dAdd(t0,-i);
       if(dDay(d)!==k.day) continue;
       if(i===0&&endOf(k)>now) continue;
-      if(!(k.playerIds||[]).length&&!guestsOf(k,d).length) continue;
+      if(!(k.playerIds||[]).some(function(i){return !pauseOn(i,d);})&&!guestsOf(k,d).length) continue;
       if(closureOf(k,d)||markedCount(k,d)) continue;
       if(!canMark(k,d)||!runsFor(k,d)) continue;
       if(COACH_MODE&&(teacherOn(k,d)||{}).id!==COACH_ID) continue;   /* the substitute's to mark */
@@ -5712,7 +5837,7 @@ function unmarkedSessions(){
 /* what the server's refusals mean, in the planner's words (and languages) */
 var REFUSAL={"bad-hours":"Check the hours.",taken:"Someone else has just chosen a substitute.","lost-academy":"You no longer have access to this academy. Reload the page.",closed:"This session is cancelled.",full:"No seat left in that session.",
   expired:"This make-up class has expired.",past:"That session has already happened.",
-  "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.","has-class":"This player already has a weekly class.",
+  "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.","has-class":"This player already has a weekly class.",overlap:"This player already has a pause on some of those days.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
   "too-long":"A closure can cover at most a year.","bad-period":"Check the month.","bad-amount":"Check the amount.",
   "bad-payment":"Check the payment method and date.",
@@ -5810,7 +5935,7 @@ A.allHere=function(id,el){
   var k=byId(S.classes,id), date=el.dataset.date, o={};
   if(!k||!canMark(k,date)) return;
   (k.playerIds||[]).concat(guestsOf(k,date).map(function(m){return m.playerId;})).forEach(function(pid){
-    if(!markOf(k,date,pid)) o[pid]="present";
+    if(!markOf(k,date,pid)&&!((k.playerIds||[]).indexOf(pid)>=0&&pauseOn(pid,date))) o[pid]="present";
   });
   if(!Object.keys(o).length){ toast(t("Everyone is already marked.")); return; }
   setMarks(k,date,o);
@@ -5856,6 +5981,75 @@ A.setSub=function(id,el){
   closeModal(); saveSub(id,el.dataset.date,c.id,c.email?t("{coach} gives this session. They see it when they sign in.",{coach:c.name}):t("{coach} gives this session.",{coach:c.name}));
 };
 A.clearSub=function(id,el){ saveSub(id,el.dataset.date,null,t("The usual coach gives this session again.")); };
+
+/* ── pauses: away for a while, and back ── */
+function pauseActs(x){
+  return x.from>today()?'<button class="btn sm" data-act="editPause" data-id="'+x.id+'">'+t("Change")+'</button><button class="btn sm" data-act="delPause" data-id="'+x.id+'">'+t("Remove")+'</button>'
+    :'<button class="btn sm primary" data-act="endPause" data-id="'+x.id+'">'+t("Back today")+'</button><button class="btn sm" data-act="editPause" data-id="'+x.id+'">'+t("Change")+'</button>';
+}
+A.newPause=function(id){ var p=byId(S.players,id); if(p) pauseForm(p,{from:today(),to:""}); };
+A.editPause=function(id){ var x=byId(S.pauses,id), p=x&&byId(S.players,x.playerId); if(p) pauseForm(p,x); };
+function pauseForm(p,x){
+  openModal(t("Pause for {name}",{name:p.name}),
+    '<div class="grid g2">'+
+      '<label class="f"><span>'+t("First day away")+'</span><input class="inp" type="date" id="psFrom" value="'+x.from+'"></label>'+
+      '<label class="f"><span>'+t("Last day away (blank = not known yet)")+'</span><input class="inp" type="date" id="psTo" value="'+x.to+'"></label>'+
+    '</div>'+
+    '<div class="note info mt"><div>'+t("Their weekly seat stays theirs. On those days it is free for a make-up or a trial class.")+' '+
+      (feeRules().pause==="full"?t("A month paused from start to end is not charged; the others are charged in full."):t("Those days are taken off the monthly fee."))+'</div></div>',
+    footCS(),
+    function(){
+      var from=mval("psFrom"), to=mval("psTo");
+      if(!from||(to&&to<from)){ toast(t("Check the dates.")); return; }
+      closeModal(); savePause("pause",{id:x.id,playerId:p.id,from:from,to:to},p.id,x.id?x:null);
+    });
+}
+/* `was`: the pause as it was before, whose months may need their fee put back */
+function savePause(path,body,pid,was){
+  return act(path,body).then(function(r){
+    var full=overbooked().filter(function(o){return (o.k.playerIds||[]).indexOf(pid)>=0;}).length;
+    toast(t("Saved.")+(r&&r.makeupsToRebook?" "+t("{n} make-up class(es) need a new session.",{n:r.makeupsToRebook}):"")+
+      (full?" "+t("{n} session(s) with more people than seats",{n:full})+".":""));
+    pauseFees(pid,[was,path==="pause"?body:null].filter(Boolean));
+  }).catch(function(){});
+}
+A.endPause=function(id){
+  var x=byId(S.pauses,id); if(!x) return; closeModal();
+  if(x.from>=today()) return savePause("pause/delete",{id:id},x.playerId,x);
+  savePause("pause",{id:id,playerId:x.playerId,from:x.from,to:dAdd(today(),-1)},x.playerId,x);
+};
+A.delPause=function(id){ var x=byId(S.pauses,id); if(!x) return; closeModal(); savePause("pause/delete",{id:id},x.playerId,x); };
+/* fees already created for months the pause touches, still unpaid, and now
+   wrong: the academy decides, one by one */
+var PAUSE_FEES=null;
+function pauseFees(pid,spans){ PAUSE_FEES={pid:pid,spans:spans}; showPauseFees(); }
+function pauseFeeList(){
+  var pl=PAUSE_FEES&&byId(S.players,PAUSE_FEES.pid); if(!pl) return [];
+  return (S.charges||[]).filter(function(c){
+    return c.playerId===pl.id&&c.kind==="monthly"&&c.status==="due"&&
+      PAUSE_FEES.spans.some(function(x){return x.from.slice(0,7)<=c.period&&(!x.to||x.to.slice(0,7)>=c.period);});
+  }).map(function(c){return {c:c,v:feeIn(pl,c.period)};}).filter(function(o){return o.v!==null&&o.v!==o.c.amount;})
+    .sort(function(a,b){return a.c.period<b.c.period?-1:1;});
+}
+function showPauseFees(){
+  var list=pauseFeeList(); if(!list.length) return;
+  openModal(t("Fees already created"),
+    '<p class="muted small" style="margin:0 0 12px">'+t("These were created before this change to the pause and are not paid yet.")+'</p>'+
+    list.map(function(o){
+      return '<div class="listrow payrow"><span class="grow"><b>'+esc(monthLabel(o.c.period))+'</b><span class="tiny muted" style="display:block">'+esc(chargeDesc(o.c))+'</span></span>'+
+        '<span class="payamt">'+money(o.c.amount)+'</span><button class="btn sm primary" data-act="pauseFix" data-id="'+o.c.id+'">'+
+        (o.v?t("Change to {amount}",{amount:money(o.v)}):t("Waive"))+'</button></div>';
+    }).join(""),
+    '<button class="btn" data-act="closeModal">'+t("Leave as they are")+'</button>',null);
+}
+A.pauseFix=function(id){
+  var o=pauseFeeList().filter(function(x){return x.c.id===id;})[0]; if(!o) return;
+  var pl=byId(S.players,o.c.playerId), w=weeklyOf(pl.id), m=monthShare(pl.id,o.c.period);
+  closeModal();
+  (o.v?act("charge",{charge:{id:id,amount:o.v,dueOn:o.c.dueOn,
+      description:[w?w+"x/week":"",m.share<1?m.active+"/"+m.days:""].filter(Boolean).join(" ")}})
+    :act("charge/status",{id:id,status:"waived"})).then(function(){ toast(t("Saved.")); showPauseFees(); }).catch(function(){});
+};
 
 function trialsMoved(r){ return r&&r.trialsToRebook?" "+t("{n} trial class(es) need a new session.",{n:r.trialsToRebook}):""; }
 /* cancel one session */
@@ -5928,7 +6122,7 @@ function sessionOptions(p,last){
     if(Math.abs(k.level-p.level)>r.levelTolerance) return;
     for(var d=dAdd(t0,(k.day-dDay(t0)+7)%7); d<=last; d=dAdd(d,7)){
       if(d===t0&&toMin(k.start)<=nowMin()) continue;
-      if(closureOf(k,d)||freeOn(k,d)<=0) continue;
+      if(closureOf(k,d)||freeOn(k,d)<=0||pauseOn(p.id,d)) continue;
       if(guestsOf(k,d).some(function(g){return g.playerId===p.id;})) continue;
       out.push({k:k,date:d,gap:Math.abs(k.level-p.level)});
     }
@@ -6189,7 +6383,7 @@ function feeRules(){
   var r=rules(), src=r.feeByWeekly||{}, by={};
   Object.keys(src).forEach(function(k){ var v=src[k]; if(v!==""&&v!==null&&v!==undefined&&+v>=0) by[k]=+v; });
   return { currency:CURRENCIES.indexOf(r.feeCurrency)>=0?r.feeCurrency:"EUR",
-           dueDay:r.feeDueDay>=1&&r.feeDueDay<=28?r.feeDueDay:8, by:by };
+           dueDay:r.feeDueDay>=1&&r.feeDueDay<=28?r.feeDueDay:8, by:by, pause:r.pauseFee==="full"?"full":"days" };
 }
 function money(v){
   var c=feeRules().currency;
@@ -6212,6 +6406,16 @@ function feesInUse(){ return Object.keys(feeRules().by).length>0||S.players.some
 function chargesIn(p){ return (S.charges||[]).filter(function(c){return c.period===p;}); }
 function isOverdue(c){ return c.status==="due"&&c.dueOn&&c.dueOn<today(); }
 function overdueCharges(){ return (S.charges||[]).filter(isOverdue); }
+/* how much of month p a player is charged for (as fees.js monthShare) */
+function monthShare(pid,p){
+  var days=0, active=0;
+  for(var d=p+"-01"; d.slice(0,7)===p; d=dAdd(d,1)){ days++; if(!pauseOn(pid,d)) active++; }
+  return {active:active,days:days,share:!active?0:feeRules().pause==="full"?1:active/days};
+}
+function feeIn(pl,p){
+  var f=feeOf(pl), m=monthShare(pl.id,p);
+  return f.amount==null?null:Math.round(f.amount*m.share*100)/100;
+}
 /* what "generate" would do for a month, worked out here to show before asking */
 function toGenerate(p){
   var have={}, out={n:0,total:0,unpriced:[]};
@@ -6220,8 +6424,10 @@ function toGenerate(p){
     if(have[pl.id]) return;
     var f=feeOf(pl);
     if(f.source==="none"||f.amount===0) return;
+    if(!monthShare(pl.id,p).active) return;
     if(f.amount===null){ out.unpriced.push({p:pl,weekly:f.weekly}); return; }
-    out.n++; out.total+=f.amount;
+    var v=feeIn(pl,p); if(!v) return;
+    out.n++; out.total+=v;
   });
   return out;
 }
@@ -6234,8 +6440,8 @@ function chargeChip(c){
 }
 function chargeDesc(c){
   if(c.kind==="other") return c.description;
-  var m=/^(\d)x\/week$/.exec(c.description||"");
-  return m?t("Monthly fee · {n} class(es) a week",{n:+m[1]}):t("Monthly fee");
+  var m=/^(?:(\d)x\/week)? ?(?:(\d+)\/(\d+))?$/.exec(c.description||"")||[];
+  return (m[1]?t("Monthly fee · {n} class(es) a week",{n:+m[1]}):t("Monthly fee"))+(m[2]?" · "+t("{a} of {b} days",{a:m[2],b:m[3]}):"");
 }
 
 A.payPrev=function(){ UI.period=pAdd(UI.period||thisPeriod(),-1); render(); };
@@ -6521,6 +6727,11 @@ function renderPlayerCard(){
       return '<button class="listrow linkrow" data-act="openClassDetail" data-id="'+k.id+'">'+lvlTag(k.level,22)+'<span class="grow"><b>'+DAYS[k.day]+' '+k.start+'</b> · '+
         esc(v?v.name:"—")+' · '+esc(co?co.name:"—")+'</span></button>';
     }).join(""):'<div class="tiny muted">'+t("Not in a class")+'</div>');
+  /* pauses */
+  var ps=livePauses(p.id);
+  if(ps.length||!READONLY) h+='<h4 class="hsec">'+t("Pause")+'</h4>'+ps.map(function(x){
+      return '<div class="listrow prow"><span class="grow">⏸ '+esc(pauseText(x))+'</span>'+pauseActs(x)+'</div>'; }).join("")+
+    (ps.length?'':'<button class="btn sm" data-act="newPause" data-id="'+p.id+'">⏸ '+t("Pause this player")+'</button>');
   /* attendance */
   h+='<h4 class="hsec">'+t("Attendance")+' <span class="tiny muted">'+t("last 12 months")+'</span></h4>';
   if(!marked) h+='<div class="tiny muted">'+t("No attendance taken yet.")+'</div>';
@@ -6723,7 +6934,7 @@ function itemsFor(players,v){
 /* a session: cancelled → the cancellation; otherwise a general note */
 A.msgSession=function(id,el){
   var k=byId(S.classes,id), date=el.dataset.date; if(!k) return;
-  var cl=closureOf(k,date), players=(k.playerIds||[]).map(function(i){return byId(S.players,i);}).filter(Boolean);
+  var cl=closureOf(k,date), players=(k.playerIds||[]).filter(function(i){return !pauseOn(i,date);}).map(function(i){return byId(S.players,i);}).filter(Boolean);
   if(!cl) players=players.concat(guestsOf(k,date).map(function(m){return byId(S.players,m.playerId);}).filter(Boolean));
   var v={date:fmtDate(date,{weekday:"long",day:"numeric",month:"long"}),time:k.start,reason:cl?cl.reason:"",owed:cl?cl.makeup:false};
   var sub=!cl&&date>=today()&&subOf(k,date)&&teacherOn(k,date); if(sub) v.coach=sub.name;
@@ -6766,7 +6977,9 @@ A.msgClosure=function(id){
   var c=(S.closures||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
   var ks=S.classes.filter(function(k){ return c.classId?k.id===c.classId:(!c.venueId||k.venueId===c.venueId); });
   var hit=ks.filter(function(k){ for(var d=c.from;d<=c.to;d=dAdd(d,1)){ if(dDay(d)===k.day) return true; } return false; });
-  var players=[]; hit.forEach(function(k){ (k.playerIds||[]).forEach(function(i){ var p=byId(S.players,i); if(p) players.push(p); }); });
+  var players=[]; hit.forEach(function(k){ (k.playerIds||[]).forEach(function(i){
+    var p=byId(S.players,i), d=c.from; while(d<=c.to&&(dDay(d)!==k.day||pauseOn(i,d))) d=dAdd(d,1);   /* away for all of it: nothing to tell */
+    if(p&&d<=c.to) players.push(p); }); });
   var one=c.from===c.to, trying=[]; hit.forEach(function(k){ trying=trying.concat(trialPlayers(k,c.from,c.to)); });
   trying=trying.filter(function(p){return players.indexOf(p)<0;});
   if(c.classId&&one){

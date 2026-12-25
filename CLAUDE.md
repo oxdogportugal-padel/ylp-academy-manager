@@ -250,6 +250,13 @@ the Catalyst console or through its MCP tools; there is no setup script.
   seat (`trialsJoined`). Everything else (needs a new session, did not come,
   waiting for an answer) is worked out by `trialState` from closures and
   attendance. The class's coach sees them until `SUB_DAYS` after.
+- **A pause is dates, nothing else** (`Pauses`, paths `pause`, `pause/delete`).
+  The player keeps the weekly seat; on those days it is free for a guest, so
+  every per-date seat count goes through `awayOn` (planner) or `seatsLeft` with
+  `sess.paused` (function). Paused days earn no make-up and are taken off the
+  monthly fee (`monthShare`, in `fees.js` and mirrored in the planner; setting
+  `pauseFee`). Fees already created are never changed silently: the planner
+  offers it (`showPauseFees`). Never store why someone is paused.
 - **Court time is a contract, not a building.** `court_allocations` records how
   many of a venue's courts the academy actually controls and when. An academy
   renting 3 of 8 courts on Tuesday evenings is normal, and ignoring it is the

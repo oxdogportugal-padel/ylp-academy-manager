@@ -7,7 +7,7 @@
      about language and the tour set these themselves. */
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
-  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[], trials:[] };
+  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[], trials:[], pauses:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
 
@@ -104,12 +104,13 @@
         out.makeups=DB.makeups.filter(function(m){return m.status==="booked"&&sees(m.toClassId,m.toDate);});
         out.closures=DB.closures.filter(function(c){return !c.classId||own[c.classId];});
         out.trials=DB.trials.filter(function(x){return x.playerId&&x.date>=dAdd(fToday(),-7)&&sees(x.classId,x.date);});
+        out.pauses=DB.pauses.filter(function(x){return DB.classes.some(function(k){return k.coachId===MODE.coachId&&(k.playerIds||[]).indexOf(x.playerId)>=0;});});
         out.makeups.concat(out.trials).forEach(function(m){ if(!out.players.some(function(x){return x.id===m.playerId;})){
           var p=DB.players.filter(function(x){return x.id===m.playerId;})[0]; if(p) out.players.push(JSON.parse(JSON.stringify(p))); } });
       }
       return out;
     }
-    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|substitute|trial)/.test(path)) A.revision="r"+(++SEQ);
+    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|substitute|trial|pause)/.test(path)) A.revision="r"+(++SEQ);
     var sess=sessionCall(path,body); if(sess) return sess;
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
@@ -167,6 +168,10 @@
   function subs(){ return DB.substitutes.filter(function(x){ var k=cls(x.classId); return k&&wday(x.date)===k.day&&x.coachId!==k.coachId; }); }
   function covers(id,d){ return subs().some(function(x){return x.coachId===MODE.coachId&&x.classId===id&&(!d||x.date===d)&&x.date>=dAdd(fToday(),-7);}); }
   function trialsOn(k,d){ return DB.trials.filter(function(x){return x.playerId&&x.classId===k.id&&x.date===d&&(k.playerIds||[]).indexOf(x.playerId)<0;}); }
+  function paused(pid,d){ return DB.pauses.some(function(x){return x.playerId===pid&&x.from<=d&&(!x.to||x.to>=d);}); }
+  /* the class's own players who are not coming that day */
+  function awayN(k,d){ return (k.playerIds||[]).filter(function(pid){
+    var a=DB.attendance.filter(function(m){return m.classId===k.id&&m.date===d&&m.playerId===pid;})[0]; return a?a.status!=="present":paused(pid,d); }).length; }
   function closed(k,d){ return DB.closures.filter(function(c){ return d>=c.from&&d<=c.to&&
     (c.classId?c.classId===k.id:(!c.venueId||c.venueId===k.venueId)); })[0]; }
   function sessionCall(path,body){
@@ -186,7 +191,7 @@
         DB.attendance=DB.attendance.filter(function(a){return !(a.classId===k.id&&a.date===body.date&&a.playerId===pid);});
         if(st) DB.attendance.push({id:nid(),classId:k.id,date:body.date,playerId:pid,status:st});
         if(!own) return;
-        var why=R.on==="none"?null:st==="excused"?"excused":(st==="absent"&&R.on==="any")?"absent":null;
+        var why=R.on==="none"||paused(pid,body.date)?null:st==="excused"?"excused":(st==="absent"&&R.on==="any")?"absent":null;
         var cr=DB.makeups.filter(function(m){return m.playerId===pid&&m.fromClassId===k.id&&m.fromDate===body.date&&!m.closureId;})[0];
         if(why&&!cr){ DB.makeups.push({id:nid(),playerId:pid,fromClassId:k.id,fromDate:body.date,reason:why,closureId:null,
           status:"open",toClassId:null,toDate:null,expires:dAdd(body.date,R.days)}); out.makeupsOwed++; }
@@ -207,7 +212,7 @@
         if(rec.classId?k.id!==rec.classId:(rec.venueId&&k.venueId!==rec.venueId)) return;
         for(var d=rec.from;d<=rec.to;d=dAdd(d,1)){ if(wday(d)!==k.day) continue;
           (k.playerIds||[]).forEach(function(pid){
-            if(DB.makeups.some(function(m){return m.playerId===pid&&m.fromClassId===k.id&&m.fromDate===d;})) return;
+            if(paused(pid,d)||DB.makeups.some(function(m){return m.playerId===pid&&m.fromClassId===k.id&&m.fromDate===d;})) return;
             DB.makeups.push({id:nid(),playerId:pid,fromClassId:k.id,fromDate:d,reason:"cancelled",closureId:rec.id,
               status:"open",toClassId:null,toDate:null,expires:dAdd(d>t0?d:t0,R.days)}); owed++; }); } });
       return respond(200,{id:rec.id,makeupsOwed:owed,makeupsToRebook:rebook,trialsToRebook:DB.trials.filter(function(x){
@@ -253,7 +258,11 @@
         if(DB.charges.some(function(c){return c.playerId===p.id&&c.period===per&&c.kind==="monthly";})){ already++; return; }
         if(amt===null){ unp.push({playerId:p.id,weekly:w}); return; }
         if(!amt) return;
-        DB.charges.push({id:nid(),playerId:p.id,playerName:p.name,period:per,kind:"monthly",description:w?w+"x/week":"",
+        var days=new Date(+per.slice(0,4),+per.slice(5),0).getDate(), act=0;
+        for(var q=1;q<=days;q++) if(!paused(p.id,per+"-"+("0"+q).slice(-2))) act++;
+        if(!act) return;
+        var part=act<days&&FR.pauseFee!=="full"; if(part) amt=Math.round(amt*act/days*100)/100;
+        DB.charges.push({id:nid(),playerId:p.id,playerName:p.name,period:per,kind:"monthly",description:[w?w+"x/week":"",part?act+"/"+days:""].filter(Boolean).join(" "),
           amount:amt,status:"due",dueOn:per+"-"+("0"+dd).slice(-2),paidOn:"",method:"",note:""}); made++; tot+=amt;
       });
       return respond(200,{created:made,total:tot,already:already,unpriced:unp,free:0});
@@ -278,6 +287,19 @@
       return respond(200,{ok:true});
     }
     if(path==="charge/delete"){ DB.charges=DB.charges.filter(function(c){return c.id!==String(body.id);}); return respond(200,{ok:true}); }
+    if(path==="pause"||path==="pause/delete"){
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+      var px=DB.pauses.filter(function(x){return x.id===String(body.id);})[0];
+      if(body.id&&!px) return respond(404,{error:"gone"});
+      if(path==="pause/delete"){ DB.pauses=DB.pauses.filter(function(x){return x!==px;}); return respond(200,{ok:true}); }
+      if(!body.from||(body.to&&body.to<body.from)) return respond(400,{error:"bad-dates"});
+      var who=px?px.playerId:String(body.playerId);
+      if(DB.pauses.some(function(x){return x!==px&&x.playerId===who&&x.from<=(body.to||"9999")&&(!x.to||x.to>=body.from);})) return respond(409,{error:"overlap"});
+      if(px){ px.from=body.from; px.to=body.to||""; } else DB.pauses.push(px={id:nid(),playerId:who,from:body.from,to:body.to||""});
+      var back=DB.makeups.filter(function(m){return m.playerId===who&&m.status==="booked"&&m.toDate>=t0&&m.toDate>=px.from&&(!px.to||m.toDate<=px.to);});
+      back.forEach(function(m){ m.status="open"; m.toClassId=null; m.toDate=null; });
+      return respond(200,{id:px.id,makeupsToRebook:back.length});
+    }
     if(path.indexOf("trial/")===0){
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
       var tr=DB.trials.filter(function(x){return x.id===String(body.id);})[0];
@@ -292,7 +314,7 @@
       if(closed(k,body.date)) return respond(409,{error:"closed"});
       if(trialsOn(k,body.date).some(function(x){return x.playerId===tp;})) return respond(409,{error:"in-class"});
       var g2=trialsOn(k,body.date).length+DB.makeups.filter(function(x){return x.status==="booked"&&x.toClassId===k.id&&x.toDate===body.date;}).length;
-      if((k.capacity||(A.rules&&A.rules.classCapacity)||4)-(k.playerIds||[]).length-g2<=0||MODE.trialFull) return respond(409,{error:"full"});
+      if((k.capacity||(A.rules&&A.rules.classCapacity)||4)-(k.playerIds||[]).length+awayN(k,body.date)-g2<=0||MODE.trialFull) return respond(409,{error:"full"});
       if(tr){ tr.classId=k.id; tr.date=body.date; tr.outcome=""; return respond(200,{id:tr.id}); }
       DB.trials.push({id:nid(),playerId:tp,classId:k.id,date:body.date,outcome:""}); return respond(200,{ok:true});
     }
@@ -307,7 +329,7 @@
         if(m.expires&&body.date>m.expires) return respond(400,{error:"expired",message:"This make-up has to be used by "+m.expires+"."});
         if((k.playerIds||[]).indexOf(m.playerId)>=0) return respond(409,{error:"in-class",message:"The player is already in this class."});
         if(closed(k,body.date)) return respond(409,{error:"closed",message:"This session is cancelled."});
-        var away=DB.attendance.filter(function(a){return a.classId===k.id&&a.date===body.date&&(k.playerIds||[]).indexOf(a.playerId)>=0&&a.status!=="present";}).length;
+        var away=awayN(k,body.date);
         var guests=DB.makeups.filter(function(x){return x.status==="booked"&&x.toClassId===k.id&&x.toDate===body.date;}).length+trialsOn(k,body.date).length;
         var cap=k.capacity||(A.rules&&A.rules.classCapacity)||4;
         if(cap-(k.playerIds||[]).length+away-guests<=0) return respond(409,{error:"full",message:"No seat left in that session."});

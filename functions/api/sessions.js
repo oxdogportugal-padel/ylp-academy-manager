@@ -90,11 +90,15 @@ function creditReason(status, rules) {
 /* Seats free in one session: capacity, less the class's own players, plus those
    of them already known to be away that day, less the guests booked into it
    (make-ups and trials). A guest who has since joined the class has a seat
-   already. `attendance` rows and `makeups` use integer dates here. */
-function seatsLeft(cls, n, capacity, attendance, makeups) {
+   already. `attendance` rows and `makeups` use integer dates here; `paused`
+   are the ids of players on a pause that day, who are away unless they came. */
+function seatsLeft(cls, n, capacity, attendance, makeups, paused) {
   const roster = cls.playerIds || [];
-  const away = (attendance || []).filter((a) => a.classId === cls.id && a.date === n &&
-    roster.includes(a.playerId) && (a.status === 'absent' || a.status === 'excused')).length;
+  const marks = (attendance || []).filter((a) => a.classId === cls.id && a.date === n);
+  const away = roster.filter((pid) => {
+    const m = marks.find((a) => a.playerId === pid);
+    return m ? m.status === 'absent' || m.status === 'excused' : (paused || []).includes(pid);
+  }).length;
   const guests = (makeups || []).filter((m) => m.status === 'booked' && m.toClassId === cls.id && m.toDate === n &&
     !roster.includes(m.playerId)).length;
   return capacity - roster.length + away - guests;
@@ -106,7 +110,7 @@ function seatsLeft(cls, n, capacity, attendance, makeups) {
    ({playerId: 'present'|'absent'|'excused'|''}). Only the class's own players
    and the guests booked into this session can be marked; "present" waits for
    the day itself. */
-function planAttendance({ roster, guests, existing, credits, marks, date, today, rules }) {
+function planAttendance({ roster, guests, existing, credits, marks, date, today, rules, paused }) {
   const out = { insert: [], update: [], remove: [], creditAdd: [], creditRemove: [], refused: [] };
   const valid = makeupRules(rules).makeupValidDays;
   Object.keys(marks || {}).forEach((pid) => {
@@ -122,7 +126,8 @@ function planAttendance({ roster, guests, existing, credits, marks, date, today,
     else if (had.status !== status) out.update.push({ id: had.id, status });
 
     if (!own) return;
-    const reason = creditReason(status, rules);
+    /* on a pause: they were not expected, so nothing is owed for it */
+    const reason = (paused || []).includes(pid) ? null : creditReason(status, rules);
     const credit = credits.find((m) => m.playerId === pid && !m.closureId);
     if (reason && !credit) out.creditAdd.push({ playerId: pid, reason, expires: addDays(date, valid) });
     /* a corrected mark takes back a make-up nobody has used yet; a booked one stays */
@@ -132,13 +137,15 @@ function planAttendance({ roster, guests, existing, credits, marks, date, today,
 }
 
 /* Make-ups owed when sessions are cancelled: one per player per affected
-   session, unless that player already holds one for it. */
-function planClosureCredits({ classes, from, to, have, today, rules }) {
+   session, unless that player already holds one for it or is on a pause. */
+function planClosureCredits({ classes, from, to, have, today, rules, pauses }) {
   const valid = makeupRules(rules).makeupValidDays;
   const out = [];
   classes.forEach((cls) => {
     sessionDates(from, to, cls.day).forEach((n) => {
+      const paused = pausedIds(pauses, n);
       (cls.playerIds || []).forEach((pid) => {
+        if (paused.includes(pid)) return;
         if (have.some((m) => m.playerId === pid && m.fromClassId === cls.id && m.fromDate === n)) return;
         out.push({ playerId: pid, fromClassId: cls.id, fromDate: n, expires: addDays(Math.max(n, today), valid) });
       });
@@ -279,7 +286,25 @@ function givenSessions({ versions, closures, subs, from, to, today, now }) {
   return out.sort((a, b) => a.date - b.date || mins(a.start) - mins(b.start));
 }
 
+/* ── pauses: a player away for a while ──
+   {playerId, from, to}, whole days, integer dates. `to` is the last day away;
+   one with no end yet is stored as OPEN_END. The weekly seat stays theirs and
+   is free, that day only, for a guest. */
+const OPEN_END = 99991231;
+function pausedIds(pauses, n) {
+  return (pauses || []).filter((p) => p.from <= n && p.to >= n).map((p) => p.playerId);
+}
+/* The dates of a pause, checked: null when they make no sense. */
+function pauseDates(from, to, today) {
+  const a = dint(from), b = to ? dint(to) : OPEN_END;
+  if (!a || !b || b < a) return null;
+  if (a < addDays(today, -366) || a > addDays(today, 366)) return null;
+  if (b !== OPEN_END && b > addDays(a, 1100)) return null;
+  return { from: a, to: b };
+}
+
 module.exports = {
+  OPEN_END, pausedIds, pauseDates,
   minutesIn, changeFrom, firstDate, givenSessions,
   liveSubs,
   checkHours,

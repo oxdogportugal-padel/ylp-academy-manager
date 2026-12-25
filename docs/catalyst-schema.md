@@ -35,6 +35,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Substitutions | `5361000000131862` |
 | ClassHistory | `5361000000132224` |
 | Trials | `5361000000130376` |
+| Pauses | `5361000000127862` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -225,6 +226,15 @@ Someone trying one session before joining. PlayerId is emptied when that
 player is deleted, so a past trial still counts without saying who. One seat
 per person per session is the function's job. Created 25 Dec 2026,
 Development only so far; App User has no permissions on it.
+
+**Pauses** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+FromDate int req (YYYYMMDD) · ToDate int req indexed (last day away;
+99991231 = no end yet)
+
+A player away for a while. No overlapping rows for one player is the
+function's job. There is no reason column on purpose: it would usually be
+health data. Created 25 Dec 2026, Development only so far; App User has no
+permissions on it.
 
 **PlayerNotes** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
 Kind varchar(20) req (`note` | `level`) · Body text · ClassId bigint ·
