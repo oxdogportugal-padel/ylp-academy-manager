@@ -261,6 +261,11 @@ PDF downloadable from there (`client/guia/`).
   dates use the class as it was when the function was updated. New table
   `ClassHistory` and column `Substitutions.CoachName` (Development only).
   `tests/unit/report.js`, `tests/browser/report.js`.
+- **Trial classes (December 2026).** Waiting list › "New trial", or "Trial
+  class" inside a session: books someone into one date, then asks whether they
+  are joining and counts how many did in the last 12 months. New table `Trials`
+  (Development only): the function needs it to load any academy.
+  `tests/unit/trials.js`, `tests/browser/trials.js`.
 
 ## Still outstanding
 
@@ -280,7 +285,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

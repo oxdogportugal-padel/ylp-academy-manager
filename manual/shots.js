@@ -65,6 +65,10 @@ function seedHistory() {
   mark('20', '10', day(0), 'present'); mark('20', '11', day(0), 'excused'); mark('20', '12', day(0), 'present');
   const owed = (id, playerId, fromClassId, fromDate, reason) => D.makeups.push({ id, playerId, fromClassId, fromDate, reason, closureId: null, status: 'open', toClassId: null, toDate: null, expires: day(24) });
   owed('50', '11', '20', day(0), 'excused'); owed('51', '10', '20', day(-21), 'excused');
+  pl('16', 'Leo Pinto', 3, '916 111 222'); pl('17', 'Rita Vaz', 3, '917 333 444');
+  D.trials.push({ id: '90', playerId: '16', classId: '20', date: day(-7), outcome: '' }, { id: '91', playerId: '17', classId: '21', date: day(5), outcome: '' },
+    { id: '92', playerId: null, classId: '20', date: day(-70), outcome: 'joined' }, { id: '93', playerId: null, classId: '20', date: day(-90), outcome: 'joined' }, { id: '94', playerId: null, classId: '20', date: day(-95), outcome: 'no' });
+  mark('20', '16', day(-7), 'present');
   const fee = (playerId, name, period, amount, paid) => D.charges.push({ id: String(600 + D.charges.length), playerId, playerName: name, period, kind: 'monthly', description: amount === 80 ? '2x/week' : '1x/week', amount,
     status: paid ? 'paid' : 'due', dueOn: paid ? period + '-08' : day(-9) < period + '-08' ? day(-9) : period + '-08', paidOn: paid ? period + '-05' : '', method: paid || '', note: '' });
   fee('10', 'Ana Lima', month(0), 80); fee('11', 'Tomás Sá', month(0), 45); fee('12', 'Carla Reis', month(0), 45, 'mbway');
@@ -214,7 +218,7 @@ function seedHistory() {
   await p.locator('[data-act="pickSub"]').click(); await sleep(300);
   await shot(p, 'substitute', '#modalBox');
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
-  await tab('waitlist'); await shot(p, 'makeups', '#makeups');
+  await tab('waitlist'); await shot(p, 'makeups', '#makeups'); await shot(p, 'trials', '#trials');
   await tab('payments'); await shot(p, 'payments', 'main .wrap');
   await p.locator('[data-act="remindOverdue"]').click(); await sleep(400);
   await shot(p, 'messages', '#modalBox');

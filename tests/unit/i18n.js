@@ -19,7 +19,7 @@ let m;
 while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1] : m[2].replace(/"/g, '\\"')) + '"'));
 /* keys that reach t() through a variable rather than a literal */
 ['Home', 'Calendar', 'Place a player', 'Interactive Guided Tour', 'Place', 'Waiting list', 'Waiting', 'Manage',
- 'Academy', 'Clubs', 'Coaches', 'Players', 'Classes', 'Closed days', 'Coach hours',
+ 'Academy', 'Clubs', 'Coaches', 'Players', 'Classes', 'Closed days', 'Coach hours', 'trial', 'make-up', 'Your trial class', 'This player already has a weekly class.',
  /* MARK_LABEL, MARK_HINT, MAKEUP_RULE_LABEL */
  'Here', 'No-show', 'Excused', 'Came to the session', 'Did not come and did not let us know', 'Let us know in advance',
  'Only when the player lets us know', 'For any absence', 'Never',

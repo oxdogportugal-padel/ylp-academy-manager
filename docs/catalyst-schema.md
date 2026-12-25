@@ -34,6 +34,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | CoachHours | `5361000000127498` |
 | Substitutions | `5361000000131862` |
 | ClassHistory | `5361000000132224` |
+| Trials | `5361000000130376` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -214,6 +215,15 @@ How a class was before its coach, club, day, time or length changed, or before
 it was deleted. Written by `keepVersion` just before the change; read only by
 the coach hours report (`coach/hours`). A class as it is now counts from the
 day after its last row here, or from its CREATEDTIME. Created 25 Dec 2026,
+Development only so far; App User has no permissions on it.
+
+**Trials** — AcademyId bigint req indexed · PlayerId bigint indexed ·
+ClassId bigint req indexed · SessionDate int req indexed (YYYYMMDD) ·
+Outcome varchar(20) ('' open, `joined`, `no`)
+
+Someone trying one session before joining. PlayerId is emptied when that
+player is deleted, so a past trial still counts without saying who. One seat
+per person per session is the function's job. Created 25 Dec 2026,
 Development only so far; App User has no permissions on it.
 
 **PlayerNotes** — AcademyId bigint req indexed · PlayerId bigint req indexed ·

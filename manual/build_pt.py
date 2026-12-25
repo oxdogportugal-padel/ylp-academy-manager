@@ -186,6 +186,12 @@ def build():
                   "Uma aula que nunca se teria formado é receita nova, de jogadores que já tinha. Se só vir um "
                   "ecrã por semana, veja este — o Início avisa quando há aulas para abrir."))
 
+    f.append(P("Aulas experimentais", "h2"))
+    f.append(P("<b>Nova experimental</b> marca alguém numa sessão com lugar livre ao seu nível; a mensagem com o dia e a "
+               "hora fica pronta a enviar. Depois da aula, o Início lembra-o de responder: <b>Vai inscrever-se</b> dá o "
+               "lugar semanal; <b>Não se inscreve</b> permite apagar também os dados da pessoa."))
+    f.append(figure("trials", "Quem espera resposta, quem ainda vem, e quantos ficaram no último ano.", 1.0, 170))
+
     # ---------- 8. presenças ----------
     f.append(PageBreak())
     f.append(P("8. Presenças e aulas de compensação", "h1"))

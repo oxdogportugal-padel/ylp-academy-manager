@@ -243,6 +243,13 @@ the Catalyst console or through its MCP tools; there is no setup script.
   delete it, goes through `keepVersion` first. Past substitutes and
   cancellations stay when a class or coach is deleted, until `cleanOld`. The
   rule is `givenSessions` in `sessions.js`; tests in `tests/unit/report.js`.
+- **A trial is a guest for one session** (`Trials`, paths `trial/*`), of a
+  player with no weekly class. Guests are make-ups plus trials: ask `guestsOf`
+  (planner) or `sessionRows` (function), never `Makeups` alone, when counting
+  seats. `joined` is set only by the function, when the player gets a weekly
+  seat (`trialsJoined`). Everything else (needs a new session, did not come,
+  waiting for an answer) is worked out by `trialState` from closures and
+  attendance. The class's coach sees them until `SUB_DAYS` after.
 - **Court time is a contract, not a building.** `court_allocations` records how
   many of a venue's courts the academy actually controls and when. An academy
   renting 3 of 8 courts on Tuesday evenings is normal, and ignoring it is the

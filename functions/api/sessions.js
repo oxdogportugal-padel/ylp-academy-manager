@@ -88,13 +88,15 @@ function creditReason(status, rules) {
 }
 
 /* Seats free in one session: capacity, less the class's own players, plus those
-   of them already known to be away that day, less the make-ups booked into it.
-   `attendance` rows and `makeups` use integer dates here. */
+   of them already known to be away that day, less the guests booked into it
+   (make-ups and trials). A guest who has since joined the class has a seat
+   already. `attendance` rows and `makeups` use integer dates here. */
 function seatsLeft(cls, n, capacity, attendance, makeups) {
   const roster = cls.playerIds || [];
   const away = (attendance || []).filter((a) => a.classId === cls.id && a.date === n &&
     roster.includes(a.playerId) && (a.status === 'absent' || a.status === 'excused')).length;
-  const guests = (makeups || []).filter((m) => m.status === 'booked' && m.toClassId === cls.id && m.toDate === n).length;
+  const guests = (makeups || []).filter((m) => m.status === 'booked' && m.toClassId === cls.id && m.toDate === n &&
+    !roster.includes(m.playerId)).length;
   return capacity - roster.length + away - guests;
 }
 
