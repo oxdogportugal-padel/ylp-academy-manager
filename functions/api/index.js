@@ -333,7 +333,8 @@ async function readAll(zcql, academyId, academy) {
       };
     }),
     today: S.ymd(today),
-    closures: closures.map(mapClosure),
+    /* one that named a class since deleted stays for the coach hours report only */
+    closures: closures.filter((c) => !c.ClassId || classes.some((k) => sid(k.ROWID) === sid(c.ClassId))).map(mapClosure),
     attendance: marks.map((a) => ({
       id: sid(a.ROWID), classId: sid(a.ClassId), date: S.ymd(a.SessionDate),
       playerId: sid(a.PlayerId), status: a.Status
@@ -495,6 +496,7 @@ async function saveRecord(app, zcql, academyId, academy, collection, record, bas
     const refs = added.map((p) => ['playerId', p]);
     ['venueId', 'coachId'].forEach((f) => { if (sid(record[f]) !== stored[f]) refs.push([f, record[f]]); });
     await assertRefs(zcql, academyId, refs);
+    if (!isNew && CLASS_FACTS.some((f) => String(record[f]) !== String(stored[f]))) await keepVersion(app, zcql, academyId, academy, record.id, stored);
   } else {
     assertComplete(collection, record);
     if (!isNew) await assertOwned(zcql, table, record.id, academyId);
@@ -532,6 +534,34 @@ async function saveRecord(app, zcql, academyId, academy, collection, record, bas
   if (HOURS[collection] && record.hours !== undefined) await syncHours(app, zcql, academyId, HOURS[collection], id, record.hours);
   if (collection === 'requests') await syncWindows(app, zcql, academyId, id, record.windows || []);
   return { id, record, others };
+}
+
+/* A class says only how it is now. Before its coach, club, day, time or length
+   changes, or it goes, how it was until then is written to ClassHistory, so a
+   month already given is not rewritten. It goes in before the change: if the
+   change then fails, the two say the same thing. Returns the first date the
+   change counts for. */
+const CLASS_FACTS = ['coachId', 'venueId', 'day', 'start', 'duration'];
+async function keepVersion(app, zcql, academyId, academy, id, k) {
+  const from = S.changeFrom(k, S.todayIn(academy.timezone), S.minutesIn(academy.timezone)), to = S.addDays(from, -1);
+  const [past, row, coach] = await Promise.all([
+    query(zcql, `SELECT ClassHistory.ROWID, ClassHistory.ToDate FROM ClassHistory
+                 WHERE ClassHistory.ClassId = ${num(id)} AND ClassHistory.AcademyId = ${num(academyId)}`),
+    query(zcql, `SELECT Classes.ROWID, Classes.CREATEDTIME FROM Classes WHERE Classes.ROWID = ${num(id)} AND Classes.AcademyId = ${num(academyId)}`),
+    query(zcql, `SELECT Coaches.ROWID, Coaches.Name FROM Coaches WHERE Coaches.ROWID = ${num(k.coachId)} AND Coaches.AcademyId = ${num(academyId)}`)
+  ]);
+  const since = versionFrom(k, past.map((x) => num(x.ToDate)), row[0] && row[0].CREATEDTIME);
+  if (since <= to) {
+    await app.datastore().table('ClassHistory').insertRow({ AcademyId: academyId, ClassId: String(id), ClubId: k.venueId, CoachId: k.coachId,
+      CoachName: coach.length ? coach[0].Name : '', DayOfWeek: k.day, StartTime: k.start, DurationMinutes: k.duration, FromDate: since, ToDate: to });
+  }
+  return from;
+}
+/* since when a class is as it is: the day after its last change, or its creation */
+function versionFrom(k, changes, created) {
+  if (changes.length) return S.addDays(Math.max(...changes), 1);
+  const at = String(created || ''), day = S.dint(at.slice(0, 10));
+  return day ? S.firstDate(k, day, num(at.slice(11, 13)) * 60 + num(at.slice(14, 16))) : 0;
 }
 
 /* The live seats of one class, in an order every request agrees on. */
@@ -633,14 +663,17 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   if (!table) throw new Error(`Unknown collection: ${collection}`);
   await assertOwned(zcql, table, id, academyId);
 
-  const children = { classes: [['ClassEnrollments', 'ClassId'], ['Substitutions', 'ClassId']],
+  /* what was already given stays on record for the coach hours report, until
+     cleanOld: only substitutes and cancellations still to come are dropped */
+  const from = collection === 'classes' ? await keepVersion(app, zcql, academyId, academy, id, await storedClass(zcql, academyId, id)) : S.todayIn(academy.timezone);
+  const children = { classes: [['ClassEnrollments', 'ClassId'], ['Substitutions', 'ClassId', 'SessionDate']],
                      venues: [HOURS.venues],
-                     coaches: [['ClubCoaches', 'CoachId'], ['Substitutions', 'CoachId'], HOURS.coaches],
+                     coaches: [['ClubCoaches', 'CoachId'], ['Substitutions', 'CoachId', 'SessionDate'], HOURS.coaches],
                      requests: [['RequestWindows', 'RequestId']] }[collection] || [];
-  for (const [childTable, fk] of children) {
+  for (const [childTable, fk, dated] of children) {
     const rows = await query(zcql,
       `SELECT ${childTable}.ROWID FROM ${childTable}
-       WHERE ${childTable}.${fk} = ${num(id)} AND ${childTable}.AcademyId = ${num(academyId)}`);
+       WHERE ${childTable}.${fk} = ${num(id)} AND ${childTable}.AcademyId = ${num(academyId)}${dated ? ` AND ${childTable}.${dated} >= ${from}` : ''}`);
     if (rows.length) await app.datastore().table(childTable).deleteRows(rows.map((r) => sid(r.ROWID)));
   }
   if (collection === 'players') {
@@ -653,15 +686,15 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
   }
   if (collection === 'classes') {
     /* make-ups still to happen in a class that no longer exists are owed again
-       (one already used stays used), and closures that named only this class
-       have nothing left to close */
+       (one already used stays used), and closures of only this class still
+       to come have nothing left to close */
     const today = S.todayIn(academy.timezone);
     const booked = await query(zcql,
       `SELECT Makeups.ROWID, Makeups.ToDate, Makeups.ExpiresOn FROM Makeups
        WHERE Makeups.ToClassId = ${num(id)} AND Makeups.AcademyId = ${num(academyId)}`);
     for (const m of booked.filter((x) => num(x.ToDate) >= today)) await oweAgain(app, m, today, academy.rules);
     const closed = await query(zcql,
-      `SELECT Closures.ROWID FROM Closures WHERE Closures.ClassId = ${num(id)} AND Closures.AcademyId = ${num(academyId)}`);
+      `SELECT Closures.ROWID FROM Closures WHERE Closures.ClassId = ${num(id)} AND Closures.AcademyId = ${num(academyId)} AND Closures.ToDate >= ${from}`);
     if (closed.length) await app.datastore().table('Closures').deleteRows(closed.map((r) => sid(r.ROWID)));
   }
   await app.datastore().table(table).deleteRow(String(id));
@@ -695,7 +728,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
 const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges',
-  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions',
+  'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions', 'ClassHistory',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
 /* Old history goes after the academy's keepMonths. There is no scheduler:
@@ -715,6 +748,7 @@ async function cleanOld(app, zcql, academy, budgetMs) {
     ['Attendance', 'attendance mark(s)', `Attendance.SessionDate <= ${cut}`],
     ['Makeups', 'make-up(s)', `Makeups.FromDate <= ${cut} AND Makeups.ExpiresOn <= ${cut}`],
     ['Substitutions', 'substitute(s)', `Substitutions.SessionDate <= ${cut}`],
+    ['ClassHistory', 'earlier version(s) of classes', `ClassHistory.ToDate <= ${cut}`],
     ['Closures', 'closed day(s)', `Closures.ToDate <= ${cut}`],
     ['AuditLog', 'log line(s)', `AuditLog.CREATEDTIME <= '${S.ymd(cut)} 23:59:59'`]]) {
     const r = await deleteWhere(app, zcql, table, `${mine(table)} AND ${where}`, until);
@@ -1529,13 +1563,14 @@ async function handler(req, res) {
         }
       }
       const rows = await subsOn(zcql, me.academyId, cls.id, n), table = app.datastore().table('Substitutions');
+      const who = want ? await describeStored(zcql, 'coaches', want) : '';
       let lost = false;
       if (!want) await dropRows(app, 'Substitutions', rows.map((x) => sid(x.ROWID)));
       else if (rows.length) {
-        await table.updateRow({ ROWID: sid(rows[0].ROWID), CoachId: want });
+        await table.updateRow({ ROWID: sid(rows[0].ROWID), CoachId: want, CoachName: who });
         await dropRows(app, 'Substitutions', rows.slice(1).map((x) => sid(x.ROWID)));
       } else {
-        const mine = await table.insertRow({ AcademyId: me.academyId, ClassId: cls.id, SessionDate: n, CoachId: want });
+        const mine = await table.insertRow({ AcademyId: me.academyId, ClassId: cls.id, SessionDate: n, CoachId: want, CoachName: who });
         const now = await subsOn(zcql, me.academyId, cls.id, n), first = now[0], id = sid(mine && (mine.ROWID || mine.rowid));
         if (first && sid(first.ROWID) !== id) {
           await dropRows(app, 'Substitutions', [id]);
@@ -1543,7 +1578,6 @@ async function handler(req, res) {
         } else await dropRows(app, 'Substitutions', now.slice(1).map((x) => sid(x.ROWID)));
       }
       if (lost) return send(409, { error: 'taken', message: 'Someone else has just chosen a substitute.' });
-      const who = want ? await describeStored(zcql, 'coaches', want) : '';
       await audit(app, me, me.academyId, 'substitute', 'classes', cls.id, `${sessionLabel(cls, n)} · ${want ? who : 'usual coach again'}`);
       return send(200, { ok: true });
     }
@@ -1692,6 +1726,47 @@ async function handler(req, res) {
       await app.datastore().table('PlayerNotes').deleteRow(String(body.id));
       await audit(app, me, me.academyId, 'note', 'players', sid(rows[0].PlayerId), 'note deleted');
       return send(200, { ok: true });
+    }
+
+    /* What each coach gave in a month, session by session. Read on demand;
+       it is what coaches are paid by, so owners and coordinators only. */
+    if (path === 'coach/hours') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const period = F.pint(body.period);
+      if (!period) return send(400, { error: 'bad-period', message: 'Check the month.' });
+      const from = period * 100 + 1, to = S.addDays(F.addMonths(period, 1) * 100 + 1, -1);
+      const today = S.todayIn(academy.timezone), own = (t) => `${t}.AcademyId = ${num(me.academyId)}`;
+      const [coaches, classes, history, closures, subs, marks] = await Promise.all([
+        query(zcql, `SELECT Coaches.ROWID, Coaches.Name FROM Coaches WHERE ${own('Coaches')}`),
+        query(zcql, `SELECT Classes.ROWID, Classes.ClubId, Classes.CoachId, Classes.DayOfWeek, Classes.StartTime, Classes.DurationMinutes,
+                            Classes.Status, Classes.CREATEDTIME FROM Classes WHERE ${own('Classes')}`),
+        query(zcql, `SELECT ClassHistory.ROWID, ClassHistory.ClassId, ClassHistory.ClubId, ClassHistory.CoachId, ClassHistory.CoachName,
+                            ClassHistory.DayOfWeek, ClassHistory.StartTime, ClassHistory.DurationMinutes, ClassHistory.FromDate, ClassHistory.ToDate
+                     FROM ClassHistory WHERE ${own('ClassHistory')} AND ClassHistory.ToDate >= ${from}`),
+        closuresOn(zcql, me.academyId, from),
+        query(zcql, `SELECT Substitutions.ROWID, Substitutions.ClassId, Substitutions.SessionDate, Substitutions.CoachId, Substitutions.CoachName
+                     FROM Substitutions WHERE ${own('Substitutions')} AND Substitutions.SessionDate >= ${from} AND Substitutions.SessionDate <= ${to}`),
+        query(zcql, `SELECT Attendance.ROWID, Attendance.ClassId, Attendance.SessionDate FROM Attendance
+                     WHERE ${own('Attendance')} AND Attendance.SessionDate >= ${from} AND Attendance.SessionDate <= ${to}`)
+      ]);
+      const facts = (k) => ({ venueId: sid(k.ClubId), coachId: sid(k.CoachId), coachName: k.CoachName || '', day: num(k.DayOfWeek),
+        start: String(k.StartTime).slice(0, 5), duration: num(k.DurationMinutes) });
+      const past = history.map((k) => Object.assign(facts(k), { classId: sid(k.ClassId), from: num(k.FromDate), to: num(k.ToDate) }));
+      const now = classes.filter((k) => !k.Status || k.Status === 'active').map((k) => {
+        const f = facts(k), id = sid(k.ROWID);
+        return Object.assign(f, { classId: id, to: 0, from: versionFrom(f, past.filter((v) => v.classId === id).map((v) => v.to), k.CREATEDTIME) });
+      });
+      const names = {}; coaches.forEach((c) => { names[sid(c.ROWID)] = c.Name; });
+      const marked = new Set(marks.map((a) => `${sid(a.ClassId)}|${num(a.SessionDate)}`));
+      const cut = S.keepCutoff(academy.rules, today);
+      return send(200, {
+        period: F.pstr(period), incomplete: !!cut && from <= cut,
+        sessions: S.givenSessions({ versions: past.concat(now), closures, from, to, today, now: S.minutesIn(academy.timezone),
+          subs: subs.map((x) => Object.assign(mapSub(x), { coachName: x.CoachName || '' })) })
+          .map((x) => ({ classId: x.classId, venueId: x.venueId, date: S.ymd(x.date), start: x.start, duration: x.duration, done: x.done,
+            coachId: x.coachId, coach: names[x.coachId] || x.coachName, insteadOf: x.insteadOf ? names[x.insteadOf] || x.insteadOfName || '—' : '',
+            marked: marked.has(`${x.classId}|${x.date}`) }))
+      });
     }
 
     /* ── fees ──

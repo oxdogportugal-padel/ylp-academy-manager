@@ -236,6 +236,12 @@ def build():
     f.append(P("O que ficou por pagar noutros meses, por mais antigo que seja, aparece num aviso no topo. O Bandeja "
                "não recebe dinheiro nem emite faturas: regista o que combinou e o que recebeu. Só o dono e o "
                "coordenador veem pagamentos."))
+    f.append(PageBreak())
+    f.append(P("Horas dos treinadores", "h2"))
+    f.append(P("Em <b>Gerir › Horas dos treinadores</b> vê o que cada treinador deu em cada mês. As sessões canceladas "
+               "não contam, e as de um substituto contam para quem as deu. Mudar ou apagar uma aula não altera as horas "
+               "já dadas. <b>Exportar CSV</b> guarda uma linha por sessão."))
+    f.append(figure("coach-hours", "<b>Sessões</b> mostra cada dia, e onde faltou marcar presenças.", 1.0, 260))
 
     # ---------- 11. ficha do jogador ----------
     f.append(PageBreak())

@@ -108,10 +108,10 @@ check('the coach or the class is gone', n([sub({ coachId: 'x' }), sub({ classId:
 
   console.log('\nnothing left behind');
   await call({ path: 'delete', collection: 'coaches', id: sara }, ANA);
-  check('a deleted coach stands in for nobody', !DB.Substitutions.some((x) => String(x.CoachId) === String(sara)));
-  await put(D(0), rui);
+  check('a deleted coach stands in for nobody from now on', !DB.Substitutions.some((x) => String(x.CoachId) === String(sara) && Number(x.SessionDate) >= today) && !(await data(ANA)).substitutes.some((x) => x.coachId === sara));
+  await put(D(21), rui);
   await call({ path: 'delete', collection: 'classes', id: k }, ANA);
-  check('a deleted class has no substitutes', DB.Substitutions.length === 0, DB.Substitutions);
+  check('a deleted class has no substitutes to come', !DB.Substitutions.some((x) => Number(x.SessionDate) > today) && (await data(ANA)).substitutes.length === 0, DB.Substitutions);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

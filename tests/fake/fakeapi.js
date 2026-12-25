@@ -207,6 +207,20 @@
               status:"open",toClassId:null,toDate:null,expires:dAdd(d>t0?d:t0,R.days)}); owed++; }); } });
       return respond(200,{id:rec.id,makeupsOwed:owed,makeupsToRebook:rebook});
     }
+    if(path==="coach/hours"){   /* classes as they are now; the history is the function's */
+      if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+      if(MODE.hoursFail){ MODE.hoursFail=false; return respond(500,{error:"boom"}); }
+      var list=[], d1=body.period+"-01", nm=function(id){ var c=DB.coaches.filter(function(x){return x.id===id;})[0]; return c?c.name:""; };
+      var nowM=new Date().getHours()*60+new Date().getMinutes();
+      for(var dd=d1;dd.slice(0,7)===body.period;dd=dAdd(dd,1)) DB.classes.forEach(function(k){
+        if(wday(dd)!==k.day||closed(k,dd)) return;
+        var x=subs().filter(function(q){return q.classId===k.id&&q.date===dd;})[0];
+        list.push({classId:k.id,venueId:k.venueId,date:dd,start:k.start,duration:k.duration,coachId:x?x.coachId:k.coachId,coach:nm(x?x.coachId:k.coachId),
+          insteadOf:x?nm(k.coachId):"",done:dd<t0||(dd===t0&&+k.start.slice(0,2)*60+ +k.start.slice(3)+k.duration<=nowM),
+          marked:DB.attendance.some(function(a){return a.classId===k.id&&a.date===dd;})});
+      });
+      return respond(200,{period:body.period,incomplete:!!MODE.hoursIncomplete,sessions:list});
+    }
     if(path==="substitute"){
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
       k=cls(body.classId); if(!k) return respond(404,{error:"gone"});

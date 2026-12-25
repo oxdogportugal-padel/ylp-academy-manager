@@ -33,6 +33,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | CourtAllocations | `5361000000049116` |
 | CoachHours | `5361000000127498` |
 | Substitutions | `5361000000131862` |
+| ClassHistory | `5361000000132224` |
 | Closures | `5361000000097024` |
 | Attendance | `5361000000100005` |
 | Makeups | `5361000000099009` |
@@ -195,13 +196,25 @@ Coaches and viewers receive no charges and no fees (`viewFor`).
 ### Player history
 
 **Substitutions** — AcademyId bigint req indexed · ClassId bigint req indexed ·
-SessionDate int req indexed (YYYYMMDD) · CoachId bigint req indexed
+SessionDate int req indexed (YYYYMMDD) · CoachId bigint req indexed ·
+CoachName varchar(255) (so a past session keeps the name of a deleted coach)
 
 Another coach for one session. One row per class and date is the function's
 job: after inserting it reads again, and the first row by ROWID is the one
 that counts. Rows that no longer mean anything (class moved to another
 weekday, coach now teaches it weekly) are ignored by `liveSubs`. Created 25
 Dec 2026, Development only so far; App User has no permissions on it.
+
+**ClassHistory** — AcademyId bigint req indexed · ClassId bigint req indexed ·
+ClubId bigint req · CoachId bigint req · CoachName varchar(255) · DayOfWeek int
+req · StartTime varchar(5) req · DurationMinutes int req · FromDate int req ·
+ToDate int req indexed (both YYYYMMDD, inclusive)
+
+How a class was before its coach, club, day, time or length changed, or before
+it was deleted. Written by `keepVersion` just before the change; read only by
+the coach hours report (`coach/hours`). A class as it is now counts from the
+day after its last row here, or from its CREATEDTIME. Created 25 Dec 2026,
+Development only so far; App User has no permissions on it.
 
 **PlayerNotes** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
 Kind varchar(20) req (`note` | `level`) · Body text · ClassId bigint ·

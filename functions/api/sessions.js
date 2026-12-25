@@ -235,7 +235,50 @@ function liveSubs(subs, classes, coachIds) {
   });
 }
 
+/* Minutes since midnight in the academy's time zone. */
+function minutesIn(tz, now) {
+  const at = now || new Date();
+  try {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz || 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at);
+    const v = (k) => Number(p.find((x) => x.type === k).value);
+    return v('hour') * 60 + v('minute');
+  } catch (e) {
+    return at.getUTCHours() * 60 + at.getUTCMinutes();
+  }
+}
+const mins = (hhmm) => Number(String(hhmm).slice(0, 2)) * 60 + Number(String(hhmm).slice(3, 5));
+const ended = (k, n, today, now) => n < today || (n === today && mins(k.start) + k.duration <= now);
+
+/* A class changed or deleted now: the first date the change counts for.
+   Today, unless today's session has already been given. */
+function changeFrom(k, today, now) {
+  return k.day === weekday(today) && ended(k, today, today, now) ? addDays(today, 1) : today;
+}
+/* The first date a class created at that moment can have been given. */
+function firstDate(k, created, minute) { return changeFrom(k, created, minute); }
+
+/* Every session of a stretch of days that was not cancelled, and who gave it.
+   `versions` are the classes as they were: {classId, venueId, coachId, day,
+   start, duration, from, to} — `to` is 0 for a class as it is now. */
+function givenSessions({ versions, closures, subs, from, to, today, now }) {
+  const out = [], seen = new Set();
+  for (const v of versions) {
+    const last = v.to ? Math.min(to, v.to) : to;
+    for (const n of sessionDates(Math.max(from, v.from), last, v.day)) {
+      const key = `${v.classId}|${n}`;
+      if (seen.has(key) || closureFor(closures, { id: v.classId, venueId: v.venueId }, n)) continue;
+      seen.add(key);
+      const sub = (subs || []).find((x) => x.classId === v.classId && x.date === n && x.coachId !== v.coachId);
+      out.push({ classId: v.classId, venueId: v.venueId, date: n, start: v.start, duration: v.duration,
+                 coachId: sub ? sub.coachId : v.coachId, coachName: (sub ? sub.coachName : v.coachName) || '',
+                 insteadOf: sub ? v.coachId : null, insteadOfName: sub ? v.coachName || '' : '', done: ended(v, n, today, now) });
+    }
+  }
+  return out.sort((a, b) => a.date - b.date || mins(a.start) - mins(b.start));
+}
+
 module.exports = {
+  minutesIn, changeFrom, firstDate, givenSessions,
   liveSubs,
   checkHours,
   KEEP_MONTHS, keepMonths, keepCutoff,

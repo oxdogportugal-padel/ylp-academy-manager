@@ -375,6 +375,10 @@ header.top{background:var(--panel);color:var(--ink);border-bottom:1px solid var(
 .hrsline .chip{padding:5px 9px}.hrstimes{align-items:flex-end;margin-top:8px;flex-wrap:nowrap}.hrstimes .f{flex:1 1 0;min-width:0;margin:0}.hrstimes .inp{min-width:0;width:100%}
 @media(max-width:560px){.hrstimes{flex-wrap:wrap}.hrstimes .f{flex:1 1 40%}.hrstimes .f:nth-child(3){flex:0 1 48%}}
 .subm{font-weight:700}
+.hrsum{font-family:var(--fd);font-size:18px;white-space:nowrap}
+.hrslist{padding:4px 12px 12px;font-size:14px}
+.hrslist .row{padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+.hrslist .chip{padding:0 7px;font-size:11px}
 #acadPick{font:inherit;letter-spacing:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis;cursor:pointer}
 #acadPick[hidden],#acadName[hidden]{display:none}
 nav.tabs button{color:var(--ink2);font-weight:600}
@@ -1212,6 +1216,33 @@ var I18N={
   "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"Olá {name}! A sua aula ({date}, {time}) será dada por {coach}.",
   "A substitute for one day":"Um substituto por um dia",
   "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"Também aí, “Treinador substituto” entrega esse dia a outro treinador. Quem está livre aparece primeiro; essa pessoa vê a aula e os jogadores e pode marcar presenças.",
+  "Coach hours":"Horas dos treinadores",
+  "Removed coach":"Treinador removido",
+  "The hours could not be loaded.":"Não foi possível carregar as horas.",
+  "Adding up the hours…":"A somar as horas…",
+  "Hours given":"Horas dadas",
+  "until now":"até agora",
+  "Sessions":"Sessões",
+  "{n} by a substitute":"{n} por substituto",
+  "Still to come":"Ainda por dar",
+  "this month":"este mês",
+  "Part of this month is older than the history the academy keeps, so the hours are not complete.":"Parte deste mês é anterior ao histórico que a academia guarda, por isso as horas não estão completas.",
+  "No sessions in {month}.":"Sem sessões em {month}.",
+  "{n} session(s)":"Sessões: {n}",
+  "{n} as a substitute":"{n} como substituto",
+  "{n} without attendance":"{n} sem presenças",
+  "{hours} still to come":"{hours} por dar",
+  "Hide":"Esconder",
+  "instead of {coach}":"em vez de {coach}",
+  "to come":"por dar",
+  "no attendance":"sem presenças",
+  "Counts every session that was not cancelled, from the day its class was created in Bandeja. Whoever stood in gets the hours.":"Conta todas as sessões que não foram canceladas, desde o dia em que a aula foi criada no Bandeja. As horas ficam para quem substituiu.",
+  "Date":"Data",
+  "Hours":"Horas",
+  "Instead of":"Em vez de",
+  "Taken":"Marcadas",
+  "Not taken":"Por marcar",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"O que cada treinador deu no mês: sem as sessões canceladas e com as substituições. “Exportar CSV” guarda tudo para lhes pagar.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1944,6 +1975,33 @@ var I18N={
   "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"¡Hola {name}! Tu clase ({date}, {time}) la dará {coach}.",
   "A substitute for one day":"Un sustituto por un día",
   "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"También ahí, “Entrenador sustituto” da ese día a otro entrenador. Quien está libre aparece primero; esa persona ve la clase y sus jugadores y puede pasar lista.",
+  "Coach hours":"Horas de entrenadores",
+  "Removed coach":"Entrenador eliminado",
+  "The hours could not be loaded.":"No se pudieron cargar las horas.",
+  "Adding up the hours…":"Sumando las horas…",
+  "Hours given":"Horas dadas",
+  "until now":"hasta ahora",
+  "Sessions":"Sesiones",
+  "{n} by a substitute":"{n} por un sustituto",
+  "Still to come":"Por dar",
+  "this month":"este mes",
+  "Part of this month is older than the history the academy keeps, so the hours are not complete.":"Parte de este mes es anterior al historial que guarda la academia, así que las horas no están completas.",
+  "No sessions in {month}.":"Sin sesiones en {month}.",
+  "{n} session(s)":"Sesiones: {n}",
+  "{n} as a substitute":"{n} como sustituto",
+  "{n} without attendance":"{n} sin asistencia",
+  "{hours} still to come":"{hours} por dar",
+  "Hide":"Ocultar",
+  "instead of {coach}":"en lugar de {coach}",
+  "to come":"por dar",
+  "no attendance":"sin asistencia",
+  "Counts every session that was not cancelled, from the day its class was created in Bandeja. Whoever stood in gets the hours.":"Cuenta todas las sesiones no canceladas, desde el día en que se creó la clase en Bandeja. Las horas son de quien sustituyó.",
+  "Date":"Fecha",
+  "Hours":"Horas",
+  "Instead of":"En lugar de",
+  "Taken":"Tomada",
+  "Not taken":"Sin tomar",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"Lo que dio cada entrenador en el mes: sin las sesiones canceladas y con las sustituciones. “Exportar CSV” lo guarda para pagarles.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2676,6 +2734,33 @@ var I18N={
   "Hello {name}! On {date} at {time}, your class will be given by {coach}.":"Bonjour {name} ! Votre cours ({date}, {time}) sera assuré par {coach}.",
   "A substitute for one day":"Un remplaçant pour un jour",
   "Also there, “Substitute coach” gives that day to another coach. Whoever is free comes first; they see the class and its players and can take attendance.":"Au même endroit, « Coach remplaçant » confie ce jour à un autre coach. Les coachs libres apparaissent en premier ; la personne choisie voit le cours et ses joueurs et peut faire l’appel.",
+  "Coach hours":"Heures des coachs",
+  "Removed coach":"Coach supprimé",
+  "The hours could not be loaded.":"Impossible de charger les heures.",
+  "Adding up the hours…":"Calcul des heures…",
+  "Hours given":"Heures données",
+  "until now":"jusqu’à présent",
+  "Sessions":"Séances",
+  "{n} by a substitute":"{n} par un remplaçant",
+  "Still to come":"À venir",
+  "this month":"ce mois-ci",
+  "Part of this month is older than the history the academy keeps, so the hours are not complete.":"Une partie de ce mois est antérieure à l’historique conservé par l’académie : les heures ne sont pas complètes.",
+  "No sessions in {month}.":"Aucune séance en {month}.",
+  "{n} session(s)":"Séances : {n}",
+  "{n} as a substitute":"{n} en remplacement",
+  "{n} without attendance":"{n} sans appel",
+  "{hours} still to come":"{hours} à venir",
+  "Hide":"Masquer",
+  "instead of {coach}":"à la place de {coach}",
+  "to come":"à venir",
+  "no attendance":"sans appel",
+  "Counts every session that was not cancelled, from the day its class was created in Bandeja. Whoever stood in gets the hours.":"Compte toutes les séances non annulées, depuis le jour où le cours a été créé dans Bandeja. Les heures reviennent à qui a remplacé.",
+  "Date":"Date",
+  "Hours":"Heures",
+  "Instead of":"À la place de",
+  "Taken":"Fait",
+  "Not taken":"Non fait",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"Ce que chaque coach a donné dans le mois : sans les séances annulées, avec les remplacements. « Exporter CSV » l’enregistre pour les payer.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3957,8 +4042,10 @@ function coachForm(c){
 A.delCoach=function(id){
   var c=byId(S.coaches,id),n=S.classes.filter(function(k){return k.coachId===id;}).length;
   confirmBox(t("Delete {name}?",{name:c.name}), n?t("They teach {n} class(es), which will be deleted too.",{n:n}):"",function(){
-    S.classes.filter(function(k){return k.coachId===id;}).forEach(function(k){drop("classes",k.id);});
-    drop("coaches",id); closeModal();
+    closeModal();
+    /* the classes first: what the coach gave is put on record with their name */
+    Promise.all(S.classes.filter(function(k){return k.coachId===id;}).map(function(k){return drop("classes",k.id);}))
+      .then(function(){ drop("coaches",id); });
   });
 };
 
@@ -4783,7 +4870,9 @@ function guideChapters(){
       {view:"manage", sub:"players", target:".plink", title:t("The player card"),
        text:t("Tap a player's name anywhere: their classes, attendance over the year, level history, payments and the coaches' notes.")},
       {view:"manage", sub:"closures", target:'[data-act="newClosure"]', write:true, title:t("Closed days"),
-       text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")}]},
+       text:t("Holidays or a club closed for works: every session in those days shows as cancelled.")},
+      {view:"manage", sub:"hours", target:".kpis, .weeknav", write:true, title:t("Coach hours"),
+       text:t("What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.")}]},
     {key:"payments", title:t("Payments"), desc:t("Monthly fees: create them, mark them paid, see who is late."), writer:true, stops:[
       {view:"payments", target:".kpis", title:t("The month at a glance"),
        text:t("What the month should bring in, what came in, and what is still owed. The arrows change month.")},
@@ -5221,7 +5310,8 @@ function viewWaitlist(){
 }
 
 function viewManage(){
-  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["closures","Closed days"],["guide","Interactive Guided Tour"]];
+  var subs=[["academy","Academy"],["venues","Clubs"],["coaches","Coaches"],["players","Players"],["classes","Classes"],["closures","Closed days"],["hours","Coach hours"],["guide","Interactive Guided Tour"]];
+  if(READONLY){ subs=subs.filter(function(x){return x[0]!=="hours";}); if(UI.sub==="hours") UI.sub="academy"; }
   var h='<div class="sub">'+subs.map(function(s){return '<button class="'+(UI.sub===s[0]?"on":"")+'" data-act="sub" data-id="'+s[0]+'">'+t(s[1])+'</button>';}).join("")+'</div>';
   var r=rules();
 
@@ -5267,6 +5357,7 @@ function viewManage(){
   }
   if(UI.sub==="guide") return h+viewGuide();
   if(UI.sub==="closures") return h+viewClosures();
+  if(UI.sub==="hours") return h+viewHours();
   if(UI.sub==="venues"){
     h+=crudHead(t("Clubs"),"newVenue",t("New club"));
     h+= S.venues.length? S.venues.map(function(v){
@@ -6004,21 +6095,97 @@ A.delCharge=function(id){
 };
 /* the month as a spreadsheet: ";" and a decimal comma open cleanly in a
    Portuguese, Spanish or French Excel; English gets "," and a point */
+function csvNum(v){ var s=(+v).toFixed(2); return LANG==="en"?s:s.replace(".",","); }
+function saveCsv(name,rows){
+  var sep=LANG==="en"?",":";";
+  /* names are typed by people: one starting like a formula stays text in Excel */
+  var cell=function(v){ v=String(v==null?"":v); if(/^[=+@]|^-(?!\d)/.test(v)) v="'"+v; return /[";,\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  var csv="﻿"+rows.map(function(r){return r.map(cell).join(sep);}).join("\r\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=name+".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
 A.exportCharges=function(){
-  var p=UI.period||thisPeriod(), en=LANG==="en", sep=en?",":";";
-  var cell=function(v){ v=String(v==null?"":v); return /[";,\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-  var num=function(v){ var s=(+v).toFixed(2); return en?s:s.replace(".",","); };
+  var p=UI.period||thisPeriod(), num=csvNum;
   var rows=[[t("Player"),t("What for"),t("Amount"),t("Status"),t("Due on"),t("Paid on"),t("Paid by")]].concat(
     chargesIn(p).map(function(c){
       return [chargeName(c),chargeDesc(c),num(c.amount),
         c.status==="paid"?t("Paid"):c.status==="waived"?t("Waived"):isOverdue(c)?t("Overdue"):t("Unpaid"),
         c.dueOn,c.paidOn||"",c.method?t(METHOD_LABEL[c.method]||"Other"):""];
     }));
-  var csv="﻿"+rows.map(function(r){return r.map(cell).join(sep);}).join("\r\n");
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  a.download="bandeja-"+p+".csv"; document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  saveCsv("bandeja-"+p,rows);
+};
+
+/* ─────────── coach hours ───────────
+   What each coach gave in a month, worked out by the server from the classes
+   as they were at the time: cancelled sessions out, substitutes in. Asked for
+   when the screen opens, and again when the academy has changed. */
+var HREP={key:"",data:null,busy:"",failed:""};
+function hoursPeriod(){ var p=UI.hoursPeriod||thisPeriod(); return p>thisPeriod()?thisPeriod():p; }
+function loadHours(p,key){
+  HREP.busy=key; HREP.failed="";
+  api("coach/hours",{period:p}).then(function(d){ if(HREP.busy!==key) return; HREP={key:key,data:d,busy:"",failed:""}; render(); })
+    .catch(function(){ if(HREP.busy!==key) return; HREP.busy=""; HREP.failed=key; render(); });
+}
+function hoursLabel(min){ var h=Math.floor(min/60), m=min%60; return h+" h"+(m?" "+("0"+m).slice(-2):""); }
+/* sessions → one line per coach, most hours first */
+function hoursByCoach(list){
+  var by={}, out=[];
+  list.forEach(function(x){
+    var c=by[x.coachId]; if(!c) out.push(c=by[x.coachId]={id:x.coachId,name:x.coach||t("Removed coach"),min:0,n:0,subs:0,unmarked:0,ahead:0,list:[]});
+    c.list.push(x);
+    if(!x.done){ c.ahead+=x.duration; return; }
+    c.min+=x.duration; c.n++; if(x.insteadOf) c.subs++; if(!x.marked) c.unmarked++;
+  });
+  return out.sort(function(a,b){return b.min-a.min||b.ahead-a.ahead||a.name.localeCompare(b.name);});
+}
+function viewHours(){
+  var p=hoursPeriod(), key=p+"|"+LAST_REV, cur=p===thisPeriod();
+  if(HREP.key!==key&&HREP.busy!==key&&HREP.failed!==key) loadHours(p,key);
+  var d=HREP.data&&HREP.data.period===p?HREP.data:null;
+  var h='<div class="row mb"><div class="weeknav" role="group" aria-label="'+esc(t("Month"))+'">'+
+    '<button class="btn sm icon" data-act="hrsPrev" aria-label="'+esc(t("Previous month"))+'">‹</button>'+
+    '<button class="btn sm wklabel" data-act="hrsNow" title="'+esc(t("Back to this month"))+'">'+esc(monthLabel(p))+'</button>'+
+    '<button class="btn sm icon" data-act="hrsNext"'+(cur?' disabled':'')+' aria-label="'+esc(t("Next month"))+'">›</button></div><div class="grow"></div>'+
+    (d&&d.sessions.some(function(x){return x.done;})?'<button class="btn sm" data-act="exportHours">'+t("Export CSV")+'</button>':'')+'</div>';
+  if(HREP.failed===key) return h+'<div class="note bad"><div class="grow">'+t("The hours could not be loaded.")+'</div><button class="btn sm" data-act="hrsRetry">'+t("Try again")+'</button></div>';
+  if(!d) return h+'<div class="empty">'+t("Adding up the hours…")+'</div>';
+  var rows=hoursByCoach(d.sessions), sum=function(f){return rows.reduce(function(a,c){return a+c[f];},0);};
+  h+='<div class="kpis">'+kpi(t("Hours given"),hoursLabel(sum("min")),cur?t("until now"):"")+
+    kpi(t("Sessions"),sum("n"),sum("subs")?t("{n} by a substitute",{n:sum("subs")}):"")+
+    (cur?kpi(t("Still to come"),hoursLabel(sum("ahead")),t("this month")):"")+'</div>';
+  if(d.incomplete) h+='<div class="note warn mb">'+t("Part of this month is older than the history the academy keeps, so the hours are not complete.")+'</div>';
+  if(!rows.length) return h+'<div class="empty">'+t("No sessions in {month}.",{month:esc(monthLabel(p))})+'</div>';
+  h+=rows.map(function(c){
+    var open=UI.hoursOpen===c.id, bits=[t("{n} session(s)",{n:c.n})];
+    if(c.subs) bits.push(t("{n} as a substitute",{n:c.subs}));
+    if(c.unmarked) bits.push(t("{n} without attendance",{n:c.unmarked}));
+    if(c.ahead) bits.push(t("{hours} still to come",{hours:hoursLabel(c.ahead)}));
+    return '<div class="listrow hrsrow"><span class="grow"><b>'+esc(c.name)+'</b><span class="tiny muted" style="display:block">'+esc(bits.join(" · "))+'</span></span>'+
+      '<b class="hrsum">'+hoursLabel(c.min)+'</b>'+
+      '<button class="btn sm" data-act="hrsOpen" data-id="'+c.id+'" aria-expanded="'+open+'">'+(open?t("Hide"):t("Sessions"))+'</button></div>'+
+      (open?'<div class="hrslist">'+c.list.map(function(x){
+        var v=byId(S.venues,x.venueId);
+        return '<div class="row'+(x.done?'':' muted')+'"><span class="grow">'+esc(fmtDate(x.date))+' · '+x.start+(v&&S.venues.length>1?' · '+esc(v.name):'')+
+          (x.insteadOf?' <span class="chip warn">⇄ '+t("instead of {coach}",{coach:esc(x.insteadOf)})+'</span>':'')+
+          (!x.done?' <span class="chip">'+t("to come")+'</span>':x.marked?'':' <span class="chip">'+t("no attendance")+'</span>')+'</span><span>'+hoursLabel(x.duration)+'</span></div>';
+      }).join("")+'</div>':'');
+  }).join("");
+  return h+'<div class="note info mt">'+t("Counts every session that was not cancelled, from the day its class was created in Bandeja. Whoever stood in gets the hours.")+'</div>';
+}
+A.hrsPrev=function(){ UI.hoursPeriod=pAdd(hoursPeriod(),-1); render(); };
+A.hrsNext=function(){ UI.hoursPeriod=pAdd(hoursPeriod(),1); render(); };
+A.hrsNow=function(){ UI.hoursPeriod=null; render(); };
+A.hrsRetry=function(){ HREP.failed=""; render(); };
+A.hrsOpen=function(id){ UI.hoursOpen=UI.hoursOpen===id?null:id; render(); };
+/* one line per session given, so the total can be checked and paid from */
+A.exportHours=function(){
+  var d=HREP.data; if(!d) return;
+  var rows=[[t("Coach"),t("Date"),t("Time"),t("Club"),t("Hours"),t("Instead of"),t("Attendance")]];
+  hoursByCoach(d.sessions).forEach(function(c){ c.list.forEach(function(x){ if(!x.done) return;
+    rows.push([c.name,x.date,x.start,(byId(S.venues,x.venueId)||{}).name||"",csvNum(x.duration/60),x.insteadOf,x.marked?t("Taken"):t("Not taken")]); }); });
+  saveCsv("bandeja-"+t("Hours").toLowerCase()+"-"+d.period,rows);
 };
 
 /* ─────────── player card: history and notes ───────────

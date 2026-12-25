@@ -236,6 +236,13 @@ the Catalyst console or through its MCP tools; there is no setup script.
   notes, and marks for that date only, until `SUB_DAYS` after; `coachOwns`
   allows attendance on the same terms. In the planner, `runsFor` hides a cover
   on other dates and `weekly()` leaves covers out of weekly totals.
+- **Coach hours are what was given, not today's timetable.** `coach/hours`
+  (owner/coordinator, read on demand) counts every session not cancelled, for
+  whoever stood in, from `Classes` as they are plus `ClassHistory` as they
+  were. Any new way to change a class's coach, club, day, time or length, or to
+  delete it, goes through `keepVersion` first. Past substitutes and
+  cancellations stay when a class or coach is deleted, until `cleanOld`. The
+  rule is `givenSessions` in `sessions.js`; tests in `tests/unit/report.js`.
 - **Court time is a contract, not a building.** `court_allocations` records how
   many of a venue's courts the academy actually controls and when. An academy
   renting 3 of 8 courts on Tuesday evenings is normal, and ignoring it is the

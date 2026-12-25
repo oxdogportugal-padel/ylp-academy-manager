@@ -255,6 +255,12 @@ PDF downloadable from there (`client/guia/`).
   can take attendance; the calendar, Home and the message to players name them.
   New table `Substitutions` (Development only): the function needs it to load
   any academy. `tests/unit/subs.js`, `tests/browser/subs.js`.
+- **Coach hours (December 2026).** Manage › "Coach hours": hours and sessions
+  per coach per month, substitutes counted, cancelled sessions out, CSV export.
+  Changes made to classes before this version are not on record, so earlier
+  dates use the class as it was when the function was updated. New table
+  `ClassHistory` and column `Substitutions.CoachName` (Development only).
+  `tests/unit/report.js`, `tests/browser/report.js`.
 
 ## Still outstanding
 
@@ -274,7 +280,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`
