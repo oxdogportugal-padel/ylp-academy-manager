@@ -179,7 +179,7 @@ td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
 .note.bad{background:var(--alertBg);color:var(--alertInk)}
 .note.info{background:var(--sunken);color:var(--ink2)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13.5px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:11px;max-width:calc(100vw - 32px)}
-.toast .tundo{background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600;flex:none}
+.toast .tundo{margin-left:12px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600;flex:none}
 #banner{display:none;background:var(--alertBg);color:var(--alertInk);padding:10px 16px;font-size:13.5px;border-bottom:1px solid var(--alert);position:sticky;top:0;z-index:60}
 #banner.on{display:block}
 #banner button{margin-left:10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;padding:2px 9px;font-size:12.5px}
@@ -1352,6 +1352,26 @@ var I18N={
   "“Received” is what was paid in the month, whatever month it was for.":"«Recebido» é o que foi pago no mês, seja de que mês for.",
   "This month is not over: compare it with care.":"Este mês ainda não acabou: compare com cuidado.",
   "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"O mês numa página, ao lado do anterior: aulas, presenças, lugares, jogadores que entraram ou saíram e dinheiro. Imprima ou guarde em PDF.",
+  "Put back.":"Reposto.",
+  "{name} deleted.":"{name}: apagado.",
+  "Class deleted.":"Aula apagada.",
+  "Charge deleted.":"Cobrança apagada.",
+  "Trial class removed.":"Aula experimental retirada.",
+  "Note deleted.":"Nota apagada.",
+  "You can undo this for a few seconds.":"Pode anular durante uns segundos.",
+  "Check the start time.":"Verifique a hora de início.",
+  "A class has to end by midnight.":"Uma aula tem de acabar até à meia-noite.",
+  "Add to the phone calendar":"Pôr no calendário do telemóvel",
+  "It is a copy of the next {n} weeks: if a class changes later, the calendar does not. Add it again then, or after the {n} weeks.":"É uma cópia das próximas {n} semanas: se uma aula mudar depois, o calendário não muda. Volte a adicioná-la nessa altura, ou ao fim das {n} semanas.",
+  "Open the file that is saved and the phone offers to add the classes. No player names go in it.":"Abra o ficheiro guardado e o telemóvel propõe adicionar as aulas. Não leva nomes de jogadores.",
+  "Save the file":"Guardar o ficheiro",
+  "No classes in the next {n} weeks.":"Sem aulas nas próximas {n} semanas.",
+  "Every class you give, with the days you stand in for someone and without the days you are away.":"Todas as aulas que dá, com os dias em que substitui alguém e sem os dias em que é substituído.",
+  "Cancelled sessions and closed days are left out.":"As sessões canceladas e os dias fechados ficam de fora.",
+  "Whose classes":"Aulas de quem",
+  "All classes at {club}":"Todas as aulas em {club}",
+  "To my phone":"Para o telemóvel",
+  "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Guarda as próximas semanas de aulas num ficheiro de calendário, de um treinador ou de todo o clube. Abra-o no telemóvel para as pôr no calendário.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1393,7 +1413,6 @@ var I18N={
   "Delete everything?":"Eliminar tudo?",
   "Every club, coach, player, class and request is removed. This cannot be undone.":"Todos os clubes, treinadores, jogadores, aulas e pedidos são removidos. Não é possível anular.",
   "Cleared.":"Limpo.",
-  "This cannot be undone.":"Não é possível anular.",
   "Confirm":"Confirmar",
   "Class opened.":"Aula aberta.",
   "Edit academy":"Editar academia",
@@ -2203,6 +2222,26 @@ var I18N={
   "“Received” is what was paid in the month, whatever month it was for.":"«Recibido» es lo que se pagó en el mes, sea del mes que sea.",
   "This month is not over: compare it with care.":"Este mes aún no ha terminado: compáralo con cuidado.",
   "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"El mes en una página, junto al anterior: clases, asistencia, plazas, jugadores que entraron o se fueron y dinero. Imprímelo o guárdalo en PDF.",
+  "Put back.":"Recuperado.",
+  "{name} deleted.":"{name}: eliminado.",
+  "Class deleted.":"Clase eliminada.",
+  "Charge deleted.":"Cobro eliminado.",
+  "Trial class removed.":"Clase de prueba retirada.",
+  "Note deleted.":"Nota eliminada.",
+  "You can undo this for a few seconds.":"Puedes deshacerlo durante unos segundos.",
+  "Check the start time.":"Revisa la hora de inicio.",
+  "A class has to end by midnight.":"Una clase tiene que acabar antes de medianoche.",
+  "Add to the phone calendar":"Añadir al calendario del móvil",
+  "It is a copy of the next {n} weeks: if a class changes later, the calendar does not. Add it again then, or after the {n} weeks.":"Es una copia de las próximas {n} semanas: si una clase cambia después, el calendario no cambia. Vuelve a añadirla entonces, o pasadas las {n} semanas.",
+  "Open the file that is saved and the phone offers to add the classes. No player names go in it.":"Abre el archivo guardado y el móvil te propone añadir las clases. No lleva nombres de jugadores.",
+  "Save the file":"Guardar el archivo",
+  "No classes in the next {n} weeks.":"Sin clases en las próximas {n} semanas.",
+  "Every class you give, with the days you stand in for someone and without the days you are away.":"Todas las clases que das, con los días en que sustituyes a alguien y sin los días en que te sustituyen.",
+  "Cancelled sessions and closed days are left out.":"Las sesiones canceladas y los días cerrados quedan fuera.",
+  "Whose classes":"Clases de quién",
+  "All classes at {club}":"Todas las clases en {club}",
+  "To my phone":"Al móvil",
+  "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Guarda las próximas semanas de clases en un archivo de calendario, de un entrenador o de todo el club. Ábrelo en el móvil para añadirlas a su calendario.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2244,7 +2283,6 @@ var I18N={
   "Delete everything?":"¿Eliminar todo?",
   "Every club, coach, player, class and request is removed. This cannot be undone.":"Se eliminan todos los clubes, entrenadores, jugadores, clases y solicitudes. No se puede deshacer.",
   "Cleared.":"Borrado.",
-  "This cannot be undone.":"No se puede deshacer.",
   "Confirm":"Confirmar",
   "Class opened.":"Clase abierta.",
   "Edit academy":"Editar academia",
@@ -3054,6 +3092,26 @@ var I18N={
   "“Received” is what was paid in the month, whatever month it was for.":"« Reçu » est ce qui a été payé dans le mois, quel que soit le mois concerné.",
   "This month is not over: compare it with care.":"Ce mois n'est pas terminé : comparez avec prudence.",
   "The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.":"Le mois sur une page, à côté du précédent : cours, présences, places, joueurs arrivés ou partis, et argent. Imprimez-le ou enregistrez-le en PDF.",
+  "Put back.":"Remis en place.",
+  "{name} deleted.":"{name} : supprimé.",
+  "Class deleted.":"Cours supprimé.",
+  "Charge deleted.":"Facturation supprimée.",
+  "Trial class removed.":"Cours d'essai retiré.",
+  "Note deleted.":"Note supprimée.",
+  "You can undo this for a few seconds.":"Vous pouvez annuler pendant quelques secondes.",
+  "Check the start time.":"Vérifiez l'heure de début.",
+  "A class has to end by midnight.":"Un cours doit finir avant minuit.",
+  "Add to the phone calendar":"Ajouter au calendrier du téléphone",
+  "It is a copy of the next {n} weeks: if a class changes later, the calendar does not. Add it again then, or after the {n} weeks.":"C'est une copie des {n} prochaines semaines : si un cours change ensuite, le calendrier ne change pas. Ajoutez-la de nouveau à ce moment-là, ou après les {n} semaines.",
+  "Open the file that is saved and the phone offers to add the classes. No player names go in it.":"Ouvrez le fichier enregistré et le téléphone propose d'ajouter les cours. Il ne contient aucun nom de joueur.",
+  "Save the file":"Enregistrer le fichier",
+  "No classes in the next {n} weeks.":"Aucun cours dans les {n} prochaines semaines.",
+  "Every class you give, with the days you stand in for someone and without the days you are away.":"Tous les cours que vous donnez, avec les jours où vous remplacez quelqu'un et sans ceux où vous êtes remplacé.",
+  "Cancelled sessions and closed days are left out.":"Les séances annulées et les jours de fermeture sont exclus.",
+  "Whose classes":"Cours de qui",
+  "All classes at {club}":"Tous les cours à {club}",
+  "To my phone":"Vers mon téléphone",
+  "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Enregistre les prochaines semaines de cours dans un fichier de calendrier, pour un entraîneur ou tout le club. Ouvrez-le sur le téléphone pour les ajouter au calendrier.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3095,7 +3153,6 @@ var I18N={
   "Delete everything?":"Tout supprimer ?",
   "Every club, coach, player, class and request is removed. This cannot be undone.":"Tous les clubs, entraîneurs, joueurs, cours et demandes sont supprimés. Action irréversible.",
   "Cleared.":"Effacé.",
-  "This cannot be undone.":"Action irréversible.",
   "Confirm":"Confirmer",
   "Class opened.":"Cours ouvert.",
   "Edit academy":"Modifier l'académie",
@@ -3280,7 +3337,7 @@ function t(key,vars){
   return out;
 }
 var RAMP=["#9FBF9B","#7FB292","#5DA489","#3E9588","#2A8590","#26739B","#2C5F9E","#414A92","#5A3C84","#7A386F","#96335A"];
-var DAY_START=8*60, DAY_END=22*60, ROW=22;
+var DAY_START=8*60, DAY_END=22*60, MIDNIGHT=24*60, ROW=22;   /* the hours the week shows: see fitDay */
 
 var DEFAULT_RULES={
   levelMin:0, levelMax:10, levelTolerance:1, classCapacity:4,
@@ -3320,12 +3377,24 @@ function coachMax(co){var r=rules();if(!co)return r.levelMax;var v=r.coachCertif
 function capOf(c){return c.capacity||rules().classCapacity;}
 /* Weekly hours of a club's courts or of a coach: [{day,from,to,courts}].
    None at all means all week. */
+/* hours written until 23:59 are hours until midnight */
+function hoursEnd(h){ return h.to==="23:59"?MIDNIGHT:toMin(h.to); }
+function hoursTo(h){ return h.to==="23:59"?"24:00":h.to; }
+/* The hours of the day worth offering at a club: 08–22, and further when it
+   has a class or a court earlier or later. */
+function dayRange(vid){
+  var a=8*60, b=22*60;
+  S.classes.forEach(function(c){ if(c.venueId===vid){ a=Math.min(a,toMin(c.start)); b=Math.max(b,endOf(c)); } });
+  ((byId(S.venues,vid)||{}).hours||[]).forEach(function(h){ a=Math.min(a,toMin(h.from)); b=Math.max(b,hoursEnd(h)); });
+  return [Math.floor(a/60)*60,Math.min(MIDNIGHT,Math.ceil(b/60)*60)];
+}
+function fitDay(){ var d=dayRange((venue()||{}).id); DAY_START=d[0]; DAY_END=d[1]; }
 function hoursAt(list,day,m){   /* how many courts (1 for a coach) at that minute */
-  return list.reduce(function(n,h){ return h.day===day&&toMin(h.from)<=m&&toMin(h.to)>m?Math.max(n,h.courts||1):n; },0);
+  return list.reduce(function(n,h){ return h.day===day&&toMin(h.from)<=m&&hoursEnd(h)>m?Math.max(n,h.courts||1):n; },0);
 }
 function hourEdges(list,day,s,dur){   /* the start, and every change inside */
   var out=[s];
-  list.forEach(function(h){ if(h.day===day) [toMin(h.from),toMin(h.to)].forEach(function(m){ if(m>s&&m<s+dur) out.push(m); }); });
+  list.forEach(function(h){ if(h.day===day) [toMin(h.from),hoursEnd(h)].forEach(function(m){ if(m>s&&m<s+dur) out.push(m); }); });
   return out;
 }
 /* The tightest moment of that time: courts the academy has, and how many of
@@ -3591,7 +3660,10 @@ function authToken(){
     return TOKEN;
   });
 }
-function api(path, payload, retried){
+/* what only reads need not wait for a delete still to be sent */
+var READS=["session","boot","data","version","player/history","coach/hours","month/summary","feedback"];
+function api(path, payload, retried, now){
+  if(LATER&&!now&&READS.indexOf(path)<0) return settle().then(function(){ return api(path,payload,retried); });
   if(!sdk) return Promise.reject(new Error("The Catalyst SDK is not loaded."));
   var opening=GATE.mode==="splash";
   if(opening) STEP="token:"+path;
@@ -3605,6 +3677,7 @@ function api(path, payload, retried){
     /* a request the network never answers would otherwise wait forever */
     var ctl=window.AbortController?new AbortController():null;
     if(ctl) opts.signal=ctl.signal;
+    if(now) opts.keepalive=true;   /* outlives the page */
     var killer=setTimeout(function(){ if(ctl) ctl.abort(); },LIMITS.fetch);
     /* reading is safe to repeat; a save is never sent twice */
     var send=function(){ return fetch(url,opts).catch(function(e){ if(isNetErr(e)) e.code="network"; throw e; }); };
@@ -3612,7 +3685,7 @@ function api(path, payload, retried){
       clearTimeout(killer);
       return res.text().then(function(txt){
         var body={}; try{ body=txt?JSON.parse(txt):{}; }catch(e){ body={error:txt.slice(0,200)}; }
-        if(res.status===401&&reused&&!retried){ TOKEN=null; return api(path,payload,true); }
+        if(res.status===401&&reused&&!retried){ TOKEN=null; return api(path,payload,true,now); }
         if(!res.ok){
           var e=new Error(body.message||body.error||("HTTP "+res.status));
           e.code=body.error; e.status=res.status; throw e;
@@ -3659,6 +3732,7 @@ function applyData(d){
     S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[]; S.trials=d.trials||[]; S.pauses=d.pauses||[];
     S.charges=d.charges||[];
     COACH_ID=d.coachId||null;
+    hideLater();
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
     if(d.academy.language && d.academy.language!==LANG){ setLang(d.academy.language); remember("bandeja.lang",LANG); }
     storage="on"; banner(null); render();
@@ -3707,6 +3781,61 @@ function put(coll,obj,base){
   });
 }
 
+/* ── deleting, with a way back ──
+   A delete leaves the screen at once but is sent only when UNDO_MS is up, so
+   undoing it brings back everything (seats, attendance, notes): it was never
+   gone. `hide` takes it off the screen, again after every reload; `send` does
+   the real thing. Any other write, signing out or leaving the page sends it
+   first. One at a time. */
+var LATER=null, UNDO_MS=8000;
+function shot(){
+  var o={}; Object.keys(S).forEach(function(k){ if(Array.isArray(S[k])) o[k]=S[k]; });
+  return {lists:o, seats:S.classes.map(function(c){return [c,c.playerIds];})};
+}
+function hideLater(){ if(LATER){ LATER.shot=shot(); LATER.hide(); } }
+function later(msg,hide,send){
+  settle();
+  var L=LATER={hide:hide,send:send,going:null}; hideLater(); render();
+  L.undo=function(){
+    if(LATER!==L||L.going) return;
+    clearTimeout(L.timer); LATER=null;
+    Object.keys(L.shot.lists).forEach(function(k){ S[k]=L.shot.lists[k]; });
+    L.shot.seats.forEach(function(x){ x[0].playerIds=x[1]; });
+    render(); toast(t("Put back."));
+  };
+  toast(msg,L.undo);
+  L.timer=setTimeout(settle,UNDO_MS);
+}
+/* send what is waiting, now; resolves when the server has answered */
+function settle(){
+  var L=LATER; if(!L) return Promise.resolve();
+  if(L.going) return L.going;
+  clearTimeout(L.timer);
+  if(toastUndoFn===L.undo){ toastUndoFn=null; document.getElementById("toastEl").style.display="none"; }
+  var over=function(){ if(LATER===L) LATER=null; };
+  L.going=(sdk?L.send():Promise.resolve()).then(over,function(e){
+    over();
+    var why=e&&e.status>=400&&e.status<500&&REFUSAL[e.code];
+    return loadAll().catch(function(){}).then(function(){ if(why) toast(t(why)); else failed("delete",e); });
+  });
+  return L.going;
+}
+/* already gone is as good as deleted */
+function erase(path,payload){ return api(path,payload,false,true).catch(function(e){ if(!e||e.status!==404) throw e; }); }
+function resync(){ return loadAll().catch(function(){}); }
+/* rows as [collection, row]: the last one goes after the others */
+function dropLater(msg,rows){
+  var send=function(x){ return isNew(x[1].id)?Promise.resolve():erase("delete",{collection:x[0],id:x[1].id}); };
+  later(msg,function(){
+    rows.forEach(function(x){
+      S[x[0]]=S[x[0]].filter(function(o){return o.id!==x[1].id;});
+      /* the server frees a player's seats; here it only has to look that way */
+      if(x[0]==="players") S.classes.forEach(function(c){ c.playerIds=(c.playerIds||[]).filter(function(i){return i!==x[1].id;}); });
+    });
+  },function(){ return Promise.all(rows.slice(0,-1).map(send)).then(function(){ return send(rows[rows.length-1]); }); });
+}
+window.addEventListener("pagehide",settle);
+document.addEventListener("visibilitychange",function(){ if(document.hidden) settle(); });
 function drop(coll,id){
   S[coll]=S[coll].filter(function(x){return x.id!==id;});
   render();
@@ -4100,7 +4229,7 @@ function toast(msg,undoFn){
   }
   el.style.display="block";
   clearTimeout(toastT);
-  toastT=setTimeout(function(){el.style.display="none";toastUndoFn=null;}, undoFn?6000:2600);
+  toastT=setTimeout(function(){el.style.display="none";toastUndoFn=null;}, undoFn?UNDO_MS:2600);
 }
 
 /* ─────────── modal ─────────── */
@@ -4249,7 +4378,7 @@ function hoursLines(){
   }).join(""):'<div class="tiny muted mb">'+(HRS.courts?t("No hours set: every court, all week. Add hours if the academy has them only at certain times."):t("No hours set: can teach at any time. Add hours if they only work at certain times."))+'</div>')+
     '<button type="button" class="btn sm" data-act="addHours">＋ '+t("Add hours")+'</button>';
 }
-function hoursRead(){ HRS.lines.forEach(function(l,i){ l.days=mchecked("hrs"+i); l.from=mval("hrsF"+i); l.to=mval("hrsT"+i); if(HRS.courts) l.courts=mnum("hrsC"+i); }); }
+function hoursRead(){ HRS.lines.forEach(function(l,i){ l.days=mchecked("hrs"+i); l.from=mval("hrsF"+i); l.to=mval("hrsT"+i); if(l.to==="00:00") l.to="23:59"; if(HRS.courts) l.courts=mnum("hrsC"+i); }); }
 function hoursDraw(){ document.getElementById("hrsBox").innerHTML=hoursLines(); }
 A.addHours=function(){ hoursRead(); var last=HRS.lines[HRS.lines.length-1]||{from:"18:00",to:"22:00"};
   HRS.lines.push({days:[],from:last.from,to:last.to,courts:last.courts||(HRS.courts?Math.max(1,mnum("vCourts")):undefined)}); hoursDraw(); };
@@ -4273,7 +4402,7 @@ function hoursValue(max){
 }
 function hoursText(list){
   var by=[], at={};
-  (list||[]).forEach(function(h){ var k=h.from+"–"+h.to+(h.courts?" · "+t("{n} court(s)",{n:h.courts}):"");
+  (list||[]).forEach(function(h){ var k=h.from+"–"+hoursTo(h)+(h.courts?" · "+t("{n} court(s)",{n:h.courts}):"");
     if(!at[k]) by.push(at[k]={k:k,d:[]}); at[k].d.push(DAYS[h.day]); });
   return by.map(function(x){return x.d.join(", ")+" "+x.k;}).join("  |  ");
 }
@@ -4306,8 +4435,8 @@ function venueForm(v){
 A.delVenue=function(id){
   var v=byId(S.venues,id),n=S.classes.filter(function(c){return c.venueId===id;}).length;
   confirmBox(t("Delete {name}?",{name:v.name}), n?t("Its {n} class(es) will be deleted too.",{n:n}):"",function(){
-    S.classes.filter(function(c){return c.venueId===id;}).forEach(function(c){drop("classes",c.id);});
-    drop("venues",id); if(UI.venueId===id)UI.venueId=(S.venues[0]||{}).id||null; closeModal();
+    closeModal();
+    dropLater(t("{name} deleted.",{name:v.name}),S.classes.filter(function(c){return c.venueId===id;}).map(function(c){return ["classes",c];}).concat([["venues",v]]));
   });
 };
 
@@ -4338,8 +4467,7 @@ A.delCoach=function(id){
   confirmBox(t("Delete {name}?",{name:c.name}), n?t("They teach {n} class(es), which will be deleted too.",{n:n}):"",function(){
     closeModal();
     /* the classes first: what the coach gave is put on record with their name */
-    Promise.all(S.classes.filter(function(k){return k.coachId===id;}).map(function(k){return drop("classes",k.id);}))
-      .then(function(){ drop("coaches",id); });
+    dropLater(t("{name} deleted.",{name:c.name}),S.classes.filter(function(k){return k.coachId===id;}).map(function(k){return ["classes",k];}).concat([["coaches",c]]));
   });
 };
 
@@ -4389,9 +4517,7 @@ function playerForm(p){
 A.delPlayer=function(id){
   var p=byId(S.players,id);
   confirmBox(t("Delete {name}?",{name:p.name}),t("They will be removed from every class."),function(){
-    /* the server frees their seats; here it only has to look that way */
-    S.classes.forEach(function(c){ c.playerIds=(c.playerIds||[]).filter(function(x){return x!==id;}); });
-    drop("players",id); closeModal();
+    closeModal(); dropLater(t("{name} deleted.",{name:p.name}),[["players",p]]);
   });
 };
 
@@ -4419,6 +4545,9 @@ function classForm(k){
     function(){
       var next={id:k.id,venueId:mval("kVenue"),coachId:mval("kCoach"),day:+mval("kDay"),start:mval("kStart"),
         duration:+mval("kDur"),level:mnum("kLevel"),capacity:mval("kCap")?mnum("kCap"):null,playerIds:k.playerIds||[]};
+      var was=byId(S.classes,k.id);
+      if(!/^\d\d:\d\d$/.test(next.start)){ toast(t("Check the start time.")); return; }
+      if(endOf(next)>MIDNIGHT&&!(was&&was.start===next.start&&was.duration===next.duration)){ toast(t("A class has to end by midnight.")); return; }
       var bad=canSchedule(next);
       var box=document.getElementById("kConflicts");
       if(bad.length && !box.dataset.forced){
@@ -4432,7 +4561,7 @@ function classForm(k){
 A.delClass=function(id){
   var k=byId(S.classes,id);
   confirmBox(t("Delete this class?"),t("{day} {time}, {n} player(s) will lose their seat.",{day:DAYF[k.day],time:k.start,n:(k.playerIds||[]).length}),function(){
-    drop("classes",id); closeModal();
+    closeModal(); dropLater(t("Class deleted."),[["classes",k]]);
   });
 };
 A.openClassDetail=function(id,el){ classDetail(id,el&&el.dataset&&el.dataset.date); };
@@ -4464,7 +4593,8 @@ function classDetail(id,date){
     (free>0?'<div class="mt"><button class="btn sm" data-act="addToClass" data-id="'+k.id+'">＋ '+t("Add a player")+'</button></div>':"")+
     '<div class="note info mt">'+t("Accepts levels {a}–{b}.",{a:fmtLvl(Math.max(r.levelMin,k.level-r.levelTolerance)),b:fmtLvl(Math.min(r.levelMax,k.level+r.levelTolerance))})+'</div>'+
     (MOVE&&MOVE.id===k.id ? movePanel(k)
-      : '<div class="mt"><button class="btn sm" data-act="moveClass" data-id="'+k.id+'">↔ '+t("Move to…")+'</button></div>');
+      : '<div class="row mt"><button class="btn sm" data-act="moveClass" data-id="'+k.id+'">↔ '+t("Move to…")+'</button>'+
+        '<button class="btn sm" data-act="calClass" data-id="'+k.id+'">'+t("Add to the phone calendar")+'</button></div>');
   DETAIL={id:k.id,date:date};
   openModal(t("Class"),body,
     '<button class="btn danger" data-act="delClass" data-id="'+k.id+'">'+t("Delete class")+'</button>'+
@@ -4487,15 +4617,15 @@ function houseTimes(k){
   return out.sort(function(a,b){return toMin(a)-toMin(b);});
 }
 function allTimes(k){
-  var out=[];
-  for(var m=DAY_START;m+k.duration<=DAY_END;m+=30) out.push(hhmm(m));
-  ((byId(S.venues,k.venueId)||{}).hours||[]).forEach(function(h){ if(out.indexOf(h.from)<0&&toMin(h.from)>=DAY_START) out.push(h.from); });
+  var out=[], d=dayRange(k.venueId);
+  for(var m=d[0];m+k.duration<=d[1];m+=30) out.push(hhmm(m));
+  ((byId(S.venues,k.venueId)||{}).hours||[]).forEach(function(h){ if(out.indexOf(h.from)<0) out.push(h.from); });
   return out.sort(function(a,b){return toMin(a)-toMin(b);});
 }
 function freeStarts(k,day,all){
   var out=[], times=all?allTimes(k):houseTimes(k);
   times.forEach(function(t){
-    if(toMin(t)+k.duration>DAY_END) return;
+    if(toMin(t)+k.duration>MIDNIGHT) return;
     if(day===k.day && t===k.start) return;
     var cand={id:k.id,venueId:k.venueId,coachId:k.coachId,day:day,start:t,
       duration:k.duration,level:k.level,capacity:k.capacity,playerIds:k.playerIds};
@@ -4611,7 +4741,7 @@ function requestForm(q){
       put("requests",q); closeModal();
     });
 }
-A.delRequest=function(id){ drop("requests",id); };
+A.delRequest=function(id){ var q=byId(S.requests,id); if(q) dropLater(t("{name} deleted.",{name:q.name}),[["requests",q]]); };
 
 /* place a player */
 var PP={name:"",level:null,venueId:null,sessions:1,days:["1","3"],from:"18:00",to:"21:00",results:null,booked:[],playerId:null};
@@ -4730,7 +4860,7 @@ A.feedback=function(){
       .catch(function(){ toast(t("Could not send that. Please try again.")); });
     });
 };
-A.signOut=function(){ signOut(); };
+A.signOut=function(){ settle().then(signOut); };
 A.wipe=function(){
   confirmBox(t("Delete everything?"),t("Every club, coach, player, class and request is removed. This cannot be undone."),function(){
     COLLS.forEach(function(c){ S[c].slice().forEach(function(x){ drop(c,x.id); }); });
@@ -4738,7 +4868,7 @@ A.wipe=function(){
   });
 };
 function confirmBox(title,msg,onYes){
-  openModal(title,(msg?'<div class="note warn">'+esc(msg)+'</div>':'<div class="muted">'+t("This cannot be undone.")+'</div>'),
+  openModal(title,(msg?'<div class="note warn">'+esc(msg)+'</div>':'<div class="muted">'+t("You can undo this for a few seconds.")+'</div>'),
     footCS(t("Confirm")),onYes);
 }
 
@@ -5153,6 +5283,8 @@ function guideChapters(){
        text:t("Tap a class to see its players, add or remove someone, or move it to another time. On a computer you can also drag it.")},
       {view:"calendar", target:'[data-act="toggleFilters"]', title:t("Filters"),
        text:t("Show only a level range, one coach, one length, or only classes with free seats.")},
+      {view:"calendar", target:'[data-act="calAll"]', title:t("To my phone"),
+       text:t("Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.")},
       {view:"calendar", target:'[data-act="newClass"]', write:true, title:t("New class"),
        text:t("Club, coach, day, time, length and level. If something does not fit, Bandeja tells you before saving.")}]},
     {key:"sessions", title:t("Attendance and make-ups"), desc:t("Who came, cancelled sessions and the classes owed."), stops:[
@@ -5328,7 +5460,7 @@ function render(){
     pick.innerHTML=MY_ACADEMIES.map(function(a){ var on=String(a.id)===IN_ACADEMY;
       return '<option value="'+esc(a.id)+'"'+(on?' selected':'')+'>'+esc(on?S.academy.name||a.name:a.name)+'</option>'; }).join("");
     /* a fresh start: nothing of the other academy stays in the page */
-    pick.onchange=function(){ openedAcademy(pick.value); location.reload(); };
+    pick.onchange=function(){ settle().then(function(){ openedAcademy(pick.value); location.reload(); }); };
   }
   document.getElementById("byline").textContent=t("by YLP Solutions");
   var so=document.getElementById("signOutBtn"); so.setAttribute("aria-label",t("Sign out")); so.title=t("Sign out");
@@ -5396,6 +5528,7 @@ function viewCalendar(){
       '<button class="btn sm" data-act="toggleFilters">'+t("Filters")+(filtersOn()?" · "+t("on"):"")+'</button>'+
       (filtersOn()?'<button class="btn sm icon" data-act="clearFilters">'+t("clear")+'</button>':"")+
       '<div class="grow"></div>'+
+      '<button class="btn sm" data-act="calAll">'+t("To my phone")+'</button>'+
       '<button class="btn sm primary" data-act="newClass">＋ '+t("New class")+'</button>'+
     '</div>'+
     (UI.showFilters?filterPanel():"")+
@@ -5451,11 +5584,12 @@ function noCourt(day){
   var hrs=((venue()||{}).hours||[]), out=[], at=DAY_START;
   if(!hrs.length) return out;
   hrs.filter(function(h){return h.day===day;}).sort(function(a,b){return toMin(a.from)-toMin(b.from);}).forEach(function(h){
-    if(toMin(h.from)>at) out.push([at,Math.min(DAY_END,toMin(h.from))]); at=Math.max(at,toMin(h.to)); });
+    if(toMin(h.from)>at) out.push([at,Math.min(DAY_END,toMin(h.from))]); at=Math.max(at,hoursEnd(h)); });
   if(at<DAY_END) out.push([at,DAY_END]);
   return out;
 }
 function weekGrid(cls){
+  fitDay();
   var rows=(DAY_END-DAY_START)/30;
   var ws=weekStart(UI.week);
   var head='<div class="calhead"><div></div>'+DAYS.map(function(d,i){
@@ -5472,7 +5606,7 @@ function weekGrid(cls){
     noCourt(d).forEach(function(x){ col+='<div class="nocourt" style="top:'+((x[0]-DAY_START)/30*ROW)+'px;height:'+((x[1]-x[0])/30*ROW)+'px"></div>'; });
     for(var i2=0;i2<rows;i2++) col+='<div class="hline'+(i2%2?" half":"")+'" style="top:'+(i2*ROW)+'px"></div>';
     items.forEach(function(c){
-      var top=((toMin(c.start)-DAY_START)/30)*ROW, h=(c.duration/30)*ROW;
+      var top=((toMin(c.start)-DAY_START)/30)*ROW, h=((Math.min(endOf(c),MIDNIGHT)-toMin(c.start))/30)*ROW;
       var w=100/c._lanes;
       var date=dAdd(ws,d), shut=closureOf(c,date);
       col+='<button class="ev'+(c._lanes>1?' narrow':'')+(shut?' closed':'')+'" data-act="openClassDetail" data-id="'+c.id+'" data-date="'+date+'" style="top:'+(top+1)+'px;height:'+(h-3)+'px;left:calc('+(c._lane*w)+'% + 2px);width:calc('+w+'% - 4px);background:'+lvlColor(c.level)+'">'+
@@ -5493,7 +5627,7 @@ function dayList(cls){
     var dname=esc(fmtDate(sel,{weekday:"long",day:"numeric",month:"long"})), all=(venue()||{}).hours||[], hrs=all.filter(function(h){return h.day===UI.day;});
     return strip+'<div class="empty">'+(!all.length?t("No classes on {day}. Courts are free all day.",{day:dname}):
       !hrs.length?t("No classes on {day}. The academy has no court that day.",{day:dname}):
-      t("No classes on {day}. Courts from {hours}.",{day:dname,hours:hrs.map(function(h){return h.from+"–"+h.to;}).join(", ")}))+'</div>';
+      t("No classes on {day}. Courts from {hours}.",{day:dname,hours:hrs.map(function(h){return h.from+"–"+hoursTo(h);}).join(", ")}))+'</div>';
   }
   return strip+items.map(function(c){
     var shut=closureOf(c,sel);
@@ -6371,7 +6505,7 @@ function bookTrial(classId,date){
 A.delTrial=function(id){
   var x=byId(S.trials,id), p=x&&byId(S.players,x.playerId); if(!x) return;
   confirmBox(t("Remove this trial class?"),t("{name} loses the seat that day. Their details stay in Players.",{name:p?p.name:"—"}),function(){
-    closeModal(); act("trial/delete",{id:id}).then(function(){ toast(t("Removed.")); }).catch(function(){});
+    closeModal(); later(t("Trial class removed."),function(){ S.trials=S.trials.filter(function(y){return y.id!==id;}); },function(){ return erase("trial/delete",{id:id}).then(resync); });
   });
 };
 /* joining: the class they tried, or any other */
@@ -6678,20 +6812,91 @@ A.unwaiveCharge=function(id){ closeModal(); act("charge/status",{id:id,status:"d
 A.delCharge=function(id){
   var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
   confirmBox(t("Delete this charge?"),t("{name}, {amount}. A monthly fee deleted by mistake comes back with “Create the fees”.",{name:chargeName(c),amount:money(c.amount)}),function(){
-    closeModal(); act("charge/delete",{id:id}).then(function(){ toast(t("Removed.")); }).catch(function(){});
+    closeModal(); later(t("Charge deleted."),function(){ S.charges=S.charges.filter(function(x){return x.id!==id;}); },function(){ return erase("charge/delete",{id:id}).then(resync); });
   });
 };
 /* the month as a spreadsheet: ";" and a decimal comma open cleanly in a
    Portuguese, Spanish or French Excel; English gets "," and a point */
 function csvNum(v){ var s=(+v).toFixed(2); return LANG==="en"?s:s.replace(".",","); }
+/* ─────────── phone calendar ───────────
+   A calendar file (.ics) of the next CAL_WEEKS weeks, opened by the phone's
+   own calendar. It is a copy: it does not follow later changes, so it ends
+   rather than repeating for ever. Times carry no zone, so 18:00 stays 18:00.
+   No player names go in. */
+var CAL_WEEKS=12;
+/* one entry per class, repeating weekly without the days it does not run; for
+   one coach, also each day they stand in for somebody */
+function calEntries(classes,coachId){
+  var t0=today(), out=[];
+  classes.forEach(function(k){
+    var days=[], away=[], own=!k.cover&&(!coachId||k.coachId===coachId);
+    for(var i=0,d=nextDate(k);i<CAL_WEEKS;i++,d=dAdd(d,7)){
+      var on=runsFor(k,d)&&!closureOf(k,d)&&(!coachId||(teacherOn(k,d)||{}).id===coachId);
+      (on?days:away).push(d);
+    }
+    if(!days.length) return;
+    if(!own){ days.forEach(function(d){ out.push({k:k,id:k.id+"-"+d,from:d,to:d,skip:[],cover:true}); }); return; }
+    var a=days[0], b=days[days.length-1];
+    out.push({k:k,id:k.id,from:a,to:b,skip:away.filter(function(d){return d>a&&d<b;})});
+  });
+  return out;
+}
+function calFile(entries){
+  var tx=function(v){ return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/([;,])/g,"\\$1").replace(/\r?\n/g,"\\n"); };
+  /* lines of at most 75 bytes; the rest goes on a line starting with a space */
+  var fold=function(l){ var out="", n=0; Array.from(l).forEach(function(c){ var w=new Blob([c]).size; if(n+w>73){ out+="\r\n "; n=1; } out+=c; n+=w; }); return out; };
+  var at=function(d,m){ if(m>=MIDNIGHT){ d=dAdd(d,1); m-=MIDNIGHT; } return d.replace(/-/g,"")+"T"+hhmm(m).replace(":","")+"00"; };
+  var now=new Date().toISOString().replace(/[-:]|\.\d+/g,""), seq=Math.floor(Date.now()/60000);
+  var l=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//YLP Solutions//Bandeja//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:"+tx(S.academy.name||"Bandeja")];
+  entries.forEach(function(e){
+    var k=e.k, s=toMin(k.start), v=byId(S.venues,k.venueId), co=e.cover?teacherOn(k,e.from):byId(S.coaches,k.coachId);
+    l.push("BEGIN:VEVENT","UID:"+e.id+"@bandeja","DTSTAMP:"+now,"SEQUENCE:"+seq,"DTSTART:"+at(e.from,s),"DTEND:"+at(e.from,s+k.duration));
+    if(e.to>e.from) l.push("RRULE:FREQ=WEEKLY;UNTIL="+at(e.to,s));
+    e.skip.forEach(function(d){ l.push("EXDATE:"+at(d,s)); });
+    l.push("SUMMARY:"+tx(t("Class")+" · "+t("Level")+" "+fmtLvl(k.level)+(e.cover?" · "+t("Substitute"):"")));
+    if(v) l.push("LOCATION:"+tx(v.name));
+    if(co) l.push("DESCRIPTION:"+tx(t("Coach")+": "+co.name));
+    l.push("END:VEVENT");
+  });
+  return l.concat("END:VCALENDAR").map(fold).join("\r\n")+"\r\n";
+}
+function calDialog(note,body,pick){
+  DETAIL=null;
+  openModal(t("Add to the phone calendar"),
+    '<p style="margin:0 0 12px">'+note+'</p>'+body+
+    '<div class="note info mt">'+t("It is a copy of the next {n} weeks: if a class changes later, the calendar does not. Add it again then, or after the {n} weeks.",{n:CAL_WEEKS})+'</div>'+
+    '<div class="tiny muted mt">'+t("Open the file that is saved and the phone offers to add the classes. No player names go in it.")+'</div>',
+    footCS(t("Save the file")),
+    function(){
+      var list=pick();
+      if(!list.length){ toast(t("No classes in the next {n} weeks.",{n:CAL_WEEKS})); return; }
+      saveFile("bandeja-"+t("Calendar").toLowerCase()+".ics","text/calendar;charset=utf-8",calFile(list)); closeModal();
+    });
+}
+A.calClass=function(id){
+  var k=byId(S.classes,id); if(!k) return;
+  calDialog('<b>'+esc(DAYF[k.day]+' '+k.start+'–'+hhmm(endOf(k)))+'</b> · '+esc((byId(S.venues,k.venueId)||{}).name||"—"),"",
+    function(){ return calEntries([k],k.cover?COACH_ID:null); });
+};
+A.calAll=function(){
+  if(COACH_MODE) return calDialog(t("Every class you give, with the days you stand in for someone and without the days you are away."),"",
+    function(){ return calEntries(S.classes,COACH_ID); });
+  var v=venue();
+  calDialog(t("Cancelled sessions and closed days are left out."),
+    fSel("calWho",t("Whose classes"),UI.filters.coachId||"",[{v:"",t:t("All classes at {club}",{club:v.name})}].concat(S.coaches.map(function(c){return {v:c.id,t:c.name};}))),
+    function(){ var w=mval("calWho"); return calEntries(w?S.classes:S.classes.filter(function(k){return k.venueId===v.id;}),w||null); });
+};
 function saveCsv(name,rows){
   var sep=LANG==="en"?",":";";
   /* names are typed by people: one starting like a formula stays text in Excel */
   var cell=function(v){ v=String(v==null?"":v); if(/^[=+@]|^-(?!\d)/.test(v)) v="'"+v; return /[";,\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
   var csv="﻿"+rows.map(function(r){return r.map(cell).join(sep);}).join("\r\n");
+  saveFile(name+".csv","text/csv;charset=utf-8",csv);
+}
+function saveFile(name,type,text){
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  a.download=name+".csv"; document.body.appendChild(a); a.click();
+  a.href=URL.createObjectURL(new Blob([text],{type:type}));
+  a.download=name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
 A.exportCharges=function(){
@@ -6889,7 +7094,7 @@ function renderPlayerCard(){
   var p=byId(S.players,CARD.id); if(!p) return;
   var d=CARD.data, mine=S.classes.filter(function(k){return (k.playerIds||[]).indexOf(p.id)>=0;});
   var count={present:0,absent:0,excused:0}; d.attendance.forEach(function(a){ if(count[a.status]!=null) count[a.status]++; });
-  var marked=d.attendance.length, levels=d.notes.filter(function(n){return n.kind==="level";}), notes=d.notes.filter(function(n){return n.kind==="note";});
+  var marked=d.attendance.length, levels=d.notes.filter(function(n){return n.kind==="level";}), notes=d.notes.filter(function(n){return n.kind==="note"&&!(LATER&&LATER.gone&&LATER.gone[n.id]);});
   var h='<div class="row" style="gap:12px;align-items:center">'+lvlTag(p.level,40)+'<div class="grow">'+
       (p.minor?'<span class="chip" style="font-size:11px">&lt;18</span> ':'')+
       '<span class="small muted">'+(mine.length?t("{n} class(es) a week",{n:mine.length}):t("Not in a class"))+'</span>'+
@@ -6980,8 +7185,13 @@ A.addNote=function(pid){
     .catch(function(e){ toast(REFUSAL[e&&e.code]?t(REFUSAL[e.code]):t("Not saved.")); });
 };
 A.delNote=function(id){
-  api("note/delete",{id:id}).then(function(){ toast(t("Removed.")); return reloadCard(); })
-    .catch(function(e){ toast(REFUSAL[e&&e.code]?t(REFUSAL[e.code]):t("Not saved.")); });
+  /* the card is not part of S: what it hides it puts back itself */
+  later(t("Note deleted."),function(){ (LATER.gone=LATER.gone||{})[id]=1; },function(){ return erase("note/delete",{id:id}).then(function(){
+    /* no reload: somebody may be writing the next note */
+    if(CARD&&CARD.data) CARD.data.notes=CARD.data.notes.filter(function(n){return n.id!==id;});
+  }); });
+  var undo=LATER.undo; toastUndoFn=LATER.undo=function(){ undo(); renderPlayerCard(); };
+  renderPlayerCard();
 };
 
 /* ─────────── messages ───────────

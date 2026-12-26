@@ -275,6 +275,11 @@ PDF downloadable from there (`client/guia/`).
   next to the month before, to print or export. New table `SeatHistory` and
   column `ClassHistory.Capacity` (Development only); the function needs both.
   Seats, joined and left are known only from the first day the function runs.
+- **Small improvements (December 2026).** Undo for a deleted club, coach,
+  player, class, request, charge, note or trial; the week stretches beyond
+  08–22 when needed, up to midnight; "To my phone" saves a calendar file.
+  Planner only: no change to the function or the database. The calendar file
+  has not been opened on a real phone.
 
 ## Still outstanding
 

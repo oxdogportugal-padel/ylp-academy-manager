@@ -172,7 +172,7 @@ const shown=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s); return !!
   await p.locator('#tabs [data-id="manage"]').click(); await p.locator('.sub [data-id="guide"]').click(); await sleep(200);
   const vch=await p.locator('.gch b').allInnerTexts();
   ok('a viewer gets no Place or Waiting list chapters', !vch.some(x=>/Colocar|Lista de espera/.test(x)) && vch.length===6, vch);
-  ok('and the calendar chapter skips "New class"', /3 passos/.test(await p.locator('.gch',{hasText:'Calendário'}).innerText()));
+  ok('and the calendar chapter skips "New class"', /4 passos/.test(await p.locator('.gch',{hasText:'Calendário'}).innerText()));
   await p.context().close();
 
   p=await page('');

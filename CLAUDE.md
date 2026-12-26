@@ -112,6 +112,13 @@ that chains saves must stop there, never report success.
 **Names are not identities.** Two players can share one. Use `whoIs()` before
 matching a name to a player, and `Requests.PlayerId` once it is known.
 
+**A delete waits a few seconds.** Deleting something the user might want back
+goes through `later()` (or `dropLater` for rows of `S`): it leaves the screen
+at once and is sent after `UNDO_MS`, so undo loses nothing. Any other write
+sends it first (`settle` in `api`); a new path that only reads goes in `READS`.
+Whatever replaces lists in `S` must call `hideLater()`, as `applyData` does.
+`tests/browser/small.js`.
+
 **Every change is audited.** `save`, `delete`, `academy` and every `admin/*`
 write call `audit()`, which writes `AuditLog` and never blocks the change if
 the log write fails. A new write path gets an `audit()` call too. `audit()`
@@ -225,7 +232,8 @@ the Catalyst console or through its MCP tools; there is no setup script.
 - **Hours are weekly lines, and none means all week.** A club's court hours
   (`CourtAllocations`) and a coach's working hours (`CoachHours`) reach the
   planner as `hours: [{day, from, to, courts}]`. `courtRoom` and `coachWorks`
-  answer for the whole length of a class, at its tightest moment; every
+  answer for the whole length of a class, at its tightest moment (hours until
+  23:59 mean midnight: `hoursEnd`; the week on screen fits itself, `dayRange`); every
   suggestion goes through them. A class already in the week is never moved or
   refused because hours changed: `hoursProblem` flags it on Home and in the
   class list. Viewers are not sent coaches' hours.
@@ -270,6 +278,9 @@ the Catalyst console or through its MCP tools; there is no setup script.
   usual reason a scheduler proposes impossible classes.
 - **Coach certification caps the level they may teach** — the mapping is in
   settings, not hardcoded.
+- **The phone calendar is a file, not a feed** (`calEntries`, `calFile`): the
+  next `CAL_WEEKS` weeks as .ics, made in the planner, times without a zone, no
+  player names. It does not follow later changes, and the dialog says so.
 - **Partial placement is a real state.** Someone who wants two sessions a week
   and gets one is placed once and still waiting once. Never silently drop the
   remainder; that outstanding half is what drives the waiting-list alerts.

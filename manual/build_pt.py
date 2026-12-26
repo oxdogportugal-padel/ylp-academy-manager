@@ -151,7 +151,8 @@ def build():
                   "Tocar numa aula mostra quem lá está. <b>Mudar para…</b> só oferece horas que já funcionam: "
                   "campo livre e treinador disponível.", 0.42, 360))
     f.append(P("No computador pode também arrastar uma aula no calendário; se a nova hora não serve, ela volta "
-               "ao lugar e diz porquê. Depois de mudar, aparece <b>Anular</b> durante uns segundos."))
+               "ao lugar e diz porquê. Depois de mudar, aparece <b>Anular</b> durante uns segundos. O mesmo acontece quando apaga um clube, um treinador, um "
+               "jogador, uma aula, um pedido, uma cobrança ou uma nota."))
     f.append(figure("filters", "<b>Filtros</b> mostram só o que procura: um intervalo de níveis, um treinador, "
                                "uma duração, ou só aulas com lugares.", 1.0, 300))
 
@@ -316,6 +317,8 @@ def build():
     f.append(figure("court-hours", "O Bandeja deixa de sugerir aulas fora dessas horas e o calendário mostra-as às "
                                    "riscas. As aulas que já existem não mudam: as que ficarem de fora aparecem no "
                                    "<b>Início</b>, para decidir o que fazer.", 0.58, 290))
+    f.append(P("O calendário mostra das 08:00 às 22:00 e estica sozinho quando o clube tem uma aula ou um campo mais "
+               "cedo ou mais tarde. Para um campo aberto até à meia-noite, ponha 00:00 no fim."))
 
     # ---------- 15. telemóvel ----------
     f.append(P("15. No telemóvel", "h1"))
@@ -323,6 +326,8 @@ def build():
     f.append(pair("mobile", "mobile-waitlist",
                   "À esquerda, o dia: toque num dia em cima, numa aula para ver quem lá está. À direita, a lista "
                   "de espera, com cada pedido num cartão.", 0.4, 255))
+    f.append(P("<b>Para o telemóvel</b>, no Calendário, guarda as próximas 12 semanas de aulas num ficheiro. Abra-o e o "
+               "telemóvel propõe pô-las no seu calendário. É uma cópia: se uma aula mudar, volte a adicioná-la."))
 
     # ---------- 16. o que gostaríamos de saber ----------
     f.append(P("16. O que gostaríamos de saber", "h1"))

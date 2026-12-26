@@ -80,10 +80,14 @@ const SEED=`window.__API.mode.today='2026-12-09';
   ok('a note is saved for the player', await db(p,()=>window.__API.db.notes.some(n=>n.playerId==='10'&&n.body==='Sore shoulder, go easy')));
   ok('…and appears at the top', /Sore shoulder, go easy[\s\S]*Backhand volley/.test(await p.locator('#modalBody').innerText()));
   await p.screenshot({path:`${OUT}/history-card.png`});
-  p.once('dialog',d=>d.accept());
-  await p.locator('.pnote',{hasText:'Backhand volley'}).locator('[data-act="delNote"]').click(); await sleep(300);
-  if(await p.locator('[data-act="confirmYes"]').count()) { await p.locator('[data-act="confirmYes"]').click(); await sleep(400); }
-  await sleep(300);
+  const delNote=async()=>{ await p.locator('.pnote',{hasText:'Backhand volley'}).locator('[data-act="delNote"]').click(); await sleep(300); };
+  await delNote();
+  ok('a deleted note leaves the card, with a way back', await p.locator('.pnote',{hasText:'Backhand volley'}).count()===0);
+  await p.locator('.toast .tundo').click(); await sleep(200);
+  ok('undo brings it back', await p.locator('.pnote',{hasText:'Backhand volley'}).count()===1&&await db(p,()=>window.__API.db.notes.some(n=>n.id==='72')));
+  await delNote(); await p.fill('#noteText','half a sentence');
+  await p.evaluate(()=>dispatchEvent(new Event('pagehide'))); await sleep(400);   /* the wait for an undo is over */
+  ok('what is being written meanwhile stays', await p.inputValue('#noteText')==='half a sentence');
   ok('deleting a note removes it', await db(p,()=>!window.__API.db.notes.some(n=>n.id==='72')));
 
   /* the reminder from the card: one overdue fee, sent to her phone */

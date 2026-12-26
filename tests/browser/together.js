@@ -133,7 +133,8 @@ const place=async(p,name)=>{ await tab(p,'place'); await p.fill('#ppName',name);
   await p.evaluate(()=>{window.__API.mode.failSave=false; window.__API.calls.length=0;});
   await closeDlg(p);
   await p.locator('[data-act="delPlayer"][data-id="10"]').first().click(); await sleep(200);
-  await p.locator('[data-act="saveModal"]').click(); await sleep(500);
+  await p.locator('[data-act="saveModal"]').click(); await sleep(200);
+  await p.evaluate(()=>dispatchEvent(new Event('pagehide'))); await sleep(400);   /* the wait for an undo is over */
   ok('deleting a player frees the seat with one request', await roster(p)===''&&await p.evaluate(()=>window.__API.calls.filter(c=>c==='save').length)===0);
   await p.context().close();
 
