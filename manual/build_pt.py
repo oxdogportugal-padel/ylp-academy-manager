@@ -9,13 +9,12 @@ import os
 import build as B
 from reportlab.lib.units import mm
 from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
-                                PageBreak, KeepTogether, Table, TableStyle,
-                                NextPageTemplate)
+                                PageBreak, NextPageTemplate)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B.SHOTS = os.path.join(HERE, "shots-pt")          # shot() reads this
 OUT = os.path.join(HERE, "Bandeja-Guia.pdf")
-S, shot, figure, note, steps = B.S, B.shot, B.figure, B.note, B.steps
+S, shot, figure, note, steps, pair = B.S, B.shot, B.figure, B.note, B.steps, B.pair
 P = lambda text, style="body": Paragraph(text, S[style])
 
 
@@ -52,12 +51,6 @@ def header_footer(canvas, doc):
     canvas.setFont("Helvetica", 9)
     canvas.drawCentredString(B.PAGE_W / 2, B.MARGIN - 9 * mm, str(doc.page))
     canvas.restoreState()
-
-
-def pair(a, b, caption, frac=0.42, max_h=380):
-    t = Table([[shot(a, frac, max_h), shot(b, frac, max_h)]], colWidths=[B.CONTENT_W / 2] * 2)
-    t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    return KeepTogether([t, P(caption, "caption")])
 
 
 def build():

@@ -3,6 +3,7 @@
 
 Screenshots come from the live client: run `node manual/shots.js` first, which
 writes manual/shots/*.png from the app against the fake API (invented names).
+This is the English text; build_pt.py has the Portuguese one, chapter by chapter.
 """
 
 from reportlab.lib.pagesizes import A4
@@ -156,6 +157,18 @@ def header_footer(canvas, doc):
     canvas.restoreState()
 
 
+def P(text, style="body"):
+    return Paragraph(text, S[style])
+
+
+def pair(a, b, caption, frac=0.42, max_h=380):
+    """Two screens side by side under one caption."""
+    t = Table([[shot(a, frac, max_h), shot(b, frac, max_h)]], colWidths=[CONTENT_W / 2] * 2)
+    t.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    return KeepTogether([t, P(caption, "caption")])
+
+
+# The text follows build_pt.py chapter by chapter: change both together.
 def build():
     doc = BaseDocTemplate(OUT, pagesize=A4,
                           leftMargin=MARGIN, rightMargin=MARGIN,
@@ -166,213 +179,282 @@ def build():
     cover_frame = Frame(MARGIN, MARGIN, CONTENT_W, PAGE_H - MARGIN - 128 * mm, id="cover")
     doc.addPageTemplates([PageTemplate(id="cover", frames=[cover_frame], onPage=cover),
                           PageTemplate(id="main", frames=[frame], onPage=header_footer)])
-
     f = []
 
     # ---------- cover ----------
     f.append(NextPageTemplate("main"))
-    f.append(Paragraph("Getting started", S["title"]))
-    f.append(Paragraph("A short guide to planning your academy's classes", S["sub"]))
-    f.append(Paragraph(
-        "Bandeja exists to answer one question quickly: <b>where does this player fit?</b> "
-        "It keeps your clubs, coaches, players and weekly classes in one place, and when somebody "
-        "asks for lessons it tells you which classes suit them and why.", S["body"]))
-    f.append(Paragraph(
-        "Every picture here is a real screen from Bandeja, with invented names. It takes about ten "
-        "minutes to read, and you can set your academy up in about the same.", S["body"]))
+    f.append(P("Getting started", "title"))
+    f.append(P("A short guide to planning your academy's classes", "sub"))
+    f.append(P("Bandeja exists to answer one question quickly: <b>where does this player fit?</b> It keeps your "
+               "clubs, coaches, players and weekly classes in one place and, when somebody asks for lessons, tells "
+               "you which classes suit them and why."))
+    f.append(P("Every picture here is a real screen from Bandeja, with invented names. It takes about fifteen "
+               "minutes to read, and you can set your academy up in about the same."))
     f.append(PageBreak())
 
-    # ---------- getting in ----------
-    f.append(Paragraph("1. Getting in", S["h1"]))
-    f.append(Paragraph(
-        "You will receive an email invitation. It contains a link that lets you set your own "
-        "password; after that you sign in with your email and that password.", S["body"]))
-    f.extend(steps([
-        "Open the invitation email and follow its link.",
-        "Choose a password. Nobody else sees it, including us.",
-        "Sign in. Your academy opens straight away.",
-    ]))
+    # ---------- 1. getting in ----------
+    f.append(P("1. Getting in", "h1"))
+    f.append(P("You receive an invitation by email. It has a link for choosing your own password; from then on you "
+               "sign in with your email and that password."))
+    f.extend(steps(["Open the invitation email and follow its link.",
+                    "Choose a password. Nobody else sees it, including us.",
+                    "Sign in. Your academy opens straight away."]))
     f.append(figure("signin", "The sign-in page. Until you sign in, this is all there is to see: no part of the "
-                              "planner shows before Bandeja knows who you are.", 0.86, 330))
-    f.append(note("One sign-in, and your academy is chosen by it",
-                  "Everyone uses the same web address and the same sign-in page. What opens is decided "
-                  "by who you are, so you cannot land in another academy's schedule by accident, and "
-                  "nobody can land in yours."))
-    f.append(Paragraph("Your language", S["h2"]))
-    f.append(Paragraph(
-        "Bandeja speaks Portuguese, Spanish, French and English. Your academy's language is set "
-        "when we create it, and everyone in the academy sees Bandeja in it. Before you sign in, "
-        "the page follows your browser, and the links at the bottom switch it. To change your "
-        "academy's language, just ask us.", S["body"]))
-    f.append(Paragraph("The first time: a short tour", S["h2"]))
-    f.append(Paragraph(
-        "The first time you sign in, Bandeja walks you through its four screens in six short steps. "
-        "Each step brings up the screen it describes. Skip it whenever you like; it will not come "
-        "back on its own, but <b>Manage &gt; Academy &gt; Show the tour again</b> replays it.", S["body"]))
-    f.append(figure("tour-step", "A step of the tour. The highlighted tab is the screen being described.", 1.0, 330))
-    f.append(Paragraph("Who should have an account", S["h2"]))
-    f.append(Paragraph(
-        "Anyone who needs to see or change the schedule. Usually that is whoever organises the "
-        "timetable, plus the coaches. Your plan includes a set number of people. Ask us when you "
-        "need another and we will send them an invitation.", S["body"]))
-    # ---------- reading the calendar ----------
-    f.append(PageBreak())
-    f.append(Paragraph("2. Reading the calendar", S["h1"]))
-    f.append(Paragraph(
-        "The calendar is the main screen. One week, your opening hours down the side, one column "
-        "per day.", S["body"]))
-    f.append(figure("calendar", "Your week at a glance. Colour is the class level, height is how long it runs, "
-                                "and the dots are the seats.", 1.0, 400))
-    f.append(Paragraph(
-        "<b>Colour is the level.</b> Greens are beginners, blues the middle, purples and reds the "
-        "strongest players. You can see at a glance whether your week is balanced or crowded at "
-        "one level.", S["body"]))
-    f.append(Paragraph(
-        "<b>Height is the duration.</b> A 90 minute class is taller than a 60 minute one, so the "
-        "shape of the week is the shape of your court time.", S["body"]))
-    f.append(Paragraph(
-        "<b>The dots are the seats.</b> Filled dots are players, hollow dots are places still free. "
-        "Two cards side by side are two classes running at the same time on different courts.", S["body"]))
-    f.append(Paragraph(
-        "The three figures at the top right are worth a daily glance: the most courts you use at "
-        "any one moment against what you have, how many seats are unsold, and how many new classes "
-        "could be opened from your waiting list.", S["body"]))
-    f.append(figure("class-detail", "Clicking a class shows who is in it. You can add or remove players here, "
-                                    "and the note at the bottom tells you which levels this class accepts.", 0.62, 400))
-    f.append(Paragraph("Moving a class", S["h2"]))
-    f.append(Paragraph(
-        "<b>Move to…</b> in a class offers only the times that already work: a free court and the "
-        "coach free, with the same length and level. On a computer you can also drag a class on the "
-        "calendar; if the new time does not work it slides back and says why. Either way, "
-        "<b>Undo</b> appears for a few seconds afterwards.", S["body"]))
-    f.append(figure("move", "Move to… counts the free times per day, then lists them.", 0.62, 420))
-    f.append(Paragraph("Narrowing the view", S["h1"]))
-    f.append(Paragraph(
-        "With a full timetable it helps to see less. <b>Filters</b> hides everything except what "
-        "you are looking for: a level range, one coach, a class length, or only classes that still "
-        "have a free seat.", S["body"]))
-    f.append(figure("filters", "Filters narrow the calendar. \"Only classes with seats\" is the one you will "
-                               "use most when somebody is waiting for a place.", 1.0, 430))
-    f.append(Paragraph(
-        "If your academy runs at more than one club, the buttons above the filters switch between "
-        "them. Each club has its own courts and its own week.", S["body"]))
-    # ---------- setting up ----------
-    f.append(Paragraph("3. Setting your academy up", S["h1"]))
-    f.append(Paragraph(
-        "Everything lives under <b>Manage</b>. Do it in this order, because each step uses the one "
-        "before it. A new academy opens on a checklist that does exactly this, one step at a time.", S["body"]))
-    f.append(figure("checklist", "The setup checklist. Each step unlocks once the one it depends on is done.", 1.0, 240))
-    f.extend(steps([
-        "<b>Clubs.</b> Where you teach, and how many courts you actually have for lessons there. "
-        "If you rent three courts at a venue with eight, put three.",
-        "<b>Coaches.</b> Their name and certification level, and which clubs they work at. "
-        "The certification caps the level they are offered for.",
-        "<b>Players.</b> Name and playing level. Contact details and notes are optional. "
-        "<b>Paste a list</b> takes a whole roster at once, one player per line, the level after a comma.",
-        "<b>Classes.</b> The weekly slots themselves.",
-    ]))
-    f.append(figure("manage-players", "Players are sorted by level, so you can see the shape of your academy "
-                                      "at a glance. The number beside each one is how many classes they attend.", 1.0, 300))
-    f.append(note("Levels are the one thing worth getting right",
-                  "Every recommendation Bandeja makes rests on them. Before you enter your "
-                  "players, it is worth one session agreeing as a team what each level means, so "
-                  "two coaches grade the same player the same way. Half levels are allowed."))
-    # ---------- classes ----------
-    f.append(Paragraph("4. Creating a class", S["h1"]))
-    f.append(Paragraph(
-        "A class is a weekly slot: a club, a coach, a day and time, a length, and the level it is "
-        "aimed at. Seats default to your academy setting, and you can override it for one class.",
-        S["body"]))
-    f.append(figure("new-class", "Creating a class. If something does not work Bandeja says so before saving.", 0.62, 420))
-    f.append(Paragraph("When it refuses", S["h2"]))
-    f.append(Paragraph(
-        "Bandeja checks the obvious conflicts and tells you all of them at once rather than one "
-        "at a time: every court already busy, the coach teaching elsewhere, or the coach not "
-        "certified for that level. You can still save anyway, because sometimes you know something "
-        "it does not.", S["body"]))
-    # ---------- placing a player ----------
-    f.append(Paragraph("5. Placing a player", S["h1"]))
-    f.append(Paragraph(
-        "This is what Bandeja is really for. Somebody calls wanting lessons; instead of reading "
-        "the whole timetable, you describe them once and Bandeja does the reading.", S["body"]))
-    f.append(figure("place-form", "Name, level, club, how many classes a week, which days and between what hours.",
-                    1.0, 300))
-    f.append(Paragraph("What comes back", S["h1"]))
-    f.append(Paragraph(
-        "A list of classes that fit, best first, each with a percentage and the reasons behind it. "
-        "The reasons matter more than the number, because they let you disagree with it.", S["body"]))
-    f.append(figure("place-results", "Green reasons count in favour, amber ones against. Here the best match is "
-                                     "the right level with players of the same standard, but on a day the player "
-                                     "did not ask for.", 1.0, 440))
-    f.append(Paragraph(
-        "Press <b>Book</b> and they are in the class. If they wanted two classes a week and only one "
-        "fits, book the one and put the rest on the waiting list. Bandeja keeps track of what is "
-        "still owed to them.", S["body"]))
-    # ---------- waiting list ----------
-    f.append(Paragraph("6. The waiting list", S["h1"]))
-    f.append(Paragraph(
-        "Everyone you could not place lands here. On its own that is just a list, but Bandeja "
-        "watches it for a particular thing: the moment enough waiting players could form a class "
-        "together.", S["body"]))
-    f.append(Paragraph(
-        "It only suggests a class when four things line up at once. Enough players at compatible "
-        "levels, a time they can all make, a free court, and a coach qualified for that level and "
-        "not teaching. Three out of four is not a suggestion, so when one appears it is genuinely "
-        "worth acting on.", S["body"]))
-    f.append(figure("waitlist", "A suggested class, with the players it would be made of. One click opens it "
-                                "and moves them in.", 1.0, 330))
-    f.append(note("This is where the money is",
-                  "A class that would never otherwise have formed is new revenue from players you "
-                  "already had. If you only check one screen each week, check this one."))
-    # ---------- rules ----------
-    f.append(Paragraph("7. Making it work your way", S["h1"]))
-    f.append(Paragraph(
-        "Academies do not agree about any of this, so the rules are yours to set under "
-        "<b>Manage &gt; Academy</b>. Change them and every recommendation changes with them.", S["body"]))
-    f.append(figure("rules", "Your rules. The level scale, how far from a class level a player may sit, "
-                                "class size, the lengths you run, and what each coach grade may teach.", 0.62, 440))
-    f.append(Paragraph(
-        "<b>Level tolerance</b> is the one to think about. At 1, a level 5 player is offered classes "
-        "at 4, 5 and 6. At 0 they are only offered 5, which keeps groups tight but fills classes "
-        "slowly. At 2 they fill quickly and play with a wider spread.", S["body"]))
-    # ---------- phone ----------
-    f.append(Paragraph("8. On a phone", S["h1"]))
-    f.append(Paragraph(
-        "The same address works on a phone, with the week shown a day at a time. It is meant for "
-        "checking and small changes at the club rather than setting up from scratch.", S["body"]))
-    pair = Table([[shot("mobile", 0.40, 400), shot("mobile-waitlist", 0.40, 400)]],
-                 colWidths=[CONTENT_W / 2, CONTENT_W / 2])
-    pair.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    f.append(KeepTogether([pair, Paragraph(
-        "Left, the day view: tap a day along the top, tap a class to see who is in it. Right, the "
-        "waiting list, where each request is a card with its edit and delete buttons in reach.", S["caption"])]))
-    # ---------- feedback ----------
-    f.append(Paragraph("9. What we would like to know", S["h1"]))
-    f.append(Paragraph(
-        "You are among the first academies using this, and the point of the trial is to find out "
-        "where it does not fit. Anything at all is useful, but these four in particular:", S["body"]))
-    f.extend(steps([
-        "<b>Is the calendar readable?</b> Can you see your week faster here than in whatever you "
-        "use today?",
-        "<b>Is placing a player quicker?</b> Time it once against your current way.",
-        "<b>Were the recommendations sensible?</b> If you disagreed with one, we would like to know "
-        "which and why. That is the most valuable thing you can tell us.",
-        "<b>Did the waiting list ever find you a class you would have missed?</b>",
-    ]))
-    f.append(Paragraph(
-        "Anything that felt clumsy, confusing or simply wrong is worth mentioning. So is anything "
-        "missing that you expected to find.", S["body"]))
+                              "planner shows before Bandeja knows who you are.", 0.86, 320))
+    f.append(note("One sign-in, and it decides which academy opens",
+                  "Everyone uses the same address and the same sign-in page. What opens depends on who you are, so "
+                  "you cannot land in another academy's schedule by accident, and nobody can land in yours. If you "
+                  "work at two academies, the name at the top becomes a list for switching between them."))
+    f.append(P("Your language", "h2"))
+    f.append(P("Bandeja speaks Portuguese, Spanish, French and English. Your academy's language is set when we create "
+               "it, and everyone in the academy sees the planner in it. Before you sign in, the page follows your "
+               "browser, and the links at the bottom switch it. To change your academy's language, just ask us."))
+    f.append(P("If the connection drops", "h2"))
+    f.append(P("Phones lose their connection for a moment now and then. Bandeja tries again by itself; if there really "
+               "is none, it says <b>No internet connection</b> and opens on its own when it is back."))
 
-    f.append(Paragraph("A note on player data", S["h2"]))
-    f.append(Paragraph(
-        "During the trial, please use initials or invented names rather than real players, "
-        "particularly for anyone under 18. The system works exactly the same either way, and it "
-        "keeps the trial clean while the data protection agreement is being settled.", S["body"]))
+    # ---------- 2. home ----------
+    f.append(PageBreak())
+    f.append(P("2. Home", "h1"))
+    f.append(P("The first screen: how the academy is doing today, and what needs you."))
+    f.append(figure("home", "Home. The week's figures on top; below them today's classes, what needs attention and "
+                            "the seats filled each day.", 1.0, 420))
+    f.extend(steps([
+        "<b>The figures</b> — seats filled, classes this week, players with a class and who is on the waiting list. "
+        "Tap a figure to open its screen.",
+        "<b>Today</b> — the day's classes, with the next one highlighted. The seat count turns green when a class is "
+        "full and red when it is nearly empty.",
+        "<b>Needs attention</b> — classes that could open from the waiting list, classes with one player or none, "
+        "players without a class, minors with no consent on record. Each line has a <b>See</b> button that takes "
+        "you to where it is fixed.",
+        "<b>Seats filled by day</b> — one bar per weekday, to see at a glance where there is room.",
+    ]))
+
+    # ---------- 3. guided setup ----------
+    f.append(P("3. Setting your academy up, with help", "h1"))
+    f.append(P("A new academy opens on a card that offers to get it ready. The guided setup is five real "
+               "steps, done on the real screens: a club, a coach, the players, the first class, and placing a player."))
+    f.append(pair("home-empty", "onb-step",
+                  "Left, Home in a new academy. Right, the first step: Bandeja opens the right screen and makes the "
+                  "button to press blink.", 0.47, 260))
+    f.append(P("Each step moves on by itself once it is done; there is no Next button. While you fill in a form, the "
+               "guide steps aside. You can skip a step, or press <b>Finish later</b> and pick it up from Home "
+               "whenever you like. Rather do it alone? The list below the card has the same steps."))
+    f.append(note("Levels are the one thing worth getting right",
+                  "Every recommendation rests on them. Before you enter your players, it is worth agreeing as a team "
+                  "what each level means, so two coaches grade the same player the same way. Half levels are allowed."))
+    f.append(P("Rather explore first? <b>Look around with a sample week</b> loads invented clubs, coaches, players and "
+               "classes. It works only in an empty academy, so they never mix with your own."))
+
+    # ---------- 4. calendar ----------
+    f.append(PageBreak())
+    f.append(P("4. Reading the calendar", "h1"))
+    f.append(P("One week, the hours down the side, one column per day."))
+    f.append(figure("calendar", "Your week at a glance. Colour is the level, height is the length, and the dots are the seats.", 1.0, 380))
+    f.append(P("<b>Colour is the level</b>: greens for beginners, blues in the middle, purples and reds for the "
+               "strongest. <b>Height is the length</b>: a 90-minute class is taller than a 60-minute one. <b>The dots "
+               "are the seats</b>: filled ones are players, hollow ones are free. Two cards side by side are two "
+               "classes at the same time on different courts."))
+    f.append(pair("class-detail", "move",
+                  "Tapping a class shows who is in it. <b>Move to…</b> offers only times that already work: a free "
+                  "court and the coach available.", 0.42, 360))
+    f.append(P("On a computer you can also drag a class on the calendar; if the new time does not work, it goes back and "
+               "says why. After a move, <b>Undo</b> shows for a few seconds. The same happens when you delete a club, a "
+               "coach, a player, a class, a request, a charge or a note."))
+    f.append(figure("filters", "<b>Filters</b> show only what you are looking for: a range of levels, one coach, one "
+                               "length, or only classes with seats.", 1.0, 300))
+
+    # ---------- 5. creating a class ----------
+    f.append(P("5. Creating a class", "h1"))
+    f.append(P("A class is a weekly slot: club, coach, day and time, length, and the level it is aimed at. Seats follow "
+               "the academy's rule, and you can change them for one class."))
+    f.append(figure("new-class", "If something does not fit (courts taken, the coach in another class, a level above "
+                                 "their certification), Bandeja says all of it at once before saving. You can save "
+                                 "anyway, because sometimes you know something it does not.", 0.6, 400))
+
+    # ---------- 6. placing a player ----------
+    f.append(PageBreak())
+    f.append(P("6. Placing a player", "h1"))
+    f.append(P("This is what Bandeja is for. Somebody calls asking for lessons; instead of reading the whole timetable, "
+               "you describe them once and Bandeja does the reading."))
+    f.append(figure("place-form", "Name, level, club, how many classes a week, which days and between what hours.", 1.0, 280))
+    f.append(figure("place-results", "The classes that fit, best first, each with a percentage and the reasons. Green "
+                                     "counts in favour, orange against, and the reasons let you disagree with the "
+                                     "number.", 1.0, 340))
+    f.append(P("Press <b>Book</b>. If the player wanted two classes a week and only one fits, book that one and put the "
+               "rest on the waiting list: Bandeja does not forget what they are still missing."))
+
+    # ---------- 7. waiting list ----------
+    f.append(P("7. The waiting list", "h1"))
+    f.append(P("Anyone you could not place waits here. Bandeja suggests opening a class only when four things line up: "
+               "enough players of compatible levels, a time they can all make, a free court, and a coach who is "
+               "certified and available. Three out of four is not enough to suggest it."))
+    f.append(figure("waitlist", "A suggested class, with the players it would be made of. One tap opens it and books "
+                                "them in.", 1.0, 320))
+    f.append(note("This is where the money is",
+                  "A class that would never have formed is new revenue from players you already had. If you check only "
+                  "one screen a week, check this one. Home tells you when there are classes to open."))
+
+    f.append(P("Trial classes", "h2"))
+    f.append(P("<b>New trial</b> books somebody into one session with a free seat at their level; the message with the "
+               "day and time is ready to send. After the class, Home reminds you to answer: <b>Joining</b> gives them "
+               "the weekly seat; <b>Not joining</b> lets you delete their details too."))
+    f.append(figure("trials", "Who is waiting for an answer, who is still to come, and how many stayed in the last year.", 1.0, 170))
+
+    # ---------- 8. attendance ----------
+    f.append(PageBreak())
+    f.append(P("8. Attendance and make-up classes", "h1"))
+    f.append(P("The calendar shows a week with real dates; the arrows go forward and back. Open a class and mark each "
+               "player: <b>Here</b>, <b>No-show</b> or <b>Excused</b>. <b>Everyone here</b> marks the rest in one tap. "
+               "Coaches do it on their phone, for their own classes."))
+    f.append(figure("session", "One day's session. Only that day changes: the weekly class stays as it is.", 0.55, 380))
+    f.append(P("<b>Cancel this session</b> cancels only that day and can owe each player a make-up class. For holidays "
+               "or building works use <b>Manage &gt; Closed days</b>, for one club or the whole academy."))
+    f.append(P("<b>The coach can't make it?</b> In the same window, <b>Substitute coach</b> gives just that day to "
+               "somebody else. The substitute sees the class and its players when they open Bandeja, until a week "
+               "later, and can take attendance. <b>Message the players</b> already carries the name of whoever is "
+               "giving the class."))
+    f.append(figure("substitute", "Whoever is free comes first; the others say why they cannot.", 0.5, 170))
+    f.append(figure("makeups", "On the waiting list, the classes owed and until when. <b>Find a session</b> shows the "
+                               "sessions with a free seat at the player's level; one tap books it.", 1.0, 200))
+    f.append(P("Whether an absence earns a make-up class, and for how many days, is decided in the academy's rules."))
+
+    # ---------- 9. messages ----------
+    f.append(PageBreak())
+    f.append(P("9. Messaging the players", "h1"))
+    f.append(P("Bandeja writes the message, but the academy sends it, from its own phone or email. You will find it in a "
+               "class (<b>Message the players</b>), in a cancelled session, on a player's card and in the payments."))
+    f.append(figure("messages", "One message per player, ready to open in WhatsApp or email, or to copy. A minor's goes to "
+                                "their guardian.", 0.72, 380))
+    f.extend(steps([
+        "Add a line if you like: it goes into every message.",
+        "Tap <b>WhatsApp</b> or <b>Email</b>. The message opens already written, and you can still change it.",
+        "Send it. Bandeja marks the ones you have opened; it does not know whether they were sent.",
+    ]))
+    f.append(P("A player with no contact on record is in the list, but without WhatsApp or email. In <b>Manage &gt; "
+               "Academy &gt; Edit</b> you set how to pay (it goes into the reminders) and the country code for phone "
+               "numbers."))
+
+    # ---------- 10. payments ----------
+    f.append(PageBreak())
+    f.append(P("10. Payments", "h1"))
+    f.append(P("Say once what 1, 2, 3 or 4 classes a week cost, in the academy's rules. Every month, <b>Create the "
+               "fees</b> works out each player's from the classes they are in. Doing it again never charges twice, and "
+               "a player can have a monthly fee of their own."))
+    f.append(figure("payments", "The month: what should come in, what came in and what is missing. Overdue comes first, "
+                                "in red.", 1.0, 360))
+    f.extend(steps([
+        "<b>Mark paid</b> asks how and when. Made a mistake? <b>Undo</b> takes it back.",
+        "<b>Remind overdue</b> writes a reminder for each one, with how to pay.",
+        "<b>Other charge</b> is for a tournament, a racket, a private lesson.",
+        "<b>Export CSV</b> saves the month as a spreadsheet, for your accountant.",
+    ]))
+    f.append(P("Whatever is unpaid from other months, however old, shows in a notice at the top. Bandeja does not take "
+               "payments or issue invoices: it records what you agreed and what you received. Only the owner and the "
+               "coordinator see payments."))
+    f.append(PageBreak())
+    f.append(P("Coach hours", "h2"))
+    f.append(P("<b>Manage &gt; Coach hours</b> shows what each coach gave in each month. Cancelled sessions do not count, "
+               "and a substitute's count for whoever gave them. Changing or deleting a class does not alter the hours "
+               "already given. <b>Export CSV</b> saves one line per session."))
+    f.append(figure("coach-hours", "<b>Sessions</b> shows each day, and where attendance was not taken.", 1.0, 260))
+
+    f.append(PageBreak())
+    f.append(P("Monthly summary", "h2"))
+    f.append(P("<b>Manage &gt; Monthly summary</b> has the month on one page, next to the one before: classes given, "
+               "attendance, seats filled, who joined and who left, and money. <b>Print or save as PDF</b> gets it "
+               "ready for a meeting. Seats, joining and leaving are counted from the day Bandeja began keeping them."))
+    f.append(figure("summary", "“Received” is what was paid in that month, whatever month it was for.", 1.0, 330))
+
+    # ---------- 11. player card ----------
+    f.append(PageBreak())
+    f.append(P("11. The player card", "h1"))
+    f.append(P("Tap a player's name, on any screen, to open their card: everything you need when a parent asks how it is "
+               "going."))
+    f.append(figure("player-card", "Classes, attendance over the last 12 months, make-ups, payments, level history and "
+                                   "notes. One square per session: green came, orange excused, red no-show.", 0.62, 470))
+    f.append(P("<b>The level</b> is recorded by itself whenever it changes, with the date and who changed it. <b>Notes</b> "
+               "belong to the team: a coach writes them about their own players and deletes only the ones they wrote. "
+               "Viewers do not see them, and a coach does not see payments."))
+    f.append(P("<b>Pause this player</b> is for someone injured or away: give the first and last day. The weekly seat stays "
+               "theirs, but on those days somebody else can use it, and the days are taken off the monthly fee. "
+               "<b>Manage &gt; Players</b> shows who is paused; <b>Back today</b> ends it."))
+
+    # ---------- 12. players and data protection ----------
+    f.append(PageBreak())
+    f.append(P("12. Players and data protection", "h1"))
+    f.append(figure("manage-players", "Players sorted by level. <b>&lt;18</b> marks minors; <b>no consent</b>, those "
+                                      "who do not have it on record yet.", 1.0, 260))
+    f.append(P("For a player under 18, tick <b>Under 18</b>: Bandeja then asks for the guardian's name and contact, and "
+               "does not save without them. When you have consent to handle the player's data (for a minor, given by "
+               "the guardian), tick it and say how it was given."))
+    f.append(figure("player-minor", "Bandeja records by itself when and by whom the consent was entered. Keep the signed "
+                                    "form: that is the one that counts.", 0.58, 420))
+    f.append(P("Bandeja does not keep history for ever either: attendance, closed days, finished make-ups and the activity "
+               "log are deleted after 24 months, or whatever period you choose in the academy's rules. Players, notes, "
+               "levels and payments stay until you delete them."))
+    f.append(note("During the trial period",
+                  "Use initials or invented names instead of real players, minors above all, until the data protection "
+                  "agreement is signed. Bandeja works exactly the same way."))
+
+    # ---------- 13. coaches and roles ----------
+    f.append(PageBreak())
+    f.append(P("13. Coaches, and who sees what", "h1"))
+    f.append(P("Everyone in the academy has a role:"))
+    f.extend(steps([
+        "<b>Owner</b> and <b>coordinator</b> — see and change everything.",
+        "<b>Coach</b> — sees only their own classes and the players in them, with the guardian's contact in case it is "
+        "needed on court. Takes attendance and writes notes; does not see payments, the waiting list or the rest of "
+        "the academy.",
+        "<b>Viewer</b> — sees the week, without contacts or guardian details, and changes nothing.",
+    ]))
+    f.append(figure("coach-email", "For a coach to see their classes, put the email they sign in with on their record. "
+                                   "Ask us to invite them with that email.", 0.58, 330))
+
+    # ---------- 14. rules ----------
+    f.append(PageBreak())
+    f.append(P("14. Your way", "h1"))
+    f.append(P("Academies do not agree about any of this, so the rules are yours, in <b>Manage &gt; Academy &gt; "
+               "Edit</b>. Change them and every recommendation changes with them."))
+    f.append(figure("rules", "Level scale, tolerance, players per class, lengths, and up to what level each coach grade "
+                             "may teach.", 0.58, 420))
+    f.append(P("<b>Level tolerance</b> is the one to think about. At 1, a level 5 player is offered classes at 4, 5 and "
+               "6. At 0, only at 5: tighter groups, which fill more slowly. At 2 they fill quickly and play with a "
+               "wider spread."))
+    f.append(P("Court and coach hours", "h2"))
+    f.append(P("If you only have the courts at certain times, say so in <b>Manage &gt; Clubs</b>: for example, 3 courts on "
+               "Tuesday and Thursday, from 18:00 to 22:00. <b>Manage &gt; Coaches</b> does the same with the hours each "
+               "one works. With no hours set, every court and coach counts as available all week."))
+    f.append(figure("court-hours", "Bandeja stops suggesting classes outside those hours, and the calendar stripes them. "
+                                   "Classes you already have do not change: any left outside show on <b>Home</b>, for "
+                                   "you to decide.", 0.58, 290))
+    f.append(P("The calendar shows 08:00 to 22:00 and stretches by itself when the club has a class or a court earlier or "
+               "later. For a court open until midnight, put 00:00 as the end."))
+
+    # ---------- 15. phone ----------
+    f.append(P("15. On a phone", "h1"))
+    f.append(P("The same address works on a phone, with the week one day at a time and the tabs at the bottom."))
+    f.append(pair("mobile", "mobile-waitlist",
+                  "Left, the day: tap a day along the top, or a class to see who is in it. Right, the waiting list, "
+                  "with each request on a card.", 0.4, 255))
+    f.append(P("<b>To my phone</b>, in the Calendar, saves the next 12 weeks of classes as a file. Open it and the phone "
+               "offers to put them in its calendar. It is a copy: if a class changes, add it again."))
+
+    # ---------- 16. what we would like to know ----------
+    f.append(P("16. What we would like to know", "h1"))
+    f.append(P("You are among the first academies to use Bandeja, and the point of the trial is to find out where it does "
+               "not fit. Anything is useful, but above all:"))
+    f.extend(steps([
+        "<b>Does Home help?</b> Does it tell you straight away what needs you?",
+        "<b>Is placing a player quicker?</b> Time it once against your current way.",
+        "<b>Did the recommendations make sense?</b> If you disagreed with one, tell us which and why. It is the most "
+        "valuable thing you can tell us.",
+        "<b>Did the waiting list find you a class you would have missed?</b>",
+    ]))
     f.append(note("Something looks wrong?",
-                  "If a change does not save, Bandeja tells you in a red bar at the top of the "
-                  "screen rather than failing quietly. If you see one, a screenshot of it is the "
-                  "most useful thing you can send us. <b>Manage &gt; Academy &gt; Send feedback</b> "
-                  "reaches us from anywhere in the app."))
+                  "If a change is not saved, Bandeja says so in a red bar at the top rather than failing quietly; a "
+                  "screenshot of it is the most useful thing you can send us. <b>Manage &gt; Academy &gt; Send "
+                  "feedback</b> reaches us from anywhere in the app."))
 
     doc.build(f)
     print("built:", OUT)
