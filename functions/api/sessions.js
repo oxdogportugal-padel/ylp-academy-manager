@@ -346,7 +346,11 @@ function monthSummary({ from, to, today, given, cancelled, marks, seats, since, 
   const count = (st) => marks.filter((m) => inside(m.date) && m.status === st).length;
   const marked = new Set(marks.map((m) => `${m.classId}|${m.date}`)), known = Math.max(from, since);
   const sum = (list) => Math.round(list.reduce((a, c) => a + c.amount, 0) * 100) / 100;
-  const month = charges.filter((c) => c.period === period && c.status !== 'waived');
+  /* `parts` are payments of part of a charge; the rest of a paid one came in on
+     its own day. What was waived counts only for what was paid of it. */
+  const own = charges.filter((c) => c.period === period), parts = (c) => sum(c.parts || []);
+  const came = (c) => (c.parts || []).filter((x) => inside(x.paidOn))
+    .concat(c.status === 'paid' && inside(c.paidOn) ? [{ amount: c.amount - parts(c) }] : []);
   const absent = (x) => marks.some((m) => m.classId === x.classId && m.date === x.date && m.playerId === x.playerId && m.status !== 'present');
   const tried = trials.filter((x) => inside(x.date) && x.date <= today && !absent(x) &&
     given.some((k) => k.done && k.classId === x.classId && k.date === x.date));
@@ -357,8 +361,9 @@ function monthSummary({ from, to, today, given, cancelled, marks, seats, since, 
     unmarked: done.filter((x) => !marked.has(`${x.classId}|${x.date}`)).length,
     seats: known > to || known > today ? null : seatsTaken(done.filter((x) => x.date >= known), seats),
     players: known > to || known > today ? null : playerMoves(seats, known, to),
-    received: sum(charges.filter((c) => c.status === 'paid' && inside(c.paidOn))),
-    charged: sum(month), unpaid: sum(month.filter((c) => c.status === 'due')),
+    received: sum([].concat(...charges.map(came))),
+    charged: sum(own.map((c) => ({ amount: c.status === 'waived' ? parts(c) : c.amount }))),
+    unpaid: sum(own.filter((c) => c.status === 'due').map((c) => ({ amount: c.amount - parts(c) }))),
     tried: tried.length, triedJoined: tried.filter((x) => x.outcome === 'joined').length
   };
 }

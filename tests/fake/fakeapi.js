@@ -7,6 +7,7 @@
      about language and the tour set these themselves. */
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
+  var part=function(c){ return (c.parts||[]).reduce(function(s,x){return s+x.amount;},0); };
   var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[], trials:[], pauses:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
@@ -110,7 +111,7 @@
       }
       return out;
     }
-    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|substitute|trial|pause)/.test(path)) A.revision="r"+(++SEQ);
+    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|payment|substitute|trial|pause)/.test(path)) A.revision="r"+(++SEQ);
     var sess=sessionCall(path,body); if(sess) return sess;
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
@@ -269,7 +270,7 @@
       return respond(200,{ok:true,withdrawn:n0-DB.makeups.length});
     }
     /* ── payments ── */
-    if(/^(fees\/|charge)/.test(path)&&MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
+    if(/^(fees\/|charge|payment)/.test(path)&&MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});
     if(path==="fees/generate"){
       var per=body.period, FR=A.rules||{}, by=FR.feeByWeekly||{}, dd=FR.feeDueDay||8, made=0, tot=0, unp=[], already=0;
       if(!/^\d{4}-\d{2}$/.test(per||"")) return respond(400,{error:"bad-period",message:"Check the month."});
@@ -308,6 +309,15 @@
       } else { cc.status=body.status; cc.method=""; cc.paidOn=""; }
       return respond(200,{ok:true});
     }
+    if(path==="payment"){
+      var its=body.items||[], bad=its.some(function(it){ var c=DB.charges.filter(function(x){return x.id===it.chargeId;})[0]; return !c||c.status!=="due"||it.amount>c.amount-part(c)+1e-9; });
+      if(bad||!its.length) return respond(409,{error:"charge-changed",message:"changed"});
+      its.forEach(function(it){ var c=DB.charges.filter(function(x){return x.id===it.chargeId;})[0];
+        if(it.amount>c.amount-part(c)-1e-9){ c.status="paid"; c.method=body.method; c.paidOn=body.paidOn; }
+        else (c.parts=c.parts||[]).push({id:nid(),amount:it.amount,method:body.method,paidOn:body.paidOn}); });
+      return respond(200,{received:its.reduce(function(s,x){return s+x.amount;},0)});
+    }
+    if(path==="payment/delete"){ DB.charges.forEach(function(c){ c.parts=(c.parts||[]).filter(function(x){return x.id!==String(body.id);}); }); return respond(200,{ok:true}); }
     if(path==="charge/delete"){ DB.charges=DB.charges.filter(function(c){return c.id!==String(body.id);}); return respond(200,{ok:true}); }
     if(path==="pause"||path==="pause/delete"){
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator") return respond(403,{error:"read-only"});

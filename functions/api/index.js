@@ -231,6 +231,9 @@ const TRIAL_COLS = ['ROWID', 'PlayerId', 'ClassId', 'SessionDate', 'Outcome'].ma
 const PAUSE_COLS = ['ROWID', 'PlayerId', 'FromDate', 'ToDate'].map((c) => 'Pauses.' + c).join(', ');
 const CHARGE_COLS = ['ROWID', 'PlayerId', 'PlayerName', 'Period', 'Kind', 'Description', 'Amount', 'Status',
   'DueOn', 'PaidOn', 'Method', 'Note'].map((c) => 'Charges.' + c).join(', ');
+const PART_COLS = ['ROWID', 'ChargeId', 'Period', 'Amount', 'Method', 'PaidOn'].map((c) => 'PartPayments.' + c).join(', ');
+const partsWhere = (zcql, academyId, cond) => query(zcql, `SELECT ${PART_COLS} FROM PartPayments
+  WHERE PartPayments.AcademyId = ${num(academyId)} AND ${cond}`);
 async function readAll(zcql, academyId, academy) {
   const where = `AcademyId = ${num(academyId)}`;
   const today = S.todayIn(academy && academy.timezone);
@@ -238,7 +241,7 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -277,11 +280,14 @@ async function readAll(zcql, academyId, academy) {
     /* a year, to say how many went on to join */
     query(zcql, `SELECT ${TRIAL_COLS} FROM Trials WHERE Trials.${where} AND Trials.SessionDate >= ${S.addDays(today, -365)}`),
     /* as far back as a month's fees can still be made */
-    query(zcql, `SELECT ${PAUSE_COLS} FROM Pauses WHERE Pauses.${where} AND Pauses.ToDate >= ${S.addDays(today, -400)}`)
+    query(zcql, `SELECT ${PAUSE_COLS} FROM Pauses WHERE Pauses.${where} AND Pauses.ToDate >= ${S.addDays(today, -400)}`),
+    partsWhere(zcql, academyId, `PartPayments.Period >= ${feeSince}`)
   ]);
   const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
     .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
   const charges = recentCharges.concat(oldDue);
+  const parts = !oldDue.length ? recentParts : recentParts.concat(await partsWhere(zcql, academyId,
+    `PartPayments.Period >= ${Math.min(...oldDue.map((c) => num(c.Period)))} AND PartPayments.Period <= ${F.addMonths(feeSince, -1)}`));
 
   const alive = (r) => !r.Status || r.Status === 'active';
 
@@ -351,16 +357,27 @@ async function readAll(zcql, academyId, academy) {
     substitutes: S.liveSubs(subs.map(mapSub),
       classes.filter(alive).map((k) => ({ id: sid(k.ROWID), day: num(k.DayOfWeek), coachId: sid(k.CoachId) })),
       coaches.filter(alive).map((c) => sid(c.ROWID))).map((x) => Object.assign(x, { date: S.ymd(x.date) })),
-    charges: charges.map(mapCharge)
+    charges: charges.map((c) => mapCharge(c, parts))
   };
 }
-function mapCharge(c) {
+const mapPart = (x) => ({ id: sid(x.ROWID), amount: F.money(x.Amount), method: x.Method || '', paidOn: S.ymd(x.PaidOn) });
+function mapCharge(c, parts) {
   return { id: sid(c.ROWID), playerId: sid(c.PlayerId), playerName: c.PlayerName || '', period: F.pstr(c.Period),
            kind: c.Kind === 'other' ? 'other' : 'monthly', description: c.Description || '', amount: F.money(c.Amount),
            status: F.STATUSES.includes(c.Status) ? c.Status : 'due', dueOn: S.ymd(c.DueOn), paidOn: S.ymd(c.PaidOn),
-           method: c.Method || '', note: c.Note || '' };
+           method: c.Method || '', note: c.Note || '',
+           parts: (parts || []).filter((x) => sid(x.ChargeId) === sid(c.ROWID)).map(mapPart).sort((a, b) => (a.paidOn < b.paidOn ? -1 : 1)) };
 }
 const mapSub = (x) => ({ id: sid(x.ROWID), classId: sid(x.ClassId), date: num(x.SessionDate), coachId: sid(x.CoachId) });
+/* A charge as stored now, with its part payments; refuses another academy's. */
+async function chargeNow(zcql, academyId, id) {
+  const [rows, parts] = await Promise.all([
+    query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE Charges.ROWID = ${num(id)} AND Charges.AcademyId = ${num(academyId)}`),
+    partsWhere(zcql, academyId, `PartPayments.ChargeId = ${num(id)}`)
+  ]);
+  if (!rows.length) throw refuse(404, 'gone', 'Not found in this academy');
+  return mapCharge(rows[0], parts);
+}
 function mapClosure(c) {
   return { id: sid(c.ROWID), venueId: c.ClubId ? sid(c.ClubId) : null, classId: c.ClassId ? sid(c.ClassId) : null,
            from: S.ymd(c.FromDate), to: S.ymd(c.ToDate), reason: c.Reason || '', makeup: num(c.OwesMakeup) === 1 };
@@ -808,7 +825,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    here too, or deleting an academy leaves its rows behind. Its people go
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
-const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges',
+const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments',
   'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions', 'ClassHistory', 'SeatHistory', 'Trials', 'Pauses',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
@@ -1964,6 +1981,7 @@ async function handler(req, res) {
                      Charges.Description, Charges.Amount, Charges.Status, Charges.DueOn, Charges.PaidOn, Charges.Method, Charges.Note
                      FROM Charges WHERE Charges.${where} Charges.PlayerId = ${pid}`) : []
       ]);
+      const parts = !charges.length ? [] : await partsWhere(zcql, me.academyId, `PartPayments.Period >= ${Math.min(...charges.map((c) => num(c.Period)))}`);
       const own = acc.own;   // a coach sees marks from their own classes only
       return send(200, {
         attendance: marks.filter((a) => !own || own.has(sid(a.ClassId)))
@@ -1973,7 +1991,7 @@ async function handler(req, res) {
         /* coach notes are for staff who teach or run the academy, not viewers */
         notes: notes.filter((n) => acc.level !== 'viewer' || n.Kind === 'level')
           .sort((a, b) => (String(a.CREATEDTIME) < String(b.CREATEDTIME) ? 1 : -1)).map((n) => mapNote(n, me)),
-        charges: charges.map(mapCharge).sort((a, b) => (a.period < b.period ? 1 : -1))
+        charges: charges.map((c) => mapCharge(c, parts)).sort((a, b) => (a.period < b.period ? 1 : -1))
       });
     }
 
@@ -2034,7 +2052,7 @@ async function handler(req, res) {
       if (!period || period > F.periodOf(today)) return send(400, { error: 'bad-period', message: 'Check the month.' });
       const prev = F.addMonths(period, -1), lastOf = (p) => S.addDays(F.addMonths(p, 1) * 100 + 1, -1);
       const from = prev * 100 + 1, to = lastOf(period), own = (t) => `${t}.AcademyId = ${num(me.academyId)}`;
-      const [g, since, enrols, past, charges, paid, trials, players] = await Promise.all([
+      const [g, since, enrols, past, charges, paid, trials, players, partsIn] = await Promise.all([
         givenBetween(zcql, me.academyId, academy, from, to),
         seatsSince(app, zcql, me.academyId, today),
         query(zcql, `SELECT ClassEnrollments.ROWID, ClassEnrollments.ClassId, ClassEnrollments.PlayerId, ClassEnrollments.Status,
@@ -2044,13 +2062,23 @@ async function handler(req, res) {
         query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE ${own('Charges')} AND Charges.Period >= ${prev} AND Charges.Period <= ${period}`),
         query(zcql, `SELECT ${CHARGE_COLS} FROM Charges WHERE ${own('Charges')} AND Charges.PaidOn >= ${from} AND Charges.PaidOn <= ${to}`),
         query(zcql, `SELECT ${TRIAL_COLS} FROM Trials WHERE ${own('Trials')} AND Trials.SessionDate >= ${from} AND Trials.SessionDate <= ${to}`),
-        query(zcql, `SELECT Players.ROWID, Players.Name FROM Players WHERE ${own('Players')}`)
+        query(zcql, `SELECT Players.ROWID, Players.Name FROM Players WHERE ${own('Players')}`),
+        partsWhere(zcql, me.academyId, `PartPayments.PaidOn >= ${from} AND PartPayments.PaidOn <= ${to}`)
       ]);
       const facts = {}; g.classes.forEach((k) => { facts[k.classId] = k; });
       const seats = past.filter((x) => num(x.PlayerId)).map((x) => ({ playerId: sid(x.PlayerId), classId: sid(x.ClassId), from: num(x.FromDate), to: num(x.ToDate) }))
         .concat(enrols.filter((e) => (!e.Status || e.Status === 'active') && facts[sid(e.ClassId)]).map((e) => ({ playerId: sid(e.PlayerId), classId: sid(e.ClassId),
           from: versionFrom(facts[sid(e.ClassId)], [], e.CREATEDTIME), to: S.OPEN_END })));
-      const money = {}; charges.concat(paid).forEach((c) => { money[sid(c.ROWID)] = { period: num(c.Period), status: c.Status, amount: num(c.Amount), paidOn: num(c.PaidOn) }; });
+      const money = {}; charges.concat(paid).forEach((c) => { money[sid(c.ROWID)] = { period: num(c.Period), status: c.Status, amount: num(c.Amount), paidOn: num(c.PaidOn), parts: [] }; });
+      /* part payments: every one of these charges, and any made in these
+         months for a charge of another */
+      const pays = Object.values(money), partsOf = !pays.length ? [] : await partsWhere(zcql, me.academyId, `PartPayments.Period >= ${Math.min(...pays.map((c) => c.period))}`);
+      const seenParts = new Set();
+      partsOf.concat(partsIn).forEach((x) => {
+        const id = sid(x.ChargeId), part = sid(x.ROWID);
+        if (seenParts.has(part)) return; seenParts.add(part);
+        (money[id] = money[id] || { period: num(x.Period), status: '', amount: 0, paidOn: 0, parts: [] }).parts.push({ amount: num(x.Amount), paidOn: num(x.PaidOn) });
+      });
       const names = {}; players.forEach((x) => { names[sid(x.ROWID)] = x.Name; });
       const cut = S.keepCutoff(academy.rules, today);
       const month = (p) => {
@@ -2117,8 +2145,12 @@ async function handler(req, res) {
       if (!dueOn) return send(400, { error: 'bad-dates', message: 'Check the dates.' });
       const description = String(c.description || '').trim().slice(0, 255);
       if (c.id) {
-        await assertOwned(zcql, 'Charges', c.id, me.academyId);
-        await app.datastore().table('Charges').updateRow({ ROWID: String(c.id), Amount: F.money(amount), Description: description, DueOn: dueOn });
+        const now = await chargeNow(zcql, me.academyId, c.id), got = F.paidParts(now.parts);
+        if (F.money(amount) < got) return send(400, { error: 'below-paid', message: 'More than that is already paid.' });
+        /* brought down to what was already paid: nothing is left to pay */
+        const last = now.parts[now.parts.length - 1], settled = now.status === 'due' && got > 0 && F.money(amount) === got;
+        await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: String(c.id), Amount: F.money(amount), Description: description, DueOn: dueOn },
+          settled ? { Status: 'paid', Method: last.method, PaidOn: S.dint(last.paidOn) } : {}));
         await audit(app, me, me.academyId, 'charge', 'charges', c.id, `edited · ${F.money(amount)} · due ${S.ymd(dueOn)}`);
         return send(200, { id: sid(c.id) });
       }
@@ -2146,9 +2178,59 @@ async function handler(req, res) {
       return send(200, { ok: true });
     }
 
+    /* Money received: one payment, over one charge or several, in full or in
+       part. What settles a charge marks it paid; anything less is kept as a
+       part payment, and the charge stays due for the rest. */
+    if (path === 'payment') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const ch = F.statusChange('paid', body.method, S.dint(body.paidOn), S.todayIn(academy.timezone));
+      if (!ch) return send(400, { error: 'bad-payment', message: 'Check the payment method and date.' });
+      const items = Array.isArray(body.items) ? body.items.slice(0, 31) : [], owedBy = {}, before = {};
+      (await Promise.all(items.map((x) => chargeNow(zcql, me.academyId, x && x.chargeId)))).forEach((c) => {
+        before[c.id] = c; owedBy[c.id] = F.owed(c, c.parts);
+      });
+      const plan = F.planPayment(items, owedBy);
+      if (plan === 'charge-changed') throw refuse(409, plan, 'Someone else has just changed this charge.');
+      if (typeof plan === 'string') return send(400, { error: plan, message: 'Check the amount.' });
+      let done = 0, lost = 0;
+      for (const x of plan) {
+        const table = app.datastore().table(x.settles ? 'Charges' : 'PartPayments');
+        const row = x.settles ? await table.updateRow(Object.assign({ ROWID: x.chargeId }, ch))
+          : await table.insertRow({ AcademyId: me.academyId, ChargeId: x.chargeId, Period: F.pint(before[x.chargeId].period),
+              Amount: x.amount, Method: ch.Method, PaidOn: ch.PaidOn });
+        /* two people may be taking money for the same charge at once: nothing
+           is kept that comes to more than was owed */
+        const now = await chargeNow(zcql, me.academyId, x.chargeId), got = F.paidParts(now.parts);
+        if (x.settles ? got !== F.paidParts(before[x.chargeId].parts) : now.status !== 'due' || got > now.amount) {
+          if (x.settles) await table.updateRow({ ROWID: x.chargeId, Status: 'due', Method: null, PaidOn: null });
+          else await dropRows(app, 'PartPayments', [sid(row && (row.ROWID || row.rowid))]);
+          lost++; continue;
+        }
+        if (!x.settles && got === now.amount) await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: x.chargeId }, ch));
+        done = F.money(done + x.amount);
+      }
+      if (done) await audit(app, me, me.academyId, 'payment', 'charges', plan[0].chargeId,
+        `received ${done} · ${ch.Method} · ${S.ymd(ch.PaidOn)} · ${plan.length} charge(s)${plan.some((x) => !x.settles) ? ' · part' : ''}`);
+      if (lost) throw refuse(409, 'charge-changed', 'Someone else has just changed this charge.');
+      return send(200, { received: done });
+    }
+
+    /* A part payment entered by mistake. The payment that settled a charge is
+       taken back first, by putting the charge back to due. */
+    if (path === 'payment/delete') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const [part] = await partsWhere(zcql, me.academyId, `PartPayments.ROWID = ${num(body.id)}`);
+      if (!part) return send(404, { error: 'gone', message: 'Not found' });
+      if ((await chargeNow(zcql, me.academyId, part.ChargeId)).status === 'paid') return send(409, { error: 'settled', message: 'The charge is paid.' });
+      await dropRows(app, 'PartPayments', [sid(part.ROWID)]);
+      await audit(app, me, me.academyId, 'payment', 'charges', part.ChargeId, `part payment removed · ${F.money(part.Amount)}`);
+      return send(200, { ok: true });
+    }
+
     if (path === 'charge/delete') {
       if (!canWrite(me)) return send(403, READ_ONLY);
-      await assertOwned(zcql, 'Charges', body.id, me.academyId);
+      const gone = await chargeNow(zcql, me.academyId, body.id);
+      await dropRows(app, 'PartPayments', gone.parts.map((x) => x.id));
       await app.datastore().table('Charges').deleteRow(String(body.id));
       await audit(app, me, me.academyId, 'charge', 'charges', body.id, 'deleted');
       return send(200, { ok: true });

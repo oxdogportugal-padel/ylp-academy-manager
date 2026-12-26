@@ -149,9 +149,31 @@ function statusChange(status, method, paidOn, today) {
   return { Status: 'paid', Method: method, PaidOn: n };
 }
 
+/* What was paid of a charge before it was settled, and what is left to pay.
+   `parts` are its part payments: {amount}. */
+function paidParts(parts) { return money((parts || []).reduce((a, x) => a + Number(x.amount), 0)); }
+function owed(charge, parts) { return charge.status === 'due' ? money(charge.amount - paidParts(parts)) : 0; }
+
+/* One payment over several charges, checked: `items` [{chargeId, amount}] and
+   what is owed on each now. Returns [{chargeId, amount, settles}], or the code
+   of what is wrong. */
+function planPayment(items, owedBy) {
+  if (!Array.isArray(items) || !items.length || items.length > 30) return 'bad-amount';
+  const seen = new Set(), out = [];
+  for (const it of items) {
+    const id = String(it && it.chargeId), raw = Number(it && it.amount), amount = money(raw);
+    if (seen.has(id) || !(amount > 0) || Math.abs(raw - amount) > 1e-9) return 'bad-amount';
+    seen.add(id);
+    if (!(owedBy[id] > 0)) return 'charge-changed';
+    if (amount > owedBy[id]) return 'too-much';
+    out.push({ chargeId: id, amount, settles: amount === owedBy[id] });
+  }
+  return out;
+}
+
 function isOverdue(charge, today) { return charge.status === 'due' && charge.dueOn && charge.dueOn < today; }
 
 module.exports = {
   FEE_DEFAULTS, CURRENCIES, STATUSES, METHODS, money, feeRules, pint, pstr, periodOf, addMonths, dueDate,
-  weeklyCount, feeFor, monthShare, feeText, planMonth, extraMonthly, statusChange, isOverdue
+  weeklyCount, feeFor, monthShare, feeText, planMonth, extraMonthly, statusChange, isOverdue, paidParts, owed, planPayment
 };

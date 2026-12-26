@@ -724,7 +724,7 @@ var I18N={
   "Creating the fees":"Criar as mensalidades",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"O Bandeja calcula a mensalidade de cada jogador pelas aulas em que está e pela tabela de preços da academia. Um toque cria o mês; repetir nunca cobra duas vezes.",
   "Marking paid":"Marcar como pago",
-  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Marcar pago” pergunta como (numerário, MB Way, transferência, cartão) e quando. As mensalidades em atraso ficam a vermelho e aparecem no Início. “Outra cobrança” serve para um torneio, uma raquete, uma aula particular.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registar pagamento” pergunta quanto, como (dinheiro, MB Way, transferência, cartão) e quando. Pode cobrir várias mensalidades, ou parte de uma. “Quem deve” soma todos os meses, por família. As mensalidades em atraso ficam a vermelho e aparecem no Início. “Outra cobrança” serve para um torneio, uma raquete, uma aula particular.",
   "For the accountant":"Para o contabilista",
   "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda o mês como folha de cálculo.",
   "No prices set":"Sem preços definidos",
@@ -753,7 +753,6 @@ var I18N={
   "{n} player(s) have no price for their number of classes a week: {names}.":"Jogadores sem preço para o seu número de aulas por semana ({n}): {names}.",
   "No charges in {month}.":"Sem cobranças em {month}.",
   "Nothing here.":"Nada aqui.",
-  "Mark paid":"Marcar pago",
   "Undo":"Anular",
   "{n} fee(s) created · {total}.":"Mensalidades criadas: {n} · {total}.",
   "{n} without a price.":"{n} sem preço.",
@@ -1372,6 +1371,24 @@ var I18N={
   "All classes at {club}":"Todas as aulas em {club}",
   "To my phone":"Para o telemóvel",
   "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Guarda as próximas semanas de aulas num ficheiro de calendário, de um treinador ou de todo o clube. Abra-o no telemóvel para as pôr no calendário.",
+  "Who owes":"Quem deve",
+  "Record payment":"Registar pagamento",
+  "{a} paid, {b} to pay":"{a} pago, faltam {b}",
+  "Nobody owes anything.":"Ninguém deve nada.",
+  "All months":"Todos os meses",
+  "Same contact":"Mesmo contacto",
+  "{n} unpaid charge(s)":"Cobranças por pagar: {n}",
+  "Players with the same phone or email are shown together. For under-18s it is the guardian's.":"Jogadores com o mesmo telefone ou email aparecem juntos. Nos menores de 18 conta o do responsável.",
+  "{amount} stays unpaid.":"Ficam {amount} por pagar.",
+  "The oldest is paid first.":"Paga-se primeiro o mais antigo.",
+  "That is more than is owed.":"É mais do que o que está em dívida.",
+  "Payment removed.":"Pagamento retirado.",
+  "Paid so far":"Já pago",
+  "Hello {name}! A reminder of what is still unpaid:":"Olá {name}! Lembramos o que ainda está por pagar:",
+  "Total: {amount}":"Total: {amount}",
+  "Someone else has just changed one of these charges. Check what is still unpaid.":"Outra pessoa acabou de alterar uma destas cobranças. Veja o que ainda falta pagar.",
+  "More than that is already paid. Remove the part payment first.":"Já foi pago mais do que isso. Retire primeiro o pagamento parcial.",
+  "Undo the payment first.":"Anule primeiro o pagamento.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1594,7 +1611,7 @@ var I18N={
   "Creating the fees":"Crear las cuotas",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcula la cuota de cada jugador según sus clases y la lista de precios de la academia. Un toque crea el mes; repetirlo nunca cobra dos veces.",
   "Marking paid":"Marcar como pagado",
-  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Marcar pagado” pregunta cómo (efectivo, MB Way, transferencia, tarjeta) y cuándo. Las cuotas vencidas se ponen en rojo y aparecen en Inicio. “Otro cargo” sirve para un torneo, una pala, una clase particular.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registrar pago” pregunta cuánto, cómo (efectivo, MB Way, transferencia, tarjeta) y cuándo. Puede cubrir varias cuotas, o parte de una. “Quién debe” suma todos los meses, por familia. Las cuotas vencidas se ponen en rojo y aparecen en Inicio. “Otro cargo” sirve para un torneo, una pala, una clase particular.",
   "For the accountant":"Para el gestor",
   "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda el mes como hoja de cálculo.",
   "No prices set":"Sin precios definidos",
@@ -1623,7 +1640,6 @@ var I18N={
   "{n} player(s) have no price for their number of classes a week: {names}.":"{n} jugador(es) sin precio para su número de clases por semana: {names}.",
   "No charges in {month}.":"Sin cargos en {month}.",
   "Nothing here.":"Nada aquí.",
-  "Mark paid":"Marcar pagado",
   "Undo":"Deshacer",
   "{n} fee(s) created · {total}.":"{n} cuota(s) creada(s) · {total}.",
   "{n} without a price.":"{n} sin precio.",
@@ -2242,6 +2258,24 @@ var I18N={
   "All classes at {club}":"Todas las clases en {club}",
   "To my phone":"Al móvil",
   "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Guarda las próximas semanas de clases en un archivo de calendario, de un entrenador o de todo el club. Ábrelo en el móvil para añadirlas a su calendario.",
+  "Who owes":"Quién debe",
+  "Record payment":"Registrar pago",
+  "{a} paid, {b} to pay":"{a} pagado, faltan {b}",
+  "Nobody owes anything.":"Nadie debe nada.",
+  "All months":"Todos los meses",
+  "Same contact":"Mismo contacto",
+  "{n} unpaid charge(s)":"Cargos pendientes: {n}",
+  "Players with the same phone or email are shown together. For under-18s it is the guardian's.":"Los jugadores con el mismo teléfono o email aparecen juntos. En los menores de 18 cuenta el del tutor.",
+  "{amount} stays unpaid.":"Quedan {amount} por pagar.",
+  "The oldest is paid first.":"Se paga primero lo más antiguo.",
+  "That is more than is owed.":"Es más de lo que se debe.",
+  "Payment removed.":"Pago quitado.",
+  "Paid so far":"Pagado hasta ahora",
+  "Hello {name}! A reminder of what is still unpaid:":"¡Hola {name}! Te recordamos lo que queda por pagar:",
+  "Total: {amount}":"Total: {amount}",
+  "Someone else has just changed one of these charges. Check what is still unpaid.":"Otra persona acaba de cambiar uno de estos cargos. Mira lo que queda por pagar.",
+  "More than that is already paid. Remove the part payment first.":"Ya se ha pagado más que eso. Quita antes el pago parcial.",
+  "Undo the payment first.":"Anula antes el pago.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2464,7 +2498,7 @@ var I18N={
   "Creating the fees":"Créer les cotisations",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcule la cotisation de chaque joueur d'après ses cours et la grille de prix de l'académie. Un geste crée le mois ; recommencer ne facture jamais deux fois.",
   "Marking paid":"Marquer payé",
-  "“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"« Marquer payé » demande comment (espèces, MB Way, virement, carte) et quand. Les retards passent en rouge et apparaissent sur l'Accueil. « Autre frais » sert pour un tournoi, une raquette, un cours particulier.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"« Enregistrer le paiement » demande combien, comment (espèces, MB Way, virement, carte) et quand. Il peut couvrir plusieurs cotisations, ou une partie d'une seule. « Qui doit » additionne tous les mois, par famille. Les retards passent en rouge et apparaissent sur l'Accueil. « Autre frais » sert pour un tournoi, une raquette, un cours particulier.",
   "For the accountant":"Pour le comptable",
   "“Export CSV” saves the month as a spreadsheet.":"« Exporter CSV » enregistre le mois en tableur.",
   "No prices set":"Aucun prix défini",
@@ -2493,7 +2527,6 @@ var I18N={
   "{n} player(s) have no price for their number of classes a week: {names}.":"{n} joueur(s) sans prix pour leur nombre de cours par semaine : {names}.",
   "No charges in {month}.":"Aucun frais en {month}.",
   "Nothing here.":"Rien ici.",
-  "Mark paid":"Marquer payé",
   "Undo":"Annuler",
   "{n} fee(s) created · {total}.":"{n} cotisation(s) créée(s) · {total}.",
   "{n} without a price.":"{n} sans prix.",
@@ -3112,6 +3145,24 @@ var I18N={
   "All classes at {club}":"Tous les cours à {club}",
   "To my phone":"Vers mon téléphone",
   "Saves the next weeks of classes as a calendar file, for one coach or the whole club. Open it on the phone to add them to its calendar.":"Enregistre les prochaines semaines de cours dans un fichier de calendrier, pour un entraîneur ou tout le club. Ouvrez-le sur le téléphone pour les ajouter au calendrier.",
+  "Who owes":"Qui doit",
+  "Record payment":"Enregistrer le paiement",
+  "{a} paid, {b} to pay":"{a} payé, reste {b}",
+  "Nobody owes anything.":"Personne ne doit rien.",
+  "All months":"Tous les mois",
+  "Same contact":"Même contact",
+  "{n} unpaid charge(s)":"Frais impayés : {n}",
+  "Players with the same phone or email are shown together. For under-18s it is the guardian's.":"Les joueurs ayant le même téléphone ou e-mail sont regroupés. Pour les moins de 18 ans, c'est celui du responsable.",
+  "{amount} stays unpaid.":"{amount} restent à payer.",
+  "The oldest is paid first.":"Le plus ancien est payé en premier.",
+  "That is more than is owed.":"C'est plus que ce qui est dû.",
+  "Payment removed.":"Paiement retiré.",
+  "Paid so far":"Déjà payé",
+  "Hello {name}! A reminder of what is still unpaid:":"Bonjour {name} ! Un rappel de ce qui reste à payer :",
+  "Total: {amount}":"Total : {amount}",
+  "Someone else has just changed one of these charges. Check what is still unpaid.":"Quelqu'un vient de modifier l'un de ces frais. Vérifiez ce qui reste à payer.",
+  "More than that is already paid. Remove the part payment first.":"Un montant supérieur est déjà payé. Retirez d'abord le paiement partiel.",
+  "Undo the payment first.":"Annulez d'abord le paiement.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3907,7 +3958,7 @@ var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoa
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
   "cancelSession","reopenSession","pickSub","setSub","clearSub","newTrial","newPause","editPause","endPause","delPause","pauseFix","trialHere","findTrial","bookTrial","delTrial","joinTrial","enrolTrial","placeTrial","noTrial","reopenTrial","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
-  "genFees","payCharge","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
+  "genFees","payCharge","payFamily","remindOwed","delPart","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
 (function(){
   var st=document.createElement("style");
   st.textContent=WRITE_ACTS.map(function(a){return 'body.readonly [data-act="'+a+'"]';}).join(",")+
@@ -5070,7 +5121,7 @@ function attentionItems(){
   if(td) out.push({tone:"warn",text:t("{n} trial class(es) waiting for an answer",{n:td}),btn:t("See"),act:"tab",id:"waitlist"});
   if(!READONLY){
     var late=overdueCharges();
-    if(late.length) out.push({tone:"bad",text:t("{n} fee(s) overdue · {total}",{n:late.length,total:money(late.reduce(function(a,c){return a+c.amount;},0))}),
+    if(late.length) out.push({tone:"bad",text:t("{n} fee(s) overdue · {total}",{n:late.length,total:money(owedSum(late))}),
       btn:t("See"),act:"tab",id:"payments"});
     var gen=toGenerate(thisPeriod());
     if(gen.n&&feesInUse()&&!chargesIn(thisPeriod()).some(function(c){return c.kind==="monthly";}))
@@ -5318,7 +5369,7 @@ function guideChapters(){
       {view:"payments", target:"#feeGenerate, #feePrices, .kpis", write:true, title:t("Creating the fees"),
        text:t("Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.")},
       {view:"payments", target:".payrow, .kpis", write:true, title:t("Marking paid"),
-       text:t("“Mark paid” asks how (cash, MB Way, transfer, card) and when. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
+       text:t("“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
       {view:"payments", target:'[data-act="remindCharge"], [data-act="remindOverdue"], .kpis', write:true, title:t("Reminders"),
        text:t("💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.")},
       {view:"payments", target:'[data-act="exportCharges"], .kpis', title:t("For the accountant"),
@@ -6074,7 +6125,8 @@ var REFUSAL={"bad-hours":"Check the hours.",taken:"Someone else has just chosen 
   "already-booked":"This make-up class is already booked.","in-class":"The player is already in that session.","has-class":"This player already has a weekly class.",overlap:"This player already has a pause on some of those days.",
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
   "too-long":"A closure can cover at most a year.","bad-period":"Check the month.","bad-amount":"Check the amount.",
-  "bad-payment":"Check the payment method and date.",
+  "bad-payment":"Check the payment method and date.","too-much":"That is more than is owed.","charge-changed":"Someone else has just changed one of these charges. Check what is still unpaid.",
+  "below-paid":"More than that is already paid. Remove the part payment first.",settled:"Undo the payment first.",
   "class-full":"Class is full.",gone:"Someone else has already deleted that.","bad-reference":"Something this refers to has been deleted. Check it and save again.",
   "bad-record":"Something is missing or not valid. Check it and save again.","bad-description":"Say what the charge is for."};
 function act(path,payload){
@@ -6639,6 +6691,31 @@ function feeOf(p){
 function feesInUse(){ return Object.keys(feeRules().by).length>0||S.players.some(function(p){return p.monthlyFee!=null;})||(S.charges||[]).length>0; }
 function chargesIn(p){ return (S.charges||[]).filter(function(c){return c.period===p;}); }
 function isOverdue(c){ return c.status==="due"&&c.dueOn&&c.dueOn<today(); }
+/* A charge can be paid in parts: what has come in for it, and what is left. */
+function partsSum(c){ return (c.parts||[]).reduce(function(s,x){return s+x.amount;},0); }
+function paidOf(c){ return c.status==="paid"?c.amount:partsSum(c); }
+function owedOf(c){ return c.status==="due"?Math.round((c.amount-partsSum(c))*100)/100:0; }
+function owedSum(list){ return list.reduce(function(s,c){return s+owedOf(c);},0); }
+/* Everything unpaid, whatever the month, put together by who pays: players
+   whose payer (the guardian, for a minor) has the same phone or email. */
+function owedGroups(){
+  var by={}, out=[];
+  (S.charges||[]).forEach(function(c){ if(owedOf(c)>0) (by[c.playerId]=by[c.playerId]||[]).push(c); });
+  Object.keys(by).forEach(function(pid){
+    var p=byId(S.players,pid), ways=p?recipientsFor(p)[0].ways.map(function(w){return w.value.toLowerCase();}):[];
+    var g={ids:[pid],names:[chargeName(by[pid][0])],ways:ways,charges:by[pid]};
+    out=out.filter(function(o){
+      if(!o.ways.some(function(w){return ways.indexOf(w)>=0;})) return true;
+      g={ids:o.ids.concat(g.ids),names:o.names.concat(g.names),ways:o.ways.concat(g.ways),charges:o.charges.concat(g.charges)}; return false;
+    });
+    out.push(g);
+  });
+  out.forEach(function(g){
+    g.charges.sort(function(a,b){return (a.dueOn||"")<(b.dueOn||"")?-1:1;});
+    g.total=owedSum(g.charges); g.late=g.charges.filter(isOverdue);
+  });
+  return out.sort(function(a,b){return b.late.length-a.late.length||b.total-a.total;});
+}
 function overdueCharges(){ return (S.charges||[]).filter(isOverdue); }
 /* how much of month p a player is charged for (as fees.js monthShare) */
 function monthShare(pid,p){
@@ -6687,26 +6764,27 @@ A.payFilter=function(f){ UI.payFilter=f; render(); };
 function viewPayments(){
   var p=UI.period||(UI.period=thisPeriod()), f=UI.payFilter||"all";
   var list=chargesIn(p), live=list.filter(function(c){return c.status!=="waived";});
-  var sum=function(a){return a.reduce(function(s,c){return s+c.amount;},0);};
+  var sum=function(a,f){return a.reduce(function(s,c){return s+f(c);},0);};
   var paid=live.filter(function(c){return c.status==="paid";}), due=live.filter(function(c){return c.status==="due";});
   var late=due.filter(isOverdue), gen=toGenerate(p), fr=feeRules();
   var nav='<div class="weeknav" role="group" aria-label="'+esc(t("Month"))+'">'+
     '<button class="btn sm icon" data-act="payPrev" aria-label="'+esc(t("Previous month"))+'">‹</button>'+
     '<button class="btn sm wklabel" data-act="payNow" title="'+esc(t("Back to this month"))+'">'+esc(monthLabel(p))+'</button>'+
     '<button class="btn sm icon" data-act="payNext" aria-label="'+esc(t("Next month"))+'">›</button></div>';
-  var h='<div class="row mb">'+nav+
-      ['all','unpaid','paid'].map(function(x){
-        return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid"}[x])+'</button>';
+  var h='<div class="row mb">'+(f==="owed"?'':nav)+
+      ['all','unpaid','paid','owed'].map(function(x){
+        return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid",owed:"Who owes"}[x])+'</button>';
       }).join("")+
       '<div class="grow"></div>'+
       (late.length?'<button class="btn sm" data-act="remindOverdue">💬 '+t("Remind {n} overdue",{n:late.length})+'</button>':'')+
-      (list.length?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
+      (list.length&&f!=="owed"?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
       '<button class="btn sm" data-act="newCharge">+ '+t("Other charge")+'</button>'+
-    '</div>'+
-    '<div class="kpis">'+
-      kpi(t("Expected"),money(sum(live)),t("{n} charge(s)",{n:live.length}))+
-      kpi(t("Received"),money(sum(paid)),live.length?t("{a} of {b}",{a:paid.length,b:live.length}):"")+
-      kpi(t("Outstanding"),money(sum(due)),late.length?t("{n} overdue",{n:late.length}):"")+
+    '</div>';
+  if(f==="owed") return h+viewOwed();
+  h+='<div class="kpis">'+
+      kpi(t("Expected"),money(sum(list,function(c){return c.status==="waived"?paidOf(c):c.amount;})),t("{n} charge(s)",{n:live.length}))+
+      kpi(t("Received"),money(sum(list,paidOf)),live.length?t("{a} of {b}",{a:paid.length,b:live.length}):"")+
+      kpi(t("Outstanding"),money(owedSum(due)),late.length?t("{n} overdue",{n:late.length}):"")+
     '</div>';
   /* late fees from other months, however old, would otherwise go unseen here */
   var older={}; overdueCharges().forEach(function(c){ if(c.period!==p) older[c.period]=(older[c.period]||0)+1; });
@@ -6738,16 +6816,37 @@ function viewPayments(){
   else if(!rows.length) h+='<div class="empty">'+t("Nothing here.")+'</div>';
   h+=rows.map(function(c){
     return '<div class="listrow payrow'+(c.status==="waived"?' waived':'')+'">'+
-      '<span class="grow">'+(byId(S.players,c.playerId)?plink(byId(S.players,c.playerId)):'<b>'+esc(chargeName(c))+'</b>')+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
+      '<span class="grow">'+(byId(S.players,c.playerId)?plink(byId(S.players,c.playerId)):'<b>'+esc(chargeName(c))+'</b>')+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+partLine(c)+'</span></span>'+
       '<span class="payamt">'+money(c.amount)+'</span>'+chargeChip(c)+
       '<span class="payact">'+
         (c.status==="due"&&byId(S.players,c.playerId)&&canMessage(byId(S.players,c.playerId))?'<button class="btn sm icon" data-act="remindCharge" data-id="'+c.id+'" title="'+esc(t("Send a reminder"))+'" aria-label="'+esc(t("Send a reminder"))+'">💬</button>':'')+
-        (c.status==="due"?'<button class="btn sm primary" data-act="payCharge" data-id="'+c.id+'">'+t("Mark paid")+'</button>':
+        (c.status==="due"?'<button class="btn sm primary" data-act="payCharge" data-id="'+c.id+'">'+t("Record payment")+'</button>':
          c.status==="paid"?'<button class="btn sm" data-act="unpayCharge" data-id="'+c.id+'">'+t("Undo")+'</button>':'')+
         '<button class="btn sm icon" data-act="editCharge" data-id="'+c.id+'" title="'+esc(t("Edit"))+'" aria-label="'+esc(t("Edit"))+'">✎</button>'+
       '</span></div>';
   }).join("");
   return h;
+}
+/* "€20 paid, €25 to pay", on a charge paid in part */
+function partLine(c){ return c.status==="due"&&partsSum(c)>0?' · <b>'+t("{a} paid, {b} to pay",{a:money(partsSum(c)),b:money(owedOf(c))})+'</b>':''; }
+/* who owes what in total, across every month */
+function viewOwed(){
+  var gs=owedGroups(), late=gs.filter(function(g){return g.late.length;});
+  if(!gs.length) return '<div class="empty">'+t("Nobody owes anything.")+'</div>';
+  return '<div class="kpis">'+kpi(t("Outstanding"),money(gs.reduce(function(s,g){return s+g.total;},0)),t("All months"))+
+      kpi(t("Overdue"),money(late.reduce(function(s,g){return s+owedSum(g.late);},0)),"")+'</div>'+
+    gs.map(function(g){
+      var months={}; g.charges.forEach(function(c){ months[c.period]=1; });
+      return '<div class="listrow payrow owedrow"><span class="grow">'+
+          g.ids.map(function(id,i){ var p=byId(S.players,id); return p?plink(p):'<b>'+esc(g.names[i])+'</b>'; }).join(", ")+
+          '<span class="tiny muted" style="display:block">'+(g.ids.length>1?t("Same contact")+' · ':'')+t("{n} unpaid charge(s)",{n:g.charges.length})+' · '+
+            Object.keys(months).sort().map(function(m){return esc(monthLabel(m));}).join(", ")+'</span></span>'+
+        '<span class="payamt">'+money(g.total)+'</span>'+(g.late.length?chargeChip(g.late[0]):chargeChip(g.charges[0]))+
+        '<span class="payact">'+(g.ids.some(function(id){var p=byId(S.players,id); return p&&canMessage(p);})?
+          '<button class="btn sm icon" data-act="remindOwed" data-id="'+g.ids[0]+'" title="'+esc(t("Send a reminder"))+'" aria-label="'+esc(t("Send a reminder"))+'">💬</button>':'')+
+        '<button class="btn sm primary" data-act="payFamily" data-id="'+g.ids[0]+'">'+t("Record payment")+'</button></span></div>';
+    }).join("")+
+    '<p class="tiny muted mt">'+t("Players with the same phone or email are shown together. For under-18s it is the guardian's.")+'</p>';
 }
 
 A.genFees=function(p){
@@ -6757,23 +6856,51 @@ A.genFees=function(p){
   }).catch(function(){});
 };
 function lastMethod(){ try{ return localStorage.getItem("bandeja.payMethod")||"mbway"; }catch(e){ return "mbway"; } }
+function owedGroupOf(pid){ return owedGroups().filter(function(g){return g.ids.indexOf(pid)>=0;})[0]; }
 A.payCharge=function(id){
-  var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
-  openModal(t("Payment from {name}",{name:chargeName(c)}),
-    '<p style="margin:0 0 12px"><b style="font-size:22px">'+money(c.amount)+'</b> <span class="muted small">'+esc(chargeDesc(c))+' · '+esc(monthLabel(c.period))+'</span></p>'+
-    '<div class="grid g2">'+
+  var c=(S.charges||[]).filter(function(x){return x.id===id;})[0], g=c&&owedGroupOf(c.playerId); if(g) payDialog(g,[id]);
+};
+A.payFamily=function(pid){ var g=owedGroupOf(pid); if(g) payDialog(g,g.charges.map(function(c){return c.id;})); };
+/* One payment, over everything ticked. Less than the total pays the oldest
+   first and leaves the rest unpaid. */
+function payDialog(g,on){
+  var one=g.charges.length===1, c0=g.charges[0];
+  openModal(t("Payment from {name}",{name:g.names.join(", ")}),
+    (one?'<p style="margin:0 0 12px"><b style="font-size:22px">'+money(owedOf(c0))+'</b> <span class="muted small">'+esc(chargeDesc(c0))+' · '+esc(monthLabel(c0.period))+partLine(c0)+'</span></p>':
+      '<div class="mb" id="pyList">'+g.charges.map(function(c){
+        return '<label class="check"><input type="checkbox" data-pay="'+c.id+'"'+(on.indexOf(c.id)>=0?' checked':'')+'> <span class="grow">'+
+          (g.ids.length>1?esc(chargeName(c))+' · ':'')+esc(monthLabel(c.period))+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+partLine(c)+'</span></span><b>'+money(owedOf(c))+'</b></label>';
+      }).join("")+'</div>')+
+    '<div class="grid g3">'+
+      fText("pyAmount",t("Amount ({currency})",{currency:feeRules().currency}),"","0.00")+
       fSel("pyMethod",t("Paid by"),lastMethod(),Object.keys(METHOD_LABEL).map(function(k){return {v:k,t:t(METHOD_LABEL[k])};}))+
       '<label class="f"><span>'+t("On")+'</span><input class="inp" type="date" id="pyDate" value="'+today()+'" max="'+today()+'"></label>'+
-    '</div>',
-    footCS(t("Mark paid")),
+    '</div><div class="small muted" id="pyLeft" aria-live="polite"></div>',
+    footCS(t("Record payment")),
     function(){
-      var m=mval("pyMethod"), d=mval("pyDate")||today();
+      var m=mval("pyMethod"), d=mval("pyDate")||today(), amt=parseMoney(mval("pyAmount")), list=picked();
       if(d>today()){ toast(t("Check the dates.")); return; }
+      if(!list.length||!(amt>0)){ toast(t("Check the amount.")); return; }
+      if(cents(amt)>cents(owedSum(list))){ toast(t("That is more than is owed.")); return; }
+      var left=cents(amt), items=[];
+      list.forEach(function(c){ var x=Math.min(left,cents(owedOf(c))); if(x>0) items.push({chargeId:c.id,amount:x/100}); left-=x; });
       try{ localStorage.setItem("bandeja.payMethod",m); }catch(e){}
       closeModal();
-      act("charge/status",{id:id,status:"paid",method:m,paidOn:d}).then(function(){ toast(t("Payment recorded.")); }).catch(function(){});
+      act("payment",{items:items,method:m,paidOn:d}).then(function(){ toast(t("Payment recorded.")); }).catch(function(){});
     });
-};
+  var cents=function(v){ return Math.round(v*100); }, box=document.getElementById("pyAmount"), listEl=document.getElementById("pyList");
+  var picked=function(){ return one?g.charges:g.charges.filter(function(c){ return listEl.querySelector('[data-pay="'+c.id+'"]').checked; }); };
+  var say=function(){
+    var amt=parseMoney(box.value), all=owedSum(picked()), e=document.getElementById("pyLeft");
+    e.textContent=amt>0&&cents(amt)<cents(all)?t("{amount} stays unpaid.",{amount:money(all-amt)})+(picked().length>1?" "+t("The oldest is paid first."):"")
+      :cents(amt||0)>cents(all)?t("That is more than is owed."):"";
+  };
+  var fill=function(){ box.value=owedSum(picked()).toFixed(2); say(); };
+  box.setAttribute("inputmode","decimal"); box.addEventListener("input",say);
+  if(listEl) listEl.addEventListener("change",fill);
+  fill();
+}
+A.delPart=function(id){ closeModal(); act("payment/delete",{id:id}).then(function(){ toast(t("Payment removed.")); }).catch(function(){}); };
 A.unpayCharge=function(id){
   act("charge/status",{id:id,status:"due"}).then(function(){ toast(t("Back to unpaid.")); }).catch(function(){});
 };
@@ -6788,6 +6915,9 @@ function chargeForm(c){
       fText("chAmount",t("Amount ({currency})",{currency:feeRules().currency}),c.amount==null?"":String(c.amount),"0.00")+
       '<label class="f"><span>'+t("Due on")+'</span><input class="inp" type="date" id="chDue" value="'+esc(c.dueOn||today())+'"></label>'+
     '</div>'+
+    ((c.parts||[]).length?'<h4 class="hsec">'+t("Paid so far")+'</h4>'+c.parts.map(function(x){
+      return '<div class="listrow payrow compact"><span class="grow">'+esc(fmtDate(x.paidOn,{day:"numeric",month:"short",year:"numeric"}))+' · '+esc(t(METHOD_LABEL[x.method]||"Other"))+'</span>'+
+        '<span class="payamt">'+money(x.amount)+'</span>'+(c.status==="due"?'<button class="btn sm danger" data-act="delPart" data-id="'+x.id+'">'+t("Remove")+'</button>':'')+'</div>'; }).join(""):'')+
     (isNew?'':'<div class="row mt">'+
       (c.status==="waived"?'<button class="btn sm" data-act="unwaiveCharge" data-id="'+c.id+'">'+t("Charge it again")+'</button>':
        c.status==="due"?'<button class="btn sm" data-act="waiveCharge" data-id="'+c.id+'">'+t("Waive")+'</button>':'')+
@@ -6901,11 +7031,11 @@ function saveFile(name,type,text){
 }
 A.exportCharges=function(){
   var p=UI.period||thisPeriod(), num=csvNum;
-  var rows=[[t("Player"),t("What for"),t("Amount"),t("Status"),t("Due on"),t("Paid on"),t("Paid by")]].concat(
+  var rows=[[t("Player"),t("What for"),t("Amount"),t("Status"),t("Due on"),t("Paid on"),t("Paid by"),t("Received"),t("Outstanding")]].concat(
     chargesIn(p).map(function(c){
       return [chargeName(c),chargeDesc(c),num(c.amount),
         c.status==="paid"?t("Paid"):c.status==="waived"?t("Waived"):isOverdue(c)?t("Overdue"):t("Unpaid"),
-        c.dueOn,c.paidOn||"",c.method?t(METHOD_LABEL[c.method]||"Other"):""];
+        c.dueOn,c.paidOn||"",c.method?t(METHOD_LABEL[c.method]||"Other"):"",num(paidOf(c)),num(owedOf(c))];
     }));
   saveCsv("bandeja-"+p,rows);
 };
@@ -7139,12 +7269,13 @@ function renderPlayerCard(){
   /* money (only ever sent to owners and coordinators) */
   if(d.charges.length){
     var due=d.charges.filter(function(c){return c.status==="due";});
-    h+='<h4 class="hsec">'+t("Payments")+(due.length?' <span class="chip '+(due.some(isOverdue)?'bad':'warn')+'" style="font-size:11px">'+t("{amount} unpaid",{amount:money(due.reduce(function(a,c){return a+c.amount;},0))})+'</span>':'')+'</h4>'+
+    h+='<h4 class="hsec">'+t("Payments")+(due.length?' <span class="chip '+(due.some(isOverdue)?'bad':'warn')+'" style="font-size:11px">'+t("{amount} unpaid",{amount:money(owedSum(due))})+'</span>':'')+'</h4>'+
       d.charges.slice(0,6).map(function(c){
-        return '<div class="listrow payrow compact"><span class="grow">'+esc(monthLabel(c.period))+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+'</span></span>'+
+        return '<div class="listrow payrow compact"><span class="grow">'+esc(monthLabel(c.period))+'<span class="tiny muted" style="display:block">'+esc(chargeDesc(c))+partLine(c)+'</span></span>'+
           '<span class="payamt">'+money(c.amount)+'</span>'+chargeChip(c)+'</div>';
       }).join("")+
-      (due.some(isOverdue)&&canMessage(p)?'<div class="row mt"><button class="btn sm" data-act="remindPlayer" data-id="'+p.id+'">💬 '+t("Send a reminder")+'</button></div>':'');
+      (due.length?'<div class="row mt"><button class="btn sm primary" data-act="payFamily" data-id="'+p.id+'">'+t("Record payment")+'</button>'+
+        (due.some(isOverdue)&&canMessage(p)?'<button class="btn sm" data-act="remindPlayer" data-id="'+p.id+'">💬 '+t("Send a reminder")+'</button>':'')+'</div>':'');
   }
   /* level history */
   if(levels.length){
@@ -7226,7 +7357,7 @@ function recipientsFor(p){
   if(p.minor&&p.guardianContact) return [{name:p.guardianName||p.name,guardian:true,player:p,ways:parseContact(p.guardianContact)}];
   return [{name:p.name,guardian:false,player:p,ways:parseContact(p.contact)}];
 }
-var MSG_SUBJECT={cancel:"Class cancelled",sub:"Another coach for one class",makeup:"Make-up class booked",trial:"Your trial class",trialafter:"Your trial class",fee:"Fee reminder",closed:"Closed days",general:"Message from {academy}"};
+var MSG_SUBJECT={cancel:"Class cancelled",sub:"Another coach for one class",makeup:"Make-up class booked",trial:"Your trial class",trialafter:"Your trial class",fee:"Fee reminder",owed:"Fee reminder",closed:"Closed days",general:"Message from {academy}"};
 function msgText(kind,r,v){
   var g=r.guardian, n=firstName(r.name), pl=r.player.name, A0=S.academy.name||"", lines=[];
   if(kind==="cancel"){
@@ -7249,6 +7380,11 @@ function msgText(kind,r,v){
   } else if(kind==="fee"){
     lines.push(g?t("Hello {name}! A reminder that {player}'s {month} fee ({amount}) is still unpaid. It was due on {date}.",{name:n,player:pl,month:v.month,amount:v.amount,date:v.date})
                 :t("Hello {name}! A reminder that your {month} fee ({amount}) is still unpaid. It was due on {date}.",{name:n,month:v.month,amount:v.amount,date:v.date}));
+    if(msgRules().payHow) lines.push(t("How to pay: {how}",{how:msgRules().payHow}));
+  } else if(kind==="owed"){
+    lines.push(t("Hello {name}! A reminder of what is still unpaid:",{name:n}));
+    v.list.forEach(function(x){ lines.push("- "+x); });
+    lines.push(t("Total: {amount}",{amount:v.amount}));
     if(msgRules().payHow) lines.push(t("How to pay: {how}",{how:msgRules().payHow}));
   } else if(kind==="closed"){
     lines.push(v.from===v.to?t("Hello {name}! There are no classes on {date}.",{name:n,date:v.fromL})
@@ -7350,12 +7486,18 @@ function trialPlayers(k,from,to){
 function feeItems(charges){
   var out=[];
   charges.forEach(function(c){ var p=byId(S.players,c.playerId); if(!p) return;
-    recipientsFor(p).forEach(function(r){ out.push({r:r,v:{month:LANG==='en'?monthLabel(c.period):monthLabel(c.period).toLowerCase(),amount:money(c.amount),date:fmtDate(c.dueOn,{day:"numeric",month:"long"})}}); }); });
+    recipientsFor(p).forEach(function(r){ out.push({r:r,v:{month:LANG==='en'?monthLabel(c.period):monthLabel(c.period).toLowerCase(),amount:money(owedOf(c)),date:fmtDate(c.dueOn,{day:"numeric",month:"long"})}}); }); });
   return out;
 }
 A.remindCharge=function(id){
   var c=(S.charges||[]).filter(function(x){return x.id===id;})[0]; if(!c) return;
   openMessages("fee",t("Fee reminder"),feeItems([c]));
+};
+/* one message for everything a family owes */
+A.remindOwed=function(pid){
+  var g=owedGroupOf(pid), p=g&&g.ids.map(function(i){return byId(S.players,i);}).filter(function(x){return x&&canMessage(x);})[0]; if(!p) return;
+  openMessages("owed",t("Fee reminder"),itemsFor([p],{amount:money(g.total),list:g.charges.map(function(c){
+    return (g.ids.length>1?chargeName(c)+", ":"")+(c.kind==="other"?c.description+", ":"")+monthLabel(c.period)+": "+money(owedOf(c)); })}));
 };
 A.remindOverdue=function(){ openMessages("fee",t("Fee reminders"),feeItems(overdueCharges())); };
 A.remindPlayer=function(id){ openMessages("fee",t("Fee reminder"),feeItems(overdueCharges().filter(function(c){return c.playerId===id;}))); };

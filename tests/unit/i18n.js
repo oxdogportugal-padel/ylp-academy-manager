@@ -24,6 +24,7 @@ while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1]
  'Here', 'No-show', 'Excused', 'Came to the session', 'Did not come and did not let us know', 'Let us know in advance',
  'Only when the player lets us know', 'For any absence', 'Never',
  /* payments: tab labels, filters, METHOD_LABEL, REFUSAL */
+ 'Who owes', 'Someone else has just changed one of these charges. Check what is still unpaid.', 'More than that is already paid. Remove the part payment first.', 'Undo the payment first.',
  'Payments', 'Fees', 'All', 'Unpaid', 'Paid', 'Cash', 'MB Way', 'Bank transfer', 'Card', 'Other',
  'Check the hours.', 'This player already has a pause on some of those days.', 'Someone else has just chosen a substitute.', 'Another coach for one class', 'Check the month.', 'Check the payment method and date.',
  /* MSG_SUBJECT */
