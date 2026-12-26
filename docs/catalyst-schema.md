@@ -42,6 +42,10 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | Makeups | `5361000000099009` |
 | Charges | `5361000000100393` |
 | PlayerNotes | `5361000000099374` |
+| PartPayments | `5361000000132609` |
+| Packs | `5361000000134289` |
+| CoachRates | `5361000000130750` |
+| CoachPayments | `5361000000133235` |
 
 `Closures`, `Attendance` and `Makeups` (dated sessions, December 2026) exist in
 Development only so far; create them in Production with the same columns when
@@ -231,6 +235,32 @@ CREATEDTIME. One row per academy with PlayerId 0, ClassId 0 and ToDate
 deleted their rows get a random negative PlayerId, so somebody left but nobody
 can say who. Read by `month/summary`. Created 25 Dec 2026, Development only so
 far; App User has no permissions on it.
+
+**PartPayments** — AcademyId bigint req indexed · ChargeId bigint req indexed ·
+Period int req indexed (the charge's month) · Amount double(2dp) req ·
+Method varchar(30) req · PaidOn int req indexed (YYYYMMDD)
+
+Money received for part of a charge, before the payment that settled it. The
+settling payment is the charge itself (Status `paid`, Method, PaidOn), worth
+the amount minus these rows; so a charge paid in one go has none. Never more
+than the charge: checked again after writing.
+
+**Packs** — AcademyId bigint req indexed · PlayerId bigint req indexed ·
+Size int req · FromDate int req · ToDate int req (99991231 = no limit) ·
+ChargeId bigint req (0 = free) · EndedOn int (0 = running)
+
+What is left is never stored: `packUse` counts it from `Attendance`. The price
+is a `Charges` row of Kind other with Description `pack/<size>`.
+
+**CoachRates** — AcademyId bigint req indexed · CoachId bigint req indexed ·
+FromPeriod int req (YYYYMM, 0 = always) · Rate double(2dp) req, per hour
+
+**CoachPayments** — AcademyId bigint req indexed · CoachId bigint req indexed ·
+CoachName varchar(255) · Period int req indexed (the month paid for) ·
+Amount double(2dp) req · Method varchar(30) req · PaidOn int req
+
+These four were created 26 Dec 2026, Development only so far; App User has no
+permissions on them. Rates and payments stay when a coach is deleted.
 
 **Trials** — AcademyId bigint req indexed · PlayerId bigint indexed ·
 ClassId bigint req indexed · SessionDate int req indexed (YYYYMMDD) ·

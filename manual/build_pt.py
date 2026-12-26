@@ -228,7 +228,7 @@ def build():
     f.append(figure("payments", "O mês: o que devia entrar, o que entrou e o que falta. O que está em atraso aparece "
                                 "primeiro, a vermelho.", 1.0, 360))
     f.extend(steps([
-        "<b>Marcar pago</b> pergunta como e quando. Enganou-se? <b>Anular</b> volta atrás.",
+        "<b>Registar pagamento</b> pergunta quanto, como e quando. Enganou-se? <b>Anular</b> volta atrás.",
         "<b>Lembrar em atraso</b> escreve um lembrete para cada um, com a forma de pagar.",
         "<b>Outra cobrança</b> serve para um torneio, uma raquete, uma aula particular.",
         "<b>Exportar CSV</b> guarda o mês numa folha de cálculo, para o contabilista.",
@@ -237,10 +237,26 @@ def build():
                "não recebe dinheiro nem emite faturas: regista o que combinou e o que recebeu. Só o dono e o "
                "coordenador veem pagamentos."))
     f.append(PageBreak())
-    f.append(P("Horas dos treinadores", "h2"))
+    f.append(P("Pagar em partes e quem deve", "h2"))
+    f.append(P("Um pagamento pode cobrir várias mensalidades de uma vez, ou só parte de uma: escolha a que se destina e "
+               "escreva o valor. Se não chegar, paga-se primeiro o mais antigo e o resto fica por pagar. <b>Quem deve</b> "
+               "soma todos os meses de cada jogador, e junta irmãos com o mesmo contacto. Para retirar um pagamento "
+               "parcial, toque no lápis da cobrança."))
+    f.append(figure("pay-part", "Um pagamento para tudo o que um jogador deve, ou só para uma parte.", .62, 260))
+    f.append(P("Packs de aulas", "h2"))
+    f.append(P("<b>+ Pack</b> vende várias aulas juntas, por exemplo 10. Cada aula com presença marcada desconta uma, e o "
+               "Início avisa quando resta uma ou nenhuma. O preço é uma cobrança como as outras. Enquanto o pack durar o "
+               "jogador não tem mensalidade; <b>Terminar</b> volta a ela. Se uma falta sem aviso desconta aula, "
+               "decide-se nas regras da academia."))
+    f.append(figure("packs", "<b>Packs</b> mostra quantas aulas restam a cada jogador.", 1.0, 170))
+    f.append(PageBreak())
+    f.append(P("Horas e pagamento dos treinadores", "h2"))
     f.append(P("Em <b>Gerir › Horas dos treinadores</b> vê o que cada treinador deu em cada mês. As sessões canceladas "
                "não contam, e as de um substituto contam para quem as deu. Mudar ou apagar uma aula não altera as horas "
                "já dadas. <b>Exportar CSV</b> guarda uma linha por sessão."))
+    f.append(P("<b>Definir valor</b> dá a um treinador um preço por hora, para todos os meses ou a partir de um: um aumento "
+               "não altera os meses anteriores. O Bandeja mostra então quanto deve a cada um, e <b>Pagar</b> regista o "
+               "que pagou. O dinheiro envia-o como costuma fazer."))
     f.append(figure("coach-hours", "<b>Sessões</b> mostra cada dia, e onde faltou marcar presenças.", 1.0, 260))
 
     f.append(PageBreak())

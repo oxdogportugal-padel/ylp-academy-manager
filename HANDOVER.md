@@ -282,6 +282,14 @@ PDF downloadable from there (`client/guia/`).
   Planner only: no change to the function or the database. The calendar file
   has not been opened on a real phone.
 
+- **Payments management (December 2026).** Part payments, one payment over
+  several charges, "Who owes" by family; class packs counted down from
+  attendance; coach rates and payments in Coach hours. New tables
+  `PartPayments`, `Packs`, `CoachRates`, `CoachPayments` (Development only):
+  the function needs them to load any academy. Invoices and online payment are
+  not built: provider and account still to be agreed. `tests/unit/parts.js`,
+  `packs.js`, `coachpay.js`; `tests/browser/parts.js`, `packs.js`.
+
 ## Still outstanding
 
 1. **English edition of the guide** (`manual/build.py`) is behind the
@@ -300,7 +308,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory`, `PartPayments`, `Packs`, `CoachRates`, `CoachPayments` plus the `Players.MonthlyFee` column.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

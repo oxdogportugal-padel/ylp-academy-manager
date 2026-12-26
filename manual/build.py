@@ -344,7 +344,7 @@ def build():
     f.append(figure("payments", "The month: what should come in, what came in and what is missing. Overdue comes first, "
                                 "in red.", 1.0, 360))
     f.extend(steps([
-        "<b>Mark paid</b> asks how and when. Made a mistake? <b>Undo</b> takes it back.",
+        "<b>Record payment</b> asks how much, how and when. Made a mistake? <b>Undo</b> takes it back.",
         "<b>Remind overdue</b> writes a reminder for each one, with how to pay.",
         "<b>Other charge</b> is for a tournament, a racket, a private lesson.",
         "<b>Export CSV</b> saves the month as a spreadsheet, for your accountant.",
@@ -353,10 +353,26 @@ def build():
                "payments or issue invoices: it records what you agreed and what you received. Only the owner and the "
                "coordinator see payments."))
     f.append(PageBreak())
-    f.append(P("Coach hours", "h2"))
+    f.append(P("Part payments and who owes", "h2"))
+    f.append(P("A payment can cover several fees at once, or part of one: tick what it is for and write the amount. "
+               "If it does not reach, the oldest is paid first and the rest stays unpaid. <b>Who owes</b> adds up every "
+               "month for each player, and puts brothers and sisters with the same contact together. To take back a part "
+               "payment, tap the pencil on the charge."))
+    f.append(figure("pay-part", "One payment for everything a player owes, or only part of it.", .62, 260))
+    f.append(P("Class packs", "h2"))
+    f.append(P("<b>+ Pack</b> sells a number of classes together, such as 10. Each class marked as attended takes one "
+               "off, and Home warns when one or none is left. The price is a charge like any other. While the pack runs "
+               "the player gets no monthly fee; <b>End</b> goes back to it. Whether a no-show uses a class is in the "
+               "academy's rules."))
+    f.append(figure("packs", "<b>Packs</b> shows how many classes each player has left.", 1.0, 170))
+    f.append(PageBreak())
+    f.append(P("Coach hours and pay", "h2"))
     f.append(P("<b>Manage &gt; Coach hours</b> shows what each coach gave in each month. Cancelled sessions do not count, "
                "and a substitute's count for whoever gave them. Changing or deleting a class does not alter the hours "
                "already given. <b>Export CSV</b> saves one line per session."))
+    f.append(P("<b>Set rate</b> gives a coach a price per hour, for every month or from one month on: a raise does not "
+               "change the months before. Bandeja then shows what each is owed, and <b>Pay</b> records what you paid. "
+               "The money itself you send your usual way."))
     f.append(figure("coach-hours", "<b>Sessions</b> shows each day, and where attendance was not taken.", 1.0, 260))
 
     f.append(PageBreak())

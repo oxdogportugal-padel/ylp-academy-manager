@@ -207,7 +207,7 @@ async function loadAcademy(zcql, academyId) {
    has finished the tour. The raw settings and the list of who else has are not
    the caller's business; nor, for coaches and viewers, are the prices, how the
    academy is paid, or the owner's email. */
-const OWNER_RULES = ['feeByWeekly', 'feeCurrency', 'feeDueDay', 'pauseFee', 'msgPayHow'];
+const OWNER_RULES = ['feeByWeekly', 'feeCurrency', 'feeDueDay', 'pauseFee', 'packNoShow', 'msgPayHow'];
 function publicAcademy(academy, me) {
   if (!academy) return null;
   const out = Object.assign({}, academy);
@@ -234,6 +234,20 @@ const CHARGE_COLS = ['ROWID', 'PlayerId', 'PlayerName', 'Period', 'Kind', 'Descr
 const PART_COLS = ['ROWID', 'ChargeId', 'Period', 'Amount', 'Method', 'PaidOn'].map((c) => 'PartPayments.' + c).join(', ');
 const partsWhere = (zcql, academyId, cond) => query(zcql, `SELECT ${PART_COLS} FROM PartPayments
   WHERE PartPayments.AcademyId = ${num(academyId)} AND ${cond}`);
+const PACK_COLS = ['ROWID', 'PlayerId', 'Size', 'FromDate', 'ToDate', 'ChargeId', 'EndedOn'].map((c) => 'Packs.' + c).join(', ');
+/* An academy's packs (or one player's), with what is left of the open ones. */
+async function readPacks(zcql, academyId, rules, today, playerId) {
+  const packs = (await query(zcql, `SELECT ${PACK_COLS} FROM Packs WHERE Packs.AcademyId = ${num(academyId)}${playerId ? ` AND Packs.PlayerId = ${num(playerId)}` : ''}`))
+    .map((k) => ({ id: sid(k.ROWID), playerId: sid(k.PlayerId), size: num(k.Size), from: num(k.FromDate), to: num(k.ToDate),
+                   chargeId: num(k.ChargeId) ? sid(k.ChargeId) : null, ended: num(k.EndedOn) }));
+  const open = packs.filter((k) => !k.ended), ids = [...new Set(open.map((k) => num(k.playerId)))], marks = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    marks.push(...await query(zcql, `SELECT Attendance.ROWID, Attendance.PlayerId, Attendance.SessionDate, Attendance.Status FROM Attendance
+      WHERE Attendance.AcademyId = ${num(academyId)} AND Attendance.SessionDate >= ${Math.min(...open.map((k) => k.from))} AND Attendance.PlayerId IN (${ids.slice(i, i + 100).join(', ')})`));
+  }
+  return F.packUse(packs, marks.map((m) => ({ playerId: sid(m.PlayerId), date: num(m.SessionDate), status: m.Status })), rules, today);
+}
+const mapPack = (k) => Object.assign({}, k, { from: S.ymd(k.from), to: k.to >= S.OPEN_END ? '' : S.ymd(k.to), ended: k.ended ? S.ymd(k.ended) : '', fullOn: k.fullOn ? S.ymd(k.fullOn) : '' });
 async function readAll(zcql, academyId, academy) {
   const where = `AcademyId = ${num(academyId)}`;
   const today = S.todayIn(academy && academy.timezone);
@@ -241,7 +255,7 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts, packs] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -281,7 +295,8 @@ async function readAll(zcql, academyId, academy) {
     query(zcql, `SELECT ${TRIAL_COLS} FROM Trials WHERE Trials.${where} AND Trials.SessionDate >= ${S.addDays(today, -365)}`),
     /* as far back as a month's fees can still be made */
     query(zcql, `SELECT ${PAUSE_COLS} FROM Pauses WHERE Pauses.${where} AND Pauses.ToDate >= ${S.addDays(today, -400)}`),
-    partsWhere(zcql, academyId, `PartPayments.Period >= ${feeSince}`)
+    partsWhere(zcql, academyId, `PartPayments.Period >= ${feeSince}`),
+    readPacks(zcql, academyId, academy && academy.rules, today)
   ]);
   const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
     .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
@@ -357,7 +372,7 @@ async function readAll(zcql, academyId, academy) {
     substitutes: S.liveSubs(subs.map(mapSub),
       classes.filter(alive).map((k) => ({ id: sid(k.ROWID), day: num(k.DayOfWeek), coachId: sid(k.CoachId) })),
       coaches.filter(alive).map((c) => sid(c.ROWID))).map((x) => Object.assign(x, { date: S.ymd(x.date) })),
-    charges: charges.map((c) => mapCharge(c, parts))
+    charges: charges.map((c) => mapCharge(c, parts)), packs: packs.map(mapPack)
   };
 }
 const mapPart = (x) => ({ id: sid(x.ROWID), amount: F.money(x.Amount), method: x.Method || '', paidOn: S.ymd(x.PaidOn) });
@@ -767,7 +782,7 @@ async function deleteRecord(app, zcql, academyId, academy, collection, id) {
       await app.datastore().table('SeatHistory').updateRow({ ROWID: sid(x.ROWID), PlayerId: nobody });
     }
     /* a removed player leaves nothing behind: seats, marks and make-ups */
-    for (const [t, col] of [['ClassEnrollments', 'PlayerId'], ['Attendance', 'PlayerId'], ['Makeups', 'PlayerId'], ['PlayerNotes', 'PlayerId'], ['Pauses', 'PlayerId']]) {
+    for (const [t, col] of [['ClassEnrollments', 'PlayerId'], ['Attendance', 'PlayerId'], ['Makeups', 'PlayerId'], ['PlayerNotes', 'PlayerId'], ['Pauses', 'PlayerId'], ['Packs', 'PlayerId']]) {
       const rows = await query(zcql,
         `SELECT ${t}.ROWID FROM ${t} WHERE ${t}.${col} = ${num(id)} AND ${t}.AcademyId = ${num(academyId)}`);
       if (rows.length) await app.datastore().table(t).deleteRows(rows.map((r) => sid(r.ROWID)));
@@ -825,7 +840,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    here too, or deleting an academy leaves its rows behind. Its people go
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
-const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments',
+const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments', 'CoachRates', 'CoachPayments', 'Packs',
   'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions', 'ClassHistory', 'SeatHistory', 'Trials', 'Pauses',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
@@ -851,8 +866,10 @@ async function cleanOld(app, zcql, academy, budgetMs) {
   if (!cut) return;
   const until = Date.now() + budgetMs, mine = (t) => `${t}.AcademyId = ${num(academy.id)}`;
   const found = [];
+  /* what is left of a pack is counted from the marks: they stay while it runs */
+  const held = [...new Set((await query(zcql, `SELECT ${PACK_COLS} FROM Packs WHERE ${mine('Packs')} AND Packs.EndedOn = 0 AND Packs.FromDate <= ${cut} AND Packs.ToDate >= ${today}`)).map((k) => num(k.PlayerId)))];
   for (const [table, what, where] of [
-    ['Attendance', 'attendance mark(s)', `Attendance.SessionDate <= ${cut}`],
+    ['Attendance', 'attendance mark(s)', `Attendance.SessionDate <= ${cut}${held.length ? ` AND Attendance.PlayerId NOT IN (${held.slice(0, 200).join(', ')})` : ''}`],
     ['Makeups', 'make-up(s)', `Makeups.FromDate <= ${cut} AND Makeups.ExpiresOn <= ${cut}`],
     ['Substitutions', 'substitute(s)', `Substitutions.SessionDate <= ${cut}`],
     ['Trials', 'trial class(es)', `Trials.SessionDate <= ${cut}`],
@@ -970,11 +987,11 @@ function stripContacts(p) {
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
   if (me.role !== 'coach') return Object.assign({}, data, { coachId: null,
-    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [] });
+    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [], packs: [] });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
-             today: data.today, closures: [], attendance: [], makeups: [], trials: [], pauses: [], substitutes: [], charges: [] };
+             today: data.today, closures: [], attendance: [], makeups: [], trials: [], pauses: [], substitutes: [], charges: [], packs: [] };
   }
   /* their own classes, and the ones they stand in for: those come marked
      `cover`, for the dates in `substitutes` only, until SUB_DAYS after */
@@ -1021,7 +1038,7 @@ function viewFor(me, data) {
     trials,
     pauses,
     substitutes,
-    charges: []
+    charges: [], packs: []
   };
 }
 
@@ -1120,6 +1137,25 @@ async function allClasses(zcql, academyId) {
 }
 /* Every session of a stretch of days, given and cancelled, from the classes as
    they were at the time, with the marks taken in them. */
+/* What coaches are paid: rates per hour, and what was paid for a month. */
+async function coachPay(zcql, academyId, period) {
+  const own = (t) => `${t}.AcademyId = ${num(academyId)}`;
+  const [rates, paid] = await Promise.all([
+    query(zcql, `SELECT CoachRates.ROWID, CoachRates.CoachId, CoachRates.FromPeriod, CoachRates.Rate FROM CoachRates WHERE ${own('CoachRates')}`),
+    query(zcql, `SELECT CoachPayments.ROWID, CoachPayments.CoachId, CoachPayments.CoachName, CoachPayments.Amount, CoachPayments.Method, CoachPayments.PaidOn
+                 FROM CoachPayments WHERE ${own('CoachPayments')} AND CoachPayments.Period = ${num(period)}`)
+  ]);
+  return { rates: rates.map((x) => ({ id: sid(x.ROWID), coachId: sid(x.CoachId), from: num(x.FromPeriod), rate: num(x.Rate) })),
+           paid: paid.map((x) => Object.assign(mapPart(x), { coachId: sid(x.CoachId), coach: x.CoachName || '' })) };
+}
+/* The name of a coach of this academy, one since deleted included. */
+async function coachNamed(zcql, academyId, id) {
+  const now = await query(zcql, `SELECT Coaches.ROWID, Coaches.Name FROM Coaches WHERE Coaches.ROWID = ${num(id)} AND Coaches.AcademyId = ${num(academyId)}`);
+  if (now.length) return now[0].Name;
+  const was = await query(zcql, `SELECT ClassHistory.ROWID, ClassHistory.CoachName FROM ClassHistory WHERE ClassHistory.CoachId = ${num(id)} AND ClassHistory.AcademyId = ${num(academyId)}`);
+  if (!was.length) throw refuse(404, 'gone', 'Coach not found');
+  return was[0].CoachName || '';
+}
 async function givenBetween(zcql, academyId, academy, from, to) {
   const today = S.todayIn(academy.timezone), own = (t) => `${t}.AcademyId = ${num(academyId)}`;
   const [coaches, classes, history, closures, subs, marks] = await Promise.all([
@@ -2032,16 +2068,67 @@ async function handler(req, res) {
       const period = F.pint(body.period);
       if (!period) return send(400, { error: 'bad-period', message: 'Check the month.' });
       const from = period * 100 + 1, to = S.addDays(F.addMonths(period, 1) * 100 + 1, -1);
-      const g = await givenBetween(zcql, me.academyId, academy, from, to);
+      const [g, pay] = await Promise.all([givenBetween(zcql, me.academyId, academy, from, to), coachPay(zcql, me.academyId, period)]);
       const marked = new Set(g.marks.map((a) => `${a.classId}|${a.date}`)), names = g.coachNames;
       const cut = S.keepCutoff(academy.rules, g.today);
       return send(200, {
         period: F.pstr(period), incomplete: !!cut && from <= cut,
+        rates: [...new Set(pay.rates.map((x) => x.coachId))].map((id) => ({ coachId: id, rate: F.rateIn(pay.rates, id, period) })).filter((x) => x.rate !== null),
+        paid: pay.paid.map((x) => Object.assign(x, { coach: names[x.coachId] || x.coach })).sort((a, b) => (a.paidOn < b.paidOn ? -1 : 1)),
         sessions: g.given
           .map((x) => ({ classId: x.classId, venueId: x.venueId, date: S.ymd(x.date), start: x.start, duration: x.duration, done: x.done,
             coachId: x.coachId, coach: names[x.coachId] || x.coachName, insteadOf: x.insteadOf ? names[x.insteadOf] || x.insteadOfName || '—' : '',
             marked: marked.has(`${x.classId}|${x.date}`) }))
       });
+    }
+
+    /* A coach's rate per hour, from a month on (or since always). Later
+       changes are replaced; the months before keep the rate they had. */
+    if (path === 'coach/rate') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const rate = F.money(body.rate), from = body.from ? F.pint(body.from) : 0, table = app.datastore().table('CoachRates');
+      if (!(rate >= 0) || rate > 10000 || body.rate === null || body.rate === '') return send(400, { error: 'bad-amount', message: 'Check the amount.' });
+      if (body.from && !from) return send(400, { error: 'bad-period', message: 'Check the month.' });
+      await coachNamed(zcql, me.academyId, body.coachId);
+      const id = sid(body.coachId), later = async () => (await coachPay(zcql, me.academyId, 0)).rates.filter((x) => x.coachId === id && x.from >= from).map((x) => x.id);
+      const old = await later();
+      await table.insertRow({ AcademyId: me.academyId, CoachId: id, FromPeriod: from, Rate: rate });
+      await dropRows(app, 'CoachRates', old);
+      /* set twice at the same moment: one stays, the same whoever looks */
+      const lower = (a, b) => a.length - b.length || (a < b ? -1 : 1);
+      await dropRows(app, 'CoachRates', (await later()).sort(lower).slice(1));
+      await audit(app, me, me.academyId, 'coach-pay', 'coaches', id, `${rate} an hour${from ? ` from ${F.pstr(from)}` : ''}`);
+      return send(200, { ok: true });
+    }
+
+    /* Money paid to a coach for a month. `seen` is what the screen showed as
+       already paid: when somebody else has just paid, nothing is written. */
+    if (path === 'coach/pay') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const period = F.pint(body.period), amount = F.money(body.amount);
+      const ch = F.statusChange('paid', body.method, S.dint(body.paidOn), S.todayIn(academy.timezone));
+      if (!period) return send(400, { error: 'bad-period', message: 'Check the month.' });
+      if (!(amount > 0) || amount > 100000) return send(400, { error: 'bad-amount', message: 'Check the amount.' });
+      if (!ch) return send(400, { error: 'bad-payment', message: 'Check the payment method and date.' });
+      const name = await coachNamed(zcql, me.academyId, body.coachId), id = sid(body.coachId), seen = F.money(body.seen || 0);
+      const paid = async () => F.paidParts((await coachPay(zcql, me.academyId, period)).paid.filter((x) => x.coachId === id));
+      const TAKEN = { error: 'coach-paid', message: 'Someone else has just recorded a payment to this coach.' };
+      if (await paid() !== seen) return send(409, TAKEN);
+      const row = await app.datastore().table('CoachPayments').insertRow({ AcademyId: me.academyId, CoachId: id, CoachName: String(name || '').slice(0, 255),
+        Period: period, Amount: amount, Method: ch.Method, PaidOn: ch.PaidOn });
+      if (await paid() !== F.money(seen + amount)) {
+        await dropRows(app, 'CoachPayments', [sid(row && (row.ROWID || row.rowid))]);
+        return send(409, TAKEN);
+      }
+      await audit(app, me, me.academyId, 'coach-pay', 'coaches', id, `paid ${amount} for ${F.pstr(period)} · ${ch.Method} · ${S.ymd(ch.PaidOn)}`);
+      return send(200, { ok: true });
+    }
+    if (path === 'coach/pay/delete') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      await assertOwned(zcql, 'CoachPayments', body.id, me.academyId);
+      await dropRows(app, 'CoachPayments', [String(body.id)]);
+      await audit(app, me, me.academyId, 'coach-pay', 'coaches', null, 'payment removed');
+      return send(200, { ok: true });
     }
 
     /* One month in numbers, next to the month before it: what was given, who
@@ -2106,7 +2193,7 @@ async function handler(req, res) {
                      WHERE Charges.AcademyId = ${num(me.academyId)} AND Charges.Period = ${period}`)
       ]);
       const plan = F.planMonth({
-        players: data.players, classes: data.classes, pauses: data.pauses, period, rules: academy.rules,
+        players: data.players, classes: data.classes, pauses: data.pauses, period, packs: data.packs.map((k) => Object.assign({}, k, { from: S.dint(k.from), ended: S.dint(k.ended) })), rules: academy.rules,
         existing: have.map((c) => ({ playerId: sid(c.PlayerId), period, monthly: c.Kind !== 'other' }))
       });
       const ids = await insertMany(app, 'Charges', plan.create.map((c) => ({
@@ -2131,7 +2218,7 @@ async function handler(req, res) {
       await audit(app, me, me.academyId, 'fees', 'charges', null,
         `${F.pstr(period)} · ${made.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
         (plan.unpriced.length ? ` · ${plan.unpriced.length} without a price` : ''));
-      return send(200, { created: made.length, total, already: plan.already + plan.create.length - made.length, unpriced: plan.unpriced, free: plan.free, paused: plan.paused });
+      return send(200, { created: made.length, total, already: plan.already + plan.create.length - made.length, unpriced: plan.unpriced, free: plan.free, paused: plan.paused, packs: plan.packs });
     }
 
     /* A one-off charge (tournament, racket, private lesson), or editing the
@@ -2224,6 +2311,56 @@ async function handler(req, res) {
       if ((await chargeNow(zcql, me.academyId, part.ChargeId)).status === 'paid') return send(409, { error: 'settled', message: 'The charge is paid.' });
       await dropRows(app, 'PartPayments', [sid(part.ROWID)]);
       await audit(app, me, me.academyId, 'payment', 'charges', part.ChargeId, `part payment removed · ${F.money(part.Amount)}`);
+      return send(200, { ok: true });
+    }
+
+    /* ── class packs ── A number of classes sold together, counted down from
+       attendance. Its price is an ordinary charge, paid like any other. */
+    if (path === 'pack') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const today = S.todayIn(academy.timezone), size = num(body.size), price = F.money(body.price), from = S.dint(body.from) || today;
+      const to = body.to ? S.dint(body.to) : S.OPEN_END;
+      if (!(size >= 1 && size <= 200) || Math.round(size) !== size) return send(400, { error: 'bad-size', message: 'Check the number of classes.' });
+      if (!(price >= 0) || price > 100000) return send(400, { error: 'bad-amount', message: 'Check the amount.' });
+      if (!to || to < from) return send(400, { error: 'bad-dates', message: 'Check the dates.' });
+      const pl = (await query(zcql, `SELECT Players.ROWID, Players.Name FROM Players WHERE Players.ROWID = ${num(body.playerId)} AND Players.AcademyId = ${num(me.academyId)}`))[0];
+      if (!pl) return send(404, { error: 'gone', message: 'Player not found' });
+      const pid = sid(pl.ROWID), mine = () => readPacks(zcql, me.academyId, academy.rules, today, pid), before = await mine();
+      const TAKEN = { error: 'pack-sold', message: 'Someone else has just sold this player a pack.' };
+      if (before.length !== num(body.seen)) return send(409, TAKEN);
+      const idOf = (row) => sid(row && (row.ROWID || row.rowid));
+      const chargeId = !price ? 0 : idOf(await app.datastore().table('Charges').insertRow({ AcademyId: me.academyId, PlayerId: pid, PlayerName: String(pl.Name || '').slice(0, 255),
+        Period: F.periodOf(today), Kind: 'other', Description: `pack/${size}`, Amount: price, Status: 'due', DueOn: today }));
+      const id = idOf(await app.datastore().table('Packs').insertRow({ AcademyId: me.academyId, PlayerId: pid, Size: size, FromDate: from, ToDate: to, ChargeId: chargeId, EndedOn: 0 }));
+      if ((await mine()).length !== before.length + 1) {
+        await dropRows(app, 'Packs', [id]); if (chargeId) await dropRows(app, 'Charges', [chargeId]);
+        return send(409, TAKEN);
+      }
+      /* one used up or out of date is over: the new one takes its place */
+      for (const k of before.filter((x) => x.state === 'used' || x.state === 'expired')) {
+        await app.datastore().table('Packs').updateRow({ ROWID: k.id, EndedOn: k.fullOn || k.to });
+      }
+      await audit(app, me, me.academyId, 'pack', 'packs', id, `${size} classes · ${price}`);
+      return send(200, { id });
+    }
+    /* Back to monthly fees, or stopped for good. */
+    if (path === 'pack/end') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      await assertOwned(zcql, 'Packs', body.id, me.academyId);
+      await app.datastore().table('Packs').updateRow({ ROWID: String(body.id), EndedOn: S.todayIn(academy.timezone) });
+      await audit(app, me, me.academyId, 'pack', 'packs', body.id, 'ended');
+      return send(200, { ok: true });
+    }
+    /* Sold by mistake: goes with its charge, unless money came in for it. */
+    if (path === 'pack/delete') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const k = (await query(zcql, `SELECT ${PACK_COLS} FROM Packs WHERE Packs.ROWID = ${num(body.id)} AND Packs.AcademyId = ${num(me.academyId)}`))[0];
+      if (!k) return send(404, { error: 'gone', message: 'Not found' });
+      const charge = num(k.ChargeId) ? await chargeNow(zcql, me.academyId, k.ChargeId).catch((e) => { if (e.status === 404) return null; throw e; }) : null;
+      if (charge && (charge.status === 'paid' || charge.parts.length)) return send(409, { error: 'pack-paid', message: 'This pack has payments. Undo them first.' });
+      await dropRows(app, 'Packs', [sid(k.ROWID)]);
+      if (charge) await dropRows(app, 'Charges', [charge.id]);
+      await audit(app, me, me.academyId, 'pack', 'packs', body.id, 'removed');
       return send(200, { ok: true });
     }
 

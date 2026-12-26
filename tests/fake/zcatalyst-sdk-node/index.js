@@ -4,7 +4,7 @@
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
   ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
-  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: []
+  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: [], CoachRates: [], CoachPayments: [], Packs: []
 };
 let SEQ = 5361000000900000;
 const USERS = [];
@@ -32,6 +32,8 @@ function parse(sql) {
 function matches(row, where) {
   if (!where) return true;
   return where.split(/ AND /i).every((cond) => {
+    const list = cond.trim().match(/^(?:\w+\.)?(\w+) (NOT )?IN \(([\d, ]+)\)$/i);
+    if (list) return list[3].split(',').some((v) => v.trim() === String(row[list[1]])) !== !!list[2];
     const p = cond.trim().match(/^(?:\w+\.)?(\w+)\s*(>=|<=|=)\s*(.+)$/);
     if (!p) throw new Error('fake sdk cannot parse condition: ' + cond);
     const val = p[3].trim().replace(/^'|'$/g, '').replace(/''/g, "'");

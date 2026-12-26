@@ -621,6 +621,8 @@ body.gated, body.gated #gate{background:var(--gate)}
 .noteadd textarea{flex:1;resize:vertical;min-height:44px}
 .pnote{padding:8px 10px;border-radius:10px;background:var(--sunken);margin-top:6px;white-space:pre-wrap}
 .btn.xs{width:22px;height:22px;min-height:0;padding:0;font-size:11px;vertical-align:middle}
+.hrsrow{flex-wrap:wrap}
+.hrsrow .grow{min-width:200px}
 .payrow.compact{padding:6px 10px}
 .msgrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .msgrow .row{flex-wrap:wrap}
@@ -724,7 +726,7 @@ var I18N={
   "Creating the fees":"Criar as mensalidades",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"O Bandeja calcula a mensalidade de cada jogador pelas aulas em que está e pela tabela de preços da academia. Um toque cria o mês; repetir nunca cobra duas vezes.",
   "Marking paid":"Marcar como pago",
-  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registar pagamento” pergunta quanto, como (dinheiro, MB Way, transferência, cartão) e quando. Pode cobrir várias mensalidades, ou parte de uma. “Quem deve” soma todos os meses, por família. As mensalidades em atraso ficam a vermelho e aparecem no Início. “Outra cobrança” serve para um torneio, uma raquete, uma aula particular.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. “Packs” counts down classes sold together. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registar pagamento” pergunta quanto, como (dinheiro, MB Way, transferência, cartão) e quando. Pode cobrir várias mensalidades, ou parte de uma. “Quem deve” soma todos os meses, por família. “Packs” desconta as aulas vendidas em conjunto. As mensalidades em atraso ficam a vermelho e aparecem no Início. “Outra cobrança” serve para um torneio, uma raquete, uma aula particular.",
   "For the accountant":"Para o contabilista",
   "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda o mês como folha de cálculo.",
   "No prices set":"Sem preços definidos",
@@ -1258,7 +1260,7 @@ var I18N={
   "Instead of":"Em vez de",
   "Taken":"Marcadas",
   "Not taken":"Por marcar",
-  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"O que cada treinador deu no mês: sem as sessões canceladas e com as substituições. “Exportar CSV” guarda tudo para lhes pagar.",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. Set a rate per hour to see what each is owed, and record what you paid.":"O que cada treinador deu no mês: sem as sessões canceladas e com as substituições. Defina um valor por hora para ver quanto deve a cada um, e registe o que pagou.",
   "Trial class":"Aula experimental",
   "Trial classes":"Aulas experimentais",
   "New trial":"Nova experimental",
@@ -1389,6 +1391,56 @@ var I18N={
   "Someone else has just changed one of these charges. Check what is still unpaid.":"Outra pessoa acabou de alterar uma destas cobranças. Veja o que ainda falta pagar.",
   "More than that is already paid. Remove the part payment first.":"Já foi pago mais do que isso. Retire primeiro o pagamento parcial.",
   "Undo the payment first.":"Anule primeiro o pagamento.",
+  "Pay":"Pagar",
+  "To pay":"Por pagar",
+  "Set rate":"Definir valor",
+  "Rate":"Valor/hora",
+  "Starting":"A partir de",
+  "{amount} an hour":"{amount} por hora",
+  "{amount} paid":"{amount} pago",
+  "{amount} to pay":"faltam {amount}",
+  "{amount} more than the hours":"{amount} a mais do que as horas",
+  "Pay per hour for {name}":"Valor por hora de {name}",
+  "Pay {name}":"Pagar a {name}",
+  "Every month, past ones too":"Todos os meses, também os passados",
+  "From {month} on":"De {month} em diante",
+  "Months before the start keep the rate they had. Only owners and coordinators see this.":"Os meses anteriores mantêm o valor que tinham. Só os responsáveis e coordenadores veem isto.",
+  "The month is not over: this is for the hours given until now.":"O mês ainda não acabou: isto são as horas dadas até agora.",
+  "Bandeja only records it: pay the coach your usual way.":"O Bandeja só regista: pague ao treinador como costuma fazer.",
+  "Someone else has just recorded a payment to this coach.":"Outra pessoa acabou de registar um pagamento a este treinador.",
+  "Packs":"Packs",
+  "Pack":"Pack",
+  "Pack of {n} class(es)":"Pack de {n} aula(s)",
+  "Used up":"Esgotado",
+  "Expired":"Expirado",
+  "{a} of {b} left":"Restam {a} de {b}",
+  "Nobody has a pack. Sell a number of classes together, and each class attended takes one off.":"Ninguém tem um pack. Venda várias aulas juntas, e cada presença desconta uma.",
+  "{n} class(es) attended with nothing left":"Aulas dadas sem saldo: {n}",
+  "since {date}":"desde {date}",
+  "until {date}":"até {date}",
+  "End":"Terminar",
+  "Sell another":"Vender outro",
+  "Counted from attendance: every class marked as attended takes one off, the oldest pack first. Players with a pack get no monthly fee.":"Conta pelas presenças: cada aula marcada como presente desconta uma, do pack mais antigo primeiro. Quem tem pack não paga mensalidade.",
+  "Sell a pack":"Vender um pack",
+  "Sell the pack":"Vender o pack",
+  "Number of classes":"Número de aulas",
+  "Price ({currency})":"Preço ({currency})",
+  "Counts from":"Conta a partir de",
+  "Valid until (optional)":"Válido até (opcional)",
+  "Check the number of classes.":"Verifique o número de aulas.",
+  "Pack sold. Its price is waiting in Payments.":"Pack vendido. O valor está em Pagamentos, por pagar.",
+  "The price becomes a charge due today. While the pack runs, no monthly fee is created for this player.":"O preço fica como uma cobrança a pagar hoje. Enquanto o pack durar, não se cria mensalidade para este jogador.",
+  "There is an unpaid monthly fee for {month}: waive it if the pack takes its place.":"Há uma mensalidade de {month} por pagar: isente-a se o pack a substitui.",
+  "End the pack of {name}":"Terminar o pack de {name}",
+  "“End” stops the count and the player goes back to the monthly fee. “Remove” is for a pack sold by mistake: its charge goes too.":"“Terminar” para a contagem e o jogador volta à mensalidade. “Retirar” é para um pack vendido por engano: a cobrança sai também.",
+  "Pack ended.":"Pack terminado.",
+  "Pack removed.":"Pack retirado.",
+  "{n} pack(s) with one class left or none":"Packs a acabar ou esgotados: {n}",
+  "A no-show, for a player with a pack":"Falta sem aviso, de quem tem pack",
+  "Does not use a class":"Não desconta aula",
+  "Uses one class":"Desconta uma aula",
+  "Someone else has just sold this player a pack.":"Outra pessoa acabou de vender um pack a este jogador.",
+  "This pack has payments. Undo them first.":"Este pack tem pagamentos. Anule-os primeiro.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -1611,7 +1663,7 @@ var I18N={
   "Creating the fees":"Crear las cuotas",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcula la cuota de cada jugador según sus clases y la lista de precios de la academia. Un toque crea el mes; repetirlo nunca cobra dos veces.",
   "Marking paid":"Marcar como pagado",
-  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registrar pago” pregunta cuánto, cómo (efectivo, MB Way, transferencia, tarjeta) y cuándo. Puede cubrir varias cuotas, o parte de una. “Quién debe” suma todos los meses, por familia. Las cuotas vencidas se ponen en rojo y aparecen en Inicio. “Otro cargo” sirve para un torneo, una pala, una clase particular.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. “Packs” counts down classes sold together. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"“Registrar pago” pregunta cuánto, cómo (efectivo, MB Way, transferencia, tarjeta) y cuándo. Puede cubrir varias cuotas, o parte de una. “Quién debe” suma todos los meses, por familia. “Bonos” descuenta las clases vendidas juntas. Las cuotas vencidas se ponen en rojo y aparecen en Inicio. “Otro cargo” sirve para un torneo, una pala, una clase particular.",
   "For the accountant":"Para el gestor",
   "“Export CSV” saves the month as a spreadsheet.":"“Exportar CSV” guarda el mes como hoja de cálculo.",
   "No prices set":"Sin precios definidos",
@@ -2145,7 +2197,7 @@ var I18N={
   "Instead of":"En lugar de",
   "Taken":"Tomada",
   "Not taken":"Sin tomar",
-  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"Lo que dio cada entrenador en el mes: sin las sesiones canceladas y con las sustituciones. “Exportar CSV” lo guarda para pagarles.",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. Set a rate per hour to see what each is owed, and record what you paid.":"Lo que cada entrenador dio en el mes: sin las sesiones canceladas y con las sustituciones. Pon un precio por hora para ver cuánto debes a cada uno, y registra lo que has pagado.",
   "Trial class":"Clase de prueba",
   "Trial classes":"Clases de prueba",
   "New trial":"Nueva prueba",
@@ -2276,6 +2328,56 @@ var I18N={
   "Someone else has just changed one of these charges. Check what is still unpaid.":"Otra persona acaba de cambiar uno de estos cargos. Mira lo que queda por pagar.",
   "More than that is already paid. Remove the part payment first.":"Ya se ha pagado más que eso. Quita antes el pago parcial.",
   "Undo the payment first.":"Anula antes el pago.",
+  "Pay":"Pagar",
+  "To pay":"Por pagar",
+  "Set rate":"Poner precio",
+  "Rate":"Precio/hora",
+  "Starting":"A partir de",
+  "{amount} an hour":"{amount} por hora",
+  "{amount} paid":"{amount} pagado",
+  "{amount} to pay":"faltan {amount}",
+  "{amount} more than the hours":"{amount} más que las horas",
+  "Pay per hour for {name}":"Precio por hora de {name}",
+  "Pay {name}":"Pagar a {name}",
+  "Every month, past ones too":"Todos los meses, también los pasados",
+  "From {month} on":"De {month} en adelante",
+  "Months before the start keep the rate they had. Only owners and coordinators see this.":"Los meses anteriores mantienen el precio que tenían. Solo lo ven los responsables y coordinadores.",
+  "The month is not over: this is for the hours given until now.":"El mes no ha terminado: esto son las horas dadas hasta ahora.",
+  "Bandeja only records it: pay the coach your usual way.":"Bandeja solo lo registra: paga al entrenador como siempre.",
+  "Someone else has just recorded a payment to this coach.":"Otra persona acaba de registrar un pago a este entrenador.",
+  "Packs":"Bonos",
+  "Pack":"Bono",
+  "Pack of {n} class(es)":"Bono de {n} clase(s)",
+  "Used up":"Agotado",
+  "Expired":"Caducado",
+  "{a} of {b} left":"Quedan {a} de {b}",
+  "Nobody has a pack. Sell a number of classes together, and each class attended takes one off.":"Nadie tiene un bono. Vende varias clases juntas, y cada asistencia descuenta una.",
+  "{n} class(es) attended with nothing left":"Clases dadas sin saldo: {n}",
+  "since {date}":"desde {date}",
+  "until {date}":"hasta {date}",
+  "End":"Terminar",
+  "Sell another":"Vender otro",
+  "Counted from attendance: every class marked as attended takes one off, the oldest pack first. Players with a pack get no monthly fee.":"Cuenta por la asistencia: cada clase marcada como asistida descuenta una, del bono más antiguo primero. Quien tiene bono no paga cuota mensual.",
+  "Sell a pack":"Vender un bono",
+  "Sell the pack":"Vender el bono",
+  "Number of classes":"Número de clases",
+  "Price ({currency})":"Precio ({currency})",
+  "Counts from":"Cuenta desde",
+  "Valid until (optional)":"Válido hasta (opcional)",
+  "Check the number of classes.":"Revisa el número de clases.",
+  "Pack sold. Its price is waiting in Payments.":"Bono vendido. El importe está en Pagos, pendiente.",
+  "The price becomes a charge due today. While the pack runs, no monthly fee is created for this player.":"El precio queda como un cargo que vence hoy. Mientras dure el bono, no se crea cuota mensual para este jugador.",
+  "There is an unpaid monthly fee for {month}: waive it if the pack takes its place.":"Hay una cuota de {month} pendiente: anúlala si el bono la sustituye.",
+  "End the pack of {name}":"Terminar el bono de {name}",
+  "“End” stops the count and the player goes back to the monthly fee. “Remove” is for a pack sold by mistake: its charge goes too.":"“Terminar” detiene la cuenta y el jugador vuelve a la cuota mensual. “Quitar” es para un bono vendido por error: su cargo también se quita.",
+  "Pack ended.":"Bono terminado.",
+  "Pack removed.":"Bono quitado.",
+  "{n} pack(s) with one class left or none":"Bonos por acabar o agotados: {n}",
+  "A no-show, for a player with a pack":"Falta sin avisar, de quien tiene bono",
+  "Does not use a class":"No descuenta clase",
+  "Uses one class":"Descuenta una clase",
+  "Someone else has just sold this player a pack.":"Otra persona acaba de vender un bono a este jugador.",
+  "This pack has payments. Undo them first.":"Este bono tiene pagos. Anúlalos antes.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -2498,7 +2600,7 @@ var I18N={
   "Creating the fees":"Créer les cotisations",
   "Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.":"Bandeja calcule la cotisation de chaque joueur d'après ses cours et la grille de prix de l'académie. Un geste crée le mois ; recommencer ne facture jamais deux fois.",
   "Marking paid":"Marquer payé",
-  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"« Enregistrer le paiement » demande combien, comment (espèces, MB Way, virement, carte) et quand. Il peut couvrir plusieurs cotisations, ou une partie d'une seule. « Qui doit » additionne tous les mois, par famille. Les retards passent en rouge et apparaissent sur l'Accueil. « Autre frais » sert pour un tournoi, une raquette, un cours particulier.",
+  "“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. “Packs” counts down classes sold together. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.":"« Enregistrer le paiement » demande combien, comment (espèces, MB Way, virement, carte) et quand. Il peut couvrir plusieurs cotisations, ou une partie d'une seule. « Qui doit » additionne tous les mois, par famille. « Carnets » décompte les cours vendus ensemble. Les retards passent en rouge et apparaissent sur l'Accueil. « Autre frais » sert pour un tournoi, une raquette, un cours particulier.",
   "For the accountant":"Pour le comptable",
   "“Export CSV” saves the month as a spreadsheet.":"« Exporter CSV » enregistre le mois en tableur.",
   "No prices set":"Aucun prix défini",
@@ -3032,7 +3134,7 @@ var I18N={
   "Instead of":"À la place de",
   "Taken":"Fait",
   "Not taken":"Non fait",
-  "What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.":"Ce que chaque coach a donné dans le mois : sans les séances annulées, avec les remplacements. « Exporter CSV » l’enregistre pour les payer.",
+  "What each coach gave in the month: cancelled sessions left out, substitutes counted. Set a rate per hour to see what each is owed, and record what you paid.":"Ce que chaque entraîneur a donné dans le mois : sans les séances annulées, remplacements compris. Fixez un tarif horaire pour voir ce que vous devez à chacun, et enregistrez ce que vous avez payé.",
   "Trial class":"Cours d’essai",
   "Trial classes":"Cours d’essai",
   "New trial":"Nouvel essai",
@@ -3163,6 +3265,56 @@ var I18N={
   "Someone else has just changed one of these charges. Check what is still unpaid.":"Quelqu'un vient de modifier l'un de ces frais. Vérifiez ce qui reste à payer.",
   "More than that is already paid. Remove the part payment first.":"Un montant supérieur est déjà payé. Retirez d'abord le paiement partiel.",
   "Undo the payment first.":"Annulez d'abord le paiement.",
+  "Pay":"Payer",
+  "To pay":"À payer",
+  "Set rate":"Fixer le tarif",
+  "Rate":"Tarif horaire",
+  "Starting":"À partir de",
+  "{amount} an hour":"{amount} de l'heure",
+  "{amount} paid":"{amount} payé",
+  "{amount} to pay":"reste {amount}",
+  "{amount} more than the hours":"{amount} de plus que les heures",
+  "Pay per hour for {name}":"Tarif horaire de {name}",
+  "Pay {name}":"Payer {name}",
+  "Every month, past ones too":"Tous les mois, même passés",
+  "From {month} on":"À partir de {month}",
+  "Months before the start keep the rate they had. Only owners and coordinators see this.":"Les mois précédents gardent leur tarif. Seuls les responsables et coordinateurs voient ceci.",
+  "The month is not over: this is for the hours given until now.":"Le mois n'est pas fini : il s'agit des heures données jusqu'ici.",
+  "Bandeja only records it: pay the coach your usual way.":"Bandeja ne fait que l'enregistrer : payez l'entraîneur comme d'habitude.",
+  "Someone else has just recorded a payment to this coach.":"Quelqu'un vient d'enregistrer un paiement à cet entraîneur.",
+  "Packs":"Carnets",
+  "Pack":"Carnet",
+  "Pack of {n} class(es)":"Carnet de {n} cours",
+  "Used up":"Épuisé",
+  "Expired":"Expiré",
+  "{a} of {b} left":"Reste {a} sur {b}",
+  "Nobody has a pack. Sell a number of classes together, and each class attended takes one off.":"Personne n'a de carnet. Vendez plusieurs cours ensemble : chaque présence en décompte un.",
+  "{n} class(es) attended with nothing left":"Cours suivis sans solde : {n}",
+  "since {date}":"depuis le {date}",
+  "until {date}":"jusqu'au {date}",
+  "End":"Terminer",
+  "Sell another":"En vendre un autre",
+  "Counted from attendance: every class marked as attended takes one off, the oldest pack first. Players with a pack get no monthly fee.":"Compté d'après les présences : chaque cours suivi en décompte un, du carnet le plus ancien d'abord. Avec un carnet, pas de cotisation mensuelle.",
+  "Sell a pack":"Vendre un carnet",
+  "Sell the pack":"Vendre le carnet",
+  "Number of classes":"Nombre de cours",
+  "Price ({currency})":"Prix ({currency})",
+  "Counts from":"Compte à partir du",
+  "Valid until (optional)":"Valable jusqu'au (facultatif)",
+  "Check the number of classes.":"Vérifiez le nombre de cours.",
+  "Pack sold. Its price is waiting in Payments.":"Carnet vendu. Son prix attend dans Paiements.",
+  "The price becomes a charge due today. While the pack runs, no monthly fee is created for this player.":"Le prix devient un frais dû aujourd'hui. Tant que le carnet court, aucune cotisation mensuelle n'est créée pour ce joueur.",
+  "There is an unpaid monthly fee for {month}: waive it if the pack takes its place.":"Une cotisation de {month} est impayée : annulez-la si le carnet la remplace.",
+  "End the pack of {name}":"Terminer le carnet de {name}",
+  "“End” stops the count and the player goes back to the monthly fee. “Remove” is for a pack sold by mistake: its charge goes too.":"« Terminer » arrête le décompte et le joueur revient à la cotisation mensuelle. « Retirer » sert pour un carnet vendu par erreur : son frais part aussi.",
+  "Pack ended.":"Carnet terminé.",
+  "Pack removed.":"Carnet retiré.",
+  "{n} pack(s) with one class left or none":"Carnets presque ou tout à fait épuisés : {n}",
+  "A no-show, for a player with a pack":"Absence sans prévenir, avec un carnet",
+  "Does not use a class":"Ne décompte pas de cours",
+  "Uses one class":"Décompte un cours",
+  "Someone else has just sold this player a pack.":"Quelqu'un vient de vendre un carnet à ce joueur.",
+  "This pack has payments. Undo them first.":"Ce carnet a des paiements. Annulez-les d'abord.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -3400,7 +3552,7 @@ var DEFAULT_RULES={
 /* ─────────── state ─────────── */
 var S={ academy:{name:"My Padel Academy", rules:clone(DEFAULT_RULES)},
         venues:[], coaches:[], players:[], classes:[], requests:[],
-        today:"", closures:[], attendance:[], makeups:[], trials:[], substitutes:[], charges:[] };
+        today:"", closures:[], attendance:[], makeups:[], trials:[], substitutes:[], charges:[], packs:[] };
 var UI={ view:"home", sub:"academy", venueId:null, day:(new Date().getDay()+6)%7, week:0, showFilters:false,
          filters:{minLvl:null,maxLvl:null,coachId:"",duration:"",onlyFree:false} };
 var storage="off", booted=false;
@@ -3781,7 +3933,7 @@ function applyData(d){
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
     S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[]; S.trials=d.trials||[]; S.pauses=d.pauses||[];
-    S.charges=d.charges||[];
+    S.charges=d.charges||[]; S.packs=d.packs||[];
     COACH_ID=d.coachId||null;
     hideLater();
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
@@ -3958,7 +4110,7 @@ var WRITE_ACTS=["newVenue","editVenue","delVenue","newCoach","editCoach","delCoa
   "importPlayers","newClass","editClass","delClass","moveClass","moveTo","unenrol","addToClass","enrol","newRequest",
   "editRequest","delRequest","ppBook","ppWait","openFormable","loadDemo","wipe","editAcademy",
   "cancelSession","reopenSession","pickSub","setSub","clearSub","newTrial","newPause","editPause","endPause","delPause","pauseFix","trialHere","findTrial","bookTrial","delTrial","joinTrial","enrolTrial","placeTrial","noTrial","reopenTrial","findMakeup","bookMakeup","unbookMakeup","waiveMakeup","newClosure","delClosure",
-  "genFees","payCharge","payFamily","remindOwed","delPart","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
+  "genFees","payCharge","payFamily","remindOwed","coachRate","payCoach","delCoachPay","sellPack","endPack","delPack","delPart","unpayCharge","newCharge","editCharge","waiveCharge","unwaiveCharge","delCharge"];
 (function(){
   var st=document.createElement("style");
   st.textContent=WRITE_ACTS.map(function(a){return 'body.readonly [data-act="'+a+'"]';}).join(",")+
@@ -4374,6 +4526,7 @@ A.editAcademy=function(){
         return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
     '</div>'+
     fSel("acPause",t("When a pause covers part of a month"),feeRules().pause,[{v:"days",t:t("Charge only the days not paused")},{v:"full",t:t("Charge the whole month")}])+
+    fSel("acPack",t("A no-show, for a player with a pack"),rules().packNoShow?"1":"",[{v:"",t:t("Does not use a class")},{v:"1",t:t("Uses one class")}])+
     '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+' '+t("A month paused from start to end is never charged.")+'</div>'+
     '<h4 style="margin:16px 0 10px">'+t("Data protection")+'</h4>'+
     fSel("acKeep",t("Keep old history for"),keepMonths(),[12,24,36,60,0].map(function(n){return {v:n,t:keepLabel(n)};}))+
@@ -4398,7 +4551,7 @@ A.editAcademy=function(){
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
           makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
-          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,pauseFee:mval("acPause")==="full"?"full":"days",keepMonths:+mval("acKeep"),
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,pauseFee:mval("acPause")==="full"?"full":"days",packNoShow:mval("acPack")==="1",keepMonths:+mval("acKeep"),
           msgPayHow:mval("acPayHow").trim().slice(0,300),msgPhonePrefix:(mval("acPrefix").replace(/\D/g,"")||"351").slice(0,4)}});
       closeModal();
     });
@@ -5123,6 +5276,8 @@ function attentionItems(){
     var late=overdueCharges();
     if(late.length) out.push({tone:"bad",text:t("{n} fee(s) overdue · {total}",{n:late.length,total:money(owedSum(late))}),
       btn:t("See"),act:"tab",id:"payments"});
+    var low=packList().filter(function(o){return o.left<2;}).length;
+    if(low) out.push({tone:"warn",text:t("{n} pack(s) with one class left or none",{n:low}),btn:t("See"),act:"goPacks",id:""});
     var gen=toGenerate(thisPeriod());
     if(gen.n&&feesInUse()&&!chargesIn(thisPeriod()).some(function(c){return c.kind==="monthly";}))
       out.push({tone:"warn",text:t("{month} fees not created yet",{month:monthLabel(thisPeriod())}),btn:t("See"),act:"tab",id:"payments"});
@@ -5362,14 +5517,14 @@ function guideChapters(){
       {view:"manage", sub:"summary", target:"#summary, .weeknav", write:true, title:t("Monthly summary"),
        text:t("The month on one page, next to the one before: classes, attendance, seats, players who joined or left, and money. Print it or save it as a PDF.")},
       {view:"manage", sub:"hours", target:".kpis, .weeknav", write:true, title:t("Coach hours"),
-       text:t("What each coach gave in the month: cancelled sessions left out, substitutes counted. “Export CSV” saves it for paying them.")}]},
+       text:t("What each coach gave in the month: cancelled sessions left out, substitutes counted. Set a rate per hour to see what each is owed, and record what you paid.")}]},
     {key:"payments", title:t("Payments"), desc:t("Monthly fees: create them, mark them paid, see who is late."), writer:true, stops:[
       {view:"payments", target:".kpis", title:t("The month at a glance"),
        text:t("What the month should bring in, what came in, and what is still owed. The arrows change month.")},
       {view:"payments", target:"#feeGenerate, #feePrices, .kpis", write:true, title:t("Creating the fees"),
        text:t("Bandeja works out each player's fee from the classes they are in and the price list in the academy settings. One tap creates the month; running it again never charges twice.")},
       {view:"payments", target:".payrow, .kpis", write:true, title:t("Marking paid"),
-       text:t("“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
+       text:t("“Record payment” asks how much, how (cash, MB Way, transfer, card) and when. It can cover several fees, or part of one. “Who owes” adds up every month, by family. “Packs” counts down classes sold together. Late fees turn red and show on Home. “Other charge” is for a tournament, a racket, a private lesson.")},
       {view:"payments", target:'[data-act="remindCharge"], [data-act="remindOverdue"], .kpis', write:true, title:t("Reminders"),
        text:t("💬 writes a polite reminder in the player's language, with how to pay. It opens in WhatsApp or your email, sent from your own phone.")},
       {view:"payments", target:'[data-act="exportCharges"], .kpis', title:t("For the accountant"),
@@ -6126,7 +6281,7 @@ var REFUSAL={"bad-hours":"Check the hours.",taken:"Someone else has just chosen 
   "wrong-day":"That date is not a day this class runs.","bad-dates":"Check the dates.",
   "too-long":"A closure can cover at most a year.","bad-period":"Check the month.","bad-amount":"Check the amount.",
   "bad-payment":"Check the payment method and date.","too-much":"That is more than is owed.","charge-changed":"Someone else has just changed one of these charges. Check what is still unpaid.",
-  "below-paid":"More than that is already paid. Remove the part payment first.",settled:"Undo the payment first.",
+  "below-paid":"More than that is already paid. Remove the part payment first.",settled:"Undo the payment first.","pack-sold":"Someone else has just sold this player a pack.","pack-paid":"This pack has payments. Undo them first.","bad-size":"Check the number of classes.","coach-paid":"Someone else has just recorded a payment to this coach.",
   "class-full":"Class is full.",gone:"Someone else has already deleted that.","bad-reference":"Something this refers to has been deleted. Check it and save again.",
   "bad-record":"Something is missing or not valid. Check it and save again.","bad-description":"Say what the charge is for."};
 function act(path,payload){
@@ -6727,12 +6882,29 @@ function feeIn(pl,p){
   var f=feeOf(pl), m=monthShare(pl.id,p);
   return f.amount==null?null:Math.round(f.amount*m.share*100)/100;
 }
+/* pays by pack in month p (as fees.js onPack) */
+function onPack(pid,p){ return (S.packs||[]).some(function(k){return k.playerId===pid&&k.from.slice(0,7)<=p&&(!k.ended||k.ended.slice(0,7)>=p);}); }
+function openPacks(pid){ return (S.packs||[]).filter(function(k){return !k.ended&&(!pid||k.playerId===pid);}); }
+/* one line per player who pays by pack: classes left over all of them */
+function packList(){
+  var by={}, out=[];
+  openPacks().forEach(function(k){ var p=byId(S.players,k.playerId); if(!p) return;
+    var o=by[p.id]; if(!o) out.push(o=by[p.id]={p:p,left:0,packs:[],extra:0});
+    o.packs.push(k); o.extra+=k.extra||0; if(k.state==="open") o.left+=k.left; });
+  out.forEach(function(o){ o.packs.sort(function(a,b){return a.from<b.from?-1:1;}); });
+  return out.sort(function(a,b){return a.left-b.left||a.p.name.localeCompare(b.p.name);});
+}
+function packChip(k){
+  if(k.state==="used") return '<span class="chip bad">'+t("Used up")+'</span>';
+  if(k.state==="expired") return '<span class="chip bad">'+t("Expired")+'</span>';
+  return '<span class="chip '+(k.left>1?'ok':'warn')+'">'+t("{a} of {b} left",{a:k.left,b:k.size})+'</span>';
+}
 /* what "generate" would do for a month, worked out here to show before asking */
 function toGenerate(p){
   var have={}, out={n:0,total:0,unpriced:[]};
   chargesIn(p).forEach(function(c){ if(c.kind==="monthly") have[c.playerId]=1; });
   S.players.forEach(function(pl){
-    if(have[pl.id]) return;
+    if(have[pl.id]||onPack(pl.id,p)) return;
     var f=feeOf(pl);
     if(f.source==="none"||f.amount===0) return;
     if(!monthShare(pl.id,p).active) return;
@@ -6750,6 +6922,7 @@ function chargeChip(c){
   return '<span class="chip warn">'+t("Due {date}",{date:esc(fmtDate(c.dueOn,{day:"numeric",month:"short"}))})+'</span>';
 }
 function chargeDesc(c){
+  var pk=/^pack\/(\d+)$/.exec(c.kind==="other"?c.description:""); if(pk) return t("Pack of {n} class(es)",{n:+pk[1]});
   if(c.kind==="other") return c.description;
   var m=/^(?:(\d)x\/week)? ?(?:(\d+)\/(\d+))?$/.exec(c.description||"")||[];
   return (m[1]?t("Monthly fee · {n} class(es) a week",{n:+m[1]}):t("Monthly fee"))+(m[2]?" · "+t("{a} of {b} days",{a:m[2],b:m[3]}):"");
@@ -6771,16 +6944,17 @@ function viewPayments(){
     '<button class="btn sm icon" data-act="payPrev" aria-label="'+esc(t("Previous month"))+'">‹</button>'+
     '<button class="btn sm wklabel" data-act="payNow" title="'+esc(t("Back to this month"))+'">'+esc(monthLabel(p))+'</button>'+
     '<button class="btn sm icon" data-act="payNext" aria-label="'+esc(t("Next month"))+'">›</button></div>';
-  var h='<div class="row mb">'+(f==="owed"?'':nav)+
-      ['all','unpaid','paid','owed'].map(function(x){
-        return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid",owed:"Who owes"}[x])+'</button>';
+  var h='<div class="row mb">'+(f==="owed"||f==="packs"?'':nav)+
+      ['all','unpaid','paid','owed','packs'].map(function(x){
+        return '<button class="chip pick'+(f===x?' on':'')+'" data-act="payFilter" data-id="'+x+'">'+t({all:"All",unpaid:"Unpaid",paid:"Paid",owed:"Who owes",packs:"Packs"}[x])+'</button>';
       }).join("")+
       '<div class="grow"></div>'+
       (late.length?'<button class="btn sm" data-act="remindOverdue">💬 '+t("Remind {n} overdue",{n:late.length})+'</button>':'')+
-      (list.length&&f!=="owed"?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
-      '<button class="btn sm" data-act="newCharge">+ '+t("Other charge")+'</button>'+
+      (list.length&&f!=="owed"&&f!=="packs"?'<button class="btn sm" data-act="exportCharges">'+t("Export CSV")+'</button>':'')+
+      '<button class="btn sm" data-act="sellPack">+ '+t("Pack")+'</button><button class="btn sm" data-act="newCharge">+ '+t("Other charge")+'</button>'+
     '</div>';
   if(f==="owed") return h+viewOwed();
+  if(f==="packs") return h+viewPacks();
   h+='<div class="kpis">'+
       kpi(t("Expected"),money(sum(list,function(c){return c.status==="waived"?paidOf(c):c.amount;})),t("{n} charge(s)",{n:live.length}))+
       kpi(t("Received"),money(sum(list,paidOf)),live.length?t("{a} of {b}",{a:paid.length,b:live.length}):"")+
@@ -6829,6 +7003,60 @@ function viewPayments(){
 }
 /* "€20 paid, €25 to pay", on a charge paid in part */
 function partLine(c){ return c.status==="due"&&partsSum(c)>0?' · <b>'+t("{a} paid, {b} to pay",{a:money(partsSum(c)),b:money(owedOf(c))})+'</b>':''; }
+function viewPacks(){
+  var list=packList();
+  if(!list.length) return '<div class="empty">'+t("Nobody has a pack. Sell a number of classes together, and each class attended takes one off.")+'</div>';
+  return list.map(function(o){
+    return '<div class="listrow payrow packrow"><span class="grow">'+plink(o.p)+
+        (o.extra?'<span class="tiny" style="display:block;color:var(--bad,#b3261e)">'+t("{n} class(es) attended with nothing left",{n:o.extra})+'</span>':'')+
+        o.packs.map(function(k){
+          return '<span class="row small" style="gap:8px;margin-top:4px">'+packChip(k)+'<span class="muted">'+t("Pack of {n} class(es)",{n:k.size})+' · '+t("since {date}",{date:esc(fmtDate(k.from,{day:"numeric",month:"short"}))})+
+            (k.to?' · '+t("until {date}",{date:esc(fmtDate(k.to,{day:"numeric",month:"short",year:"numeric"}))}):'')+'</span>'+
+            '<button class="btn sm" data-act="endPack" data-id="'+k.id+'">'+t("End")+'</button></span>'; }).join("")+'</span>'+
+      '<span class="payact"><button class="btn sm'+(o.left<2?' primary':'')+'" data-act="sellPack" data-id="'+o.p.id+'">'+t("Sell another")+'</button></span></div>';
+  }).join("")+
+  '<p class="tiny muted mt">'+t("Counted from attendance: every class marked as attended takes one off, the oldest pack first. Players with a pack get no monthly fee.")+'</p>';
+}
+A.goPacks=function(){ UI.view="payments"; UI.payFilter="packs"; render(); };
+A.sellPack=function(pid){
+  var last=(S.charges||[]).filter(function(c){return /^pack\/\d+$/.test(c.description)&&c.kind==="other";}).slice(-1)[0], size=last?+last.description.slice(5):10;
+  var players=S.players.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+  openModal(t("Sell a pack"),
+    fSel("pkPlayer",t("Player"),pid||"",[{v:"",t:"—"}].concat(players.map(function(p){return {v:p.id,t:p.name};})))+
+    '<div class="grid g2">'+fNum("pkSize",t("Number of classes"),size,1,200,1)+
+      fText("pkPrice",t("Price ({currency})",{currency:feeRules().currency}),last?csvNum(last.amount):"","0.00")+
+      '<label class="f"><span>'+t("Counts from")+'</span><input class="inp" type="date" id="pkFrom"></label>'+
+      '<label class="f"><span>'+t("Valid until (optional)")+'</span><input class="inp" type="date" id="pkTo"></label></div>'+
+    '<div class="note info" id="pkNote"></div>',
+    footCS(t("Sell the pack")),
+    function(){
+      var p=mval("pkPlayer"), n=mnum("pkSize"), v=parseMoney(mval("pkPrice")), a=mval("pkFrom"), b=mval("pkTo");
+      if(!p){ toast(t("Choose a player.")); return; }
+      if(!(n>=1&&n<=200)||n!==Math.round(n)){ toast(t("Check the number of classes.")); return; }
+      if(v===null||isNaN(v)){ toast(t("Check the amount.")); return; }
+      if(!a||b&&b<a){ toast(t("Check the dates.")); return; }
+      closeModal();
+      act("pack",{playerId:p,size:n,price:v,from:a,to:b,seen:(S.packs||[]).filter(function(k){return k.playerId===p;}).length})
+        .then(function(){ toast(v?t("Pack sold. Its price is waiting in Payments."):t("Saved.")); }).catch(function(){});
+    });
+  var sel=document.getElementById("pkPlayer"), say=function(){
+    /* follows on from a pack already used up: classes since then count on this one */
+    var mine=openPacks(sel.value), full=mine.length&&mine.every(function(k){return k.state!=="open";})?mine.map(function(k){return k.fullOn||k.to;}).sort().slice(-1)[0]:"";
+    document.getElementById("pkFrom").value=full?dAdd(full,1):today();
+    var due=(S.charges||[]).filter(function(c){return c.playerId===sel.value&&c.kind==="monthly"&&c.period===thisPeriod()&&c.status==="due";})[0];
+    document.getElementById("pkNote").textContent=t("The price becomes a charge due today. While the pack runs, no monthly fee is created for this player.")+
+      (due?" "+t("There is an unpaid monthly fee for {month}: waive it if the pack takes its place.",{month:monthLabel(due.period)}):"");
+  };
+  sel.addEventListener("change",say); say();
+};
+A.endPack=function(id){
+  var k=byId(S.packs,id), p=k&&byId(S.players,k.playerId); if(!p) return;
+  openModal(t("End the pack of {name}",{name:p.name}),
+    '<p style="margin-top:0">'+packChip(k)+'</p><p>'+t("“End” stops the count and the player goes back to the monthly fee. “Remove” is for a pack sold by mistake: its charge goes too.")+'</p>',
+    '<button class="btn danger" data-act="delPack" data-id="'+id+'">'+t("Remove")+'</button><button class="btn" data-act="closeModal">'+t("Cancel")+'</button><button class="btn primary" data-act="saveModal">'+t("End")+'</button>',
+    function(){ closeModal(); act("pack/end",{id:id}).then(function(){ toast(t("Pack ended.")); }).catch(function(){}); });
+};
+A.delPack=function(id){ closeModal(); act("pack/delete",{id:id}).then(function(){ toast(t("Pack removed.")); }).catch(function(){}); };
 /* who owes what in total, across every month */
 function viewOwed(){
   var gs=owedGroups(), late=gs.filter(function(g){return g.late.length;});
@@ -6895,7 +7123,7 @@ function payDialog(g,on){
     e.textContent=amt>0&&cents(amt)<cents(all)?t("{amount} stays unpaid.",{amount:money(all-amt)})+(picked().length>1?" "+t("The oldest is paid first."):"")
       :cents(amt||0)>cents(all)?t("That is more than is owed."):"";
   };
-  var fill=function(){ box.value=owedSum(picked()).toFixed(2); say(); };
+  var fill=function(){ box.value=csvNum(owedSum(picked())); say(); };
   box.setAttribute("inputmode","decimal"); box.addEventListener("input",say);
   if(listEl) listEl.addEventListener("change",fill);
   fill();
@@ -6910,7 +7138,7 @@ function chargeForm(c){
   openModal(isNew?t("Other charge"):t("Edit charge"),
     (isNew?fSel("chPlayer",t("Player"),c.playerId||"",[{v:"",t:"—"}].concat(players.map(function(p){return {v:p.id,t:p.name};}))):
       '<p style="margin:0 0 12px"><b>'+esc(chargeName(c))+'</b> <span class="muted small">'+esc(monthLabel(c.period))+'</span></p>')+
-    (isNew||c.kind==="other"?fText("chDesc",t("What for"),c.description||"",t("e.g. tournament entry, racket")):'')+
+    (isNew||c.kind==="other"&&!/^pack\//.test(c.description)?fText("chDesc",t("What for"),c.description||"",t("e.g. tournament entry, racket")):'')+
     '<div class="grid g2">'+
       fText("chAmount",t("Amount ({currency})",{currency:feeRules().currency}),c.amount==null?"":String(c.amount),"0.00")+
       '<label class="f"><span>'+t("Due on")+'</span><input class="inp" type="date" id="chDue" value="'+esc(c.dueOn||today())+'"></label>'+
@@ -7063,6 +7291,20 @@ function hoursByCoach(list){
   });
   return out.sort(function(a,b){return b.min-a.min||b.ahead-a.ahead||a.name.localeCompare(b.name);});
 }
+/* the pay of one line of the report: rate, what the hours come to, what was
+   paid. rate null = none set, so nothing is worked out. */
+function coachMoney(d,c){
+  var x=(d.rates||[]).filter(function(o){return o.coachId===c.id;})[0], paid=(d.paid||[]).filter(function(o){return o.coachId===c.id;});
+  var o={rate:x?x.rate:null,list:paid,paid:paid.reduce(function(s,p){return s+p.amount;},0)};
+  o.earned=x?Math.round(c.min/60*x.rate*100)/100:0; o.left=x?Math.round((o.earned-o.paid)*100)/100:0;
+  return o;
+}
+function payLine(m){
+  if(m.rate===null&&!m.paid) return "";
+  var left=m.left>0?t("{amount} to pay",{amount:money(m.left)}):"";
+  return '<span class="tiny" style="display:block">'+[m.rate===null?"":t("{amount} an hour",{amount:money(m.rate)})+' = <b>'+money(m.earned)+'</b>',
+    m.paid?t("{amount} paid",{amount:money(m.paid)}):"",m.paid?left:"",m.rate!==null&&m.left<0?t("{amount} more than the hours",{amount:money(-m.left)}):""].filter(Boolean).join(" · ")+'</span>';
+}
 function viewHours(){
   var p=hoursPeriod(), key=p+"|"+LAST_REV, cur=p===thisPeriod();
   if(HREP.key!==key&&HREP.busy!==key&&HREP.failed!==key) loadHours(p,key);
@@ -7074,21 +7316,29 @@ function viewHours(){
     (d&&d.sessions.some(function(x){return x.done;})?'<button class="btn sm" data-act="exportHours">'+t("Export CSV")+'</button>':'')+'</div>';
   if(HREP.failed===key) return h+'<div class="note bad"><div class="grow">'+t("The hours could not be loaded.")+'</div><button class="btn sm" data-act="hrsRetry">'+t("Try again")+'</button></div>';
   if(!d) return h+'<div class="empty">'+t("Adding up the hours…")+'</div>';
-  var rows=hoursByCoach(d.sessions), sum=function(f){return rows.reduce(function(a,c){return a+c[f];},0);};
+  var rows=hoursByCoach(d.sessions);
+  /* paid for the month, though nothing was given in it */
+  (d.paid||[]).forEach(function(x){ if(!rows.some(function(c){return c.id===x.coachId;})) rows.push({id:x.coachId,name:x.coach||t("Removed coach"),min:0,n:0,subs:0,unmarked:0,ahead:0,list:[]}); });
+  var pays=rows.map(function(c){return coachMoney(d,c);}), sum=function(f){return rows.reduce(function(a,c){return a+c[f];},0);};
   h+='<div class="kpis">'+kpi(t("Hours given"),hoursLabel(sum("min")),cur?t("until now"):"")+
     kpi(t("Sessions"),sum("n"),sum("subs")?t("{n} by a substitute",{n:sum("subs")}):"")+
-    (cur?kpi(t("Still to come"),hoursLabel(sum("ahead")),t("this month")):"")+'</div>';
+    (cur?kpi(t("Still to come"),hoursLabel(sum("ahead")),t("this month")):"")+
+    (pays.some(function(m){return m.rate!==null;})?kpi(t("To pay"),money(pays.reduce(function(s,m){return s+Math.max(0,m.left);},0)),t("{amount} paid",{amount:money(pays.reduce(function(s,m){return s+m.paid;},0))})):"")+'</div>';
   if(d.incomplete) h+='<div class="note warn mb">'+t("Part of this month is older than the history the academy keeps, so the hours are not complete.")+'</div>';
   if(!rows.length) return h+'<div class="empty">'+t("No sessions in {month}.",{month:esc(monthLabel(p))})+'</div>';
-  h+=rows.map(function(c){
-    var open=UI.hoursOpen===c.id, bits=[t("{n} session(s)",{n:c.n})];
+  h+=rows.map(function(c,i){
+    var m=pays[i], open=UI.hoursOpen===c.id, bits=[t("{n} session(s)",{n:c.n})];
     if(c.subs) bits.push(t("{n} as a substitute",{n:c.subs}));
     if(c.unmarked) bits.push(t("{n} without attendance",{n:c.unmarked}));
     if(c.ahead) bits.push(t("{hours} still to come",{hours:hoursLabel(c.ahead)}));
-    return '<div class="listrow hrsrow"><span class="grow"><b>'+esc(c.name)+'</b><span class="tiny muted" style="display:block">'+esc(bits.join(" · "))+'</span></span>'+
+    return '<div class="listrow hrsrow"><span class="grow"><b>'+esc(c.name)+'</b><span class="tiny muted" style="display:block">'+esc(bits.join(" · "))+'</span>'+payLine(m)+'</span>'+
       '<b class="hrsum">'+hoursLabel(c.min)+'</b>'+
+      (m.rate!==null&&m.left>0?'<button class="btn sm primary" data-act="payCoach" data-id="'+c.id+'">'+t("Pay")+'</button>':m.rate!==null&&m.earned?'<span class="chip ok">'+t("Paid")+'</span>':'')+
+      '<button class="btn sm" data-act="coachRate" data-id="'+c.id+'">'+(m.rate===null?t("Set rate"):t("Rate"))+'</button>'+
       '<button class="btn sm" data-act="hrsOpen" data-id="'+c.id+'" aria-expanded="'+open+'">'+(open?t("Hide"):t("Sessions"))+'</button></div>'+
-      (open?'<div class="hrslist">'+c.list.map(function(x){
+      (open?'<div class="hrslist">'+m.list.map(function(x){
+        return '<div class="row"><span class="grow"><b>'+t("Paid")+'</b> · '+esc(fmtDate(x.paidOn))+' · '+esc(t(METHOD_LABEL[x.method]||"Other"))+'</span><span>'+money(x.amount)+'</span>'+
+          '<button class="btn sm" data-act="delCoachPay" data-id="'+x.id+'">'+t("Remove")+'</button></div>'; }).join("")+c.list.map(function(x){
         var v=byId(S.venues,x.venueId);
         return '<div class="row'+(x.done?'':' muted')+'"><span class="grow">'+esc(fmtDate(x.date))+' · '+x.start+(v&&S.venues.length>1?' · '+esc(v.name):'')+
           (x.insteadOf?' <span class="chip warn">⇄ '+t("instead of {coach}",{coach:esc(x.insteadOf)})+'</span>':'')+
@@ -7097,6 +7347,43 @@ function viewHours(){
   }).join("");
   return h+'<div class="note info mt">'+t("Counts every session that was not cancelled, from the day its class was created in Bandeja. Whoever stood in gets the hours.")+'</div>';
 }
+function coachRow(id){
+  var d=HREP.data; if(!d) return null;
+  var c=hoursByCoach(d.sessions).filter(function(x){return x.id===id;})[0]||{id:id,name:((d.paid||[]).filter(function(x){return x.coachId===id;})[0]||{}).coach||"",min:0};
+  return {c:c,m:coachMoney(d,c),period:d.period};
+}
+A.coachRate=function(id){
+  var o=coachRow(id); if(!o) return;
+  openModal(t("Pay per hour for {name}",{name:o.c.name}),
+    '<div class="grid g2">'+fText("crRate",t("Amount ({currency})",{currency:feeRules().currency}),o.m.rate===null?"":csvNum(o.m.rate),"0.00")+
+      fSel("crFrom",t("Starting"),o.m.rate===null?"":o.period,[{v:"",t:t("Every month, past ones too")},{v:o.period,t:t("From {month} on",{month:monthLabel(o.period)})}])+'</div>'+
+    '<div class="tiny muted">'+t("Months before the start keep the rate they had. Only owners and coordinators see this.")+'</div>',
+    footCS(),
+    function(){
+      var v=parseMoney(mval("crRate")); if(v===null||isNaN(v)){ toast(t("Check the amount.")); return; }
+      var from=mval("crFrom"); closeModal();
+      act("coach/rate",{coachId:id,rate:v,from:from}).then(function(){ toast(t("Saved.")); }).catch(function(){});
+    });
+};
+A.payCoach=function(id){
+  var o=coachRow(id); if(!o) return;
+  openModal(t("Pay {name}",{name:o.c.name}),
+    '<p style="margin:0 0 12px"><b style="font-size:22px">'+money(o.m.left)+'</b> <span class="muted small">'+esc(monthLabel(o.period))+' · '+hoursLabel(o.c.min)+' × '+money(o.m.rate)+(o.m.paid?' · '+t("{amount} paid",{amount:money(o.m.paid)}):'')+'</span></p>'+
+    (o.period===thisPeriod()?'<div class="note info mb">'+t("The month is not over: this is for the hours given until now.")+'</div>':'')+
+    '<div class="grid g3">'+fText("cpAmount",t("Amount ({currency})",{currency:feeRules().currency}),csvNum(o.m.left),"0.00")+
+      fSel("cpMethod",t("Paid by"),"transfer",Object.keys(METHOD_LABEL).map(function(k){return {v:k,t:t(METHOD_LABEL[k])};}))+
+      '<label class="f"><span>'+t("On")+'</span><input class="inp" type="date" id="cpDate" value="'+today()+'" max="'+today()+'"></label></div>'+
+    '<div class="tiny muted">'+t("Bandeja only records it: pay the coach your usual way.")+'</div>',
+    footCS(t("Record payment")),
+    function(){
+      var v=parseMoney(mval("cpAmount")), d=mval("cpDate")||today(), m=mval("cpMethod");
+      if(!(v>0)){ toast(t("Check the amount.")); return; }
+      if(d>today()){ toast(t("Check the dates.")); return; }
+      closeModal();
+      act("coach/pay",{coachId:id,period:o.period,amount:v,method:m,paidOn:d,seen:Math.round(o.m.paid*100)/100}).then(function(){ toast(t("Payment recorded.")); }).catch(function(){});
+    });
+};
+A.delCoachPay=function(id){ act("coach/pay/delete",{id:id}).then(function(){ toast(t("Payment removed.")); }).catch(function(){}); };
 A.hrsPrev=function(){ UI.hoursPeriod=pAdd(hoursPeriod(),-1); render(); };
 A.hrsNext=function(){ UI.hoursPeriod=pAdd(hoursPeriod(),1); render(); };
 A.hrsNow=function(){ UI.hoursPeriod=null; render(); };
@@ -7105,9 +7392,9 @@ A.hrsOpen=function(id){ UI.hoursOpen=UI.hoursOpen===id?null:id; render(); };
 /* one line per session given, so the total can be checked and paid from */
 A.exportHours=function(){
   var d=HREP.data; if(!d) return;
-  var rows=[[t("Coach"),t("Date"),t("Time"),t("Club"),t("Hours"),t("Instead of"),t("Attendance")]];
-  hoursByCoach(d.sessions).forEach(function(c){ c.list.forEach(function(x){ if(!x.done) return;
-    rows.push([c.name,x.date,x.start,(byId(S.venues,x.venueId)||{}).name||"",csvNum(x.duration/60),x.insteadOf,x.marked?t("Taken"):t("Not taken")]); }); });
+  var rows=[[t("Coach"),t("Date"),t("Time"),t("Club"),t("Hours"),t("Instead of"),t("Attendance"),t("Amount")]];
+  hoursByCoach(d.sessions).forEach(function(c){ var m=coachMoney(d,c); c.list.forEach(function(x){ if(!x.done) return;
+    rows.push([c.name,x.date,x.start,(byId(S.venues,x.venueId)||{}).name||"",csvNum(x.duration/60),x.insteadOf,x.marked?t("Taken"):t("Not taken"),m.rate===null?"":csvNum(x.duration/60*m.rate)]); }); });
   saveCsv("bandeja-"+t("Hours").toLowerCase()+"-"+d.period,rows);
 };
 
@@ -7267,6 +7554,9 @@ function renderPlayerCard(){
     return '<div class="small">'+esc(fmtDate(x.date,{day:"numeric",month:"short",year:"numeric"}))+' · '+
       {lost:t("Needs a new session"),missed:t("Did not come"),tried:t("Did they join?"),booked:t("Trial booked"),joined:t("Joined"),no:t("Not joining")}[trialState(x)]+'</div>'; }).join("");
   /* money (only ever sent to owners and coordinators) */
+  var packs=openPacks(p.id);
+  if(packs.length) h+='<h4 class="hsec">'+t("Packs")+'</h4>'+packs.map(function(k){ return '<div class="row small" style="gap:8px">'+packChip(k)+'<span class="muted">'+t("Pack of {n} class(es)",{n:k.size})+
+      (k.to?' · '+t("until {date}",{date:esc(fmtDate(k.to,{day:"numeric",month:"short",year:"numeric"}))}):'')+'</span></div>'; }).join("");
   if(d.charges.length){
     var due=d.charges.filter(function(c){return c.status==="due";});
     h+='<h4 class="hsec">'+t("Payments")+(due.length?' <span class="chip '+(due.some(isOverdue)?'bad':'warn')+'" style="font-size:11px">'+t("{amount} unpaid",{amount:money(owedSum(due))})+'</span>':'')+'</h4>'+
@@ -7497,7 +7787,7 @@ A.remindCharge=function(id){
 A.remindOwed=function(pid){
   var g=owedGroupOf(pid), p=g&&g.ids.map(function(i){return byId(S.players,i);}).filter(function(x){return x&&canMessage(x);})[0]; if(!p) return;
   openMessages("owed",t("Fee reminder"),itemsFor([p],{amount:money(g.total),list:g.charges.map(function(c){
-    return (g.ids.length>1?chargeName(c)+", ":"")+(c.kind==="other"?c.description+", ":"")+monthLabel(c.period)+": "+money(owedOf(c)); })}));
+    return (g.ids.length>1?chargeName(c)+", ":"")+(c.kind==="other"?chargeDesc(c)+", ":"")+monthLabel(c.period)+": "+money(owedOf(c)); })}));
 };
 A.remindOverdue=function(){ openMessages("fee",t("Fee reminders"),feeItems(overdueCharges())); };
 A.remindPlayer=function(id){ openMessages("fee",t("Fee reminder"),feeItems(overdueCharges().filter(function(c){return c.playerId===id;}))); };

@@ -217,6 +217,21 @@ the Catalyst console or through its MCP tools; there is no setup script.
   guess: a player with no matching price is reported, not charged. Money is
   owner/coordinator only, in the function (`viewFor` sends coaches and viewers
   no charges or fees) and in the planner (no Payments tab).
+- **A charge can be paid in parts** (`PartPayments`, paths `payment`,
+  `payment/delete`). One payment covers one charge or several; what settles a
+  charge marks it `paid`, anything less is a part and it stays `due`. Never
+  add up `amount` to say what is owed or received: use `owedOf`/`paidOf`
+  (planner) or `F.owed`/`F.paidParts`. "Who owes" groups players whose payer
+  has the same phone or email (`owedGroups`).
+- **A pack is counted, never stored** (`Packs`, paths `pack*`): `packUse` in
+  `fees.js` takes one off for each class attended, oldest pack first (a no-show
+  too with setting `packNoShow`). A pack not ended, even used up, means no
+  monthly fee (`onPack`, mirrored in the planner). `cleanOld` keeps the marks a
+  running pack is counted from. Its price is an ordinary charge.
+- **Coach pay is hours given × the rate of that month** (`CoachRates`, latest
+  `FromPeriod` by then: `rateIn`), minus `CoachPayments`; it comes with
+  `coach/hours`, for owners and coordinators only. A raise never rewrites
+  earlier months. No rate means nothing is worked out, never zero.
 - **Player history** is read on demand (`player/history`), never in the
   opening load. Level changes write a `PlayerNotes` row of kind `level`
   automatically; a `note` is written by owners, coordinators, or a coach about

@@ -101,15 +101,16 @@ function feeText(weekly, m) {
 /* The charges one "generate the month" makes. Everyone in a class, or with
    their own fee, gets one monthly charge — unless they already have one for
    that month. A fee of 0 makes no charge. Unpriced players are reported.
-   Pauses take off the days away. */
-function planMonth({ players, classes, period, existing, rules, pauses }) {
+   Pauses take off the days away. Whoever pays by pack gets none. */
+function planMonth({ players, classes, period, existing, rules, pauses, packs }) {
   const r = feeRules(rules);
   const have = new Set((existing || []).filter((c) => c.period === period && c.monthly).map((c) => c.playerId));
-  const out = { create: [], unpriced: [], already: 0, free: 0, paused: 0 };
+  const out = { create: [], unpriced: [], already: 0, free: 0, paused: 0, packs: 0 };
   (players || []).forEach((p) => {
     const f = feeFor(p, classes, rules);
     if (f.source === 'none') return;
     if (have.has(p.id)) { out.already++; return; }
+    if (onPack(p.id, period, packs)) { out.packs++; return; }
     const m = monthShare(p.id, period, pauses, rules);
     if (!m.share) { out.paused++; return; }
     if (f.amount === null) { out.unpriced.push({ playerId: p.id, weekly: f.weekly }); return; }
@@ -171,9 +172,45 @@ function planPayment(items, owedBy) {
   return out;
 }
 
+/* A coach's rate per hour in a month: the latest one that started by then.
+   `rates` are {coachId, from, rate}, `from` 0 = since always. null = not set. */
+function rateIn(rates, coachId, period) {
+  const mine = (rates || []).filter((x) => x.coachId === coachId && x.from <= period).sort((a, b) => b.from - a.from);
+  return mine.length ? mine[0].rate : null;
+}
+
+/* Whether a player pays by pack in a month: a pack that had started by then
+   and was not ended before it. Using it up does not end it. `ended` 0 = open. */
+function onPack(playerId, period, packs) {
+  return (packs || []).some((k) => k.playerId === playerId && periodOf(k.from) <= period && (!k.ended || periodOf(k.ended) >= period));
+}
+
+/* What is left of each open pack. `packs` are {id, playerId, size, from, to,
+   ended}, `marks` {playerId, date, status}, all with integer dates. A class
+   attended uses one, from the oldest pack valid that day; a no-show does too
+   when the academy says so (packNoShow), unless it earns a make-up anyway.
+   Adds used, left, fullOn (the day the last one went) and state: open | used |
+   expired | ended; `extra` counts classes attended with nothing left. */
+function packUse(packs, marks, rules, today) {
+  const r = rules || {}, noShow = !!r.packNoShow && r.makeupOnAbsence !== 'any';
+  const out = (packs || []).map((k) => Object.assign({}, k, { used: 0, fullOn: 0, extra: 0 }));
+  const open = out.filter((k) => !k.ended).sort((a, b) => a.from - b.from || (Number(a.id) < Number(b.id) ? -1 : 1));
+  (marks || []).filter((m) => m.status === 'present' || (noShow && m.status === 'absent')).sort((a, b) => a.date - b.date).forEach((m) => {
+    const mine = open.filter((k) => k.playerId === m.playerId && k.from <= m.date);
+    const k = mine.find((x) => x.to >= m.date && x.used < x.size);
+    if (k) { k.used++; if (k.used === k.size) k.fullOn = m.date; }
+    else if (mine.length) mine[mine.length - 1].extra++;
+  });
+  out.forEach((k) => {
+    k.left = k.size - k.used;
+    k.state = k.ended ? 'ended' : !k.left ? 'used' : k.to < today ? 'expired' : 'open';
+  });
+  return out;
+}
+
 function isOverdue(charge, today) { return charge.status === 'due' && charge.dueOn && charge.dueOn < today; }
 
 module.exports = {
   FEE_DEFAULTS, CURRENCIES, STATUSES, METHODS, money, feeRules, pint, pstr, periodOf, addMonths, dueDate,
-  weeklyCount, feeFor, monthShare, feeText, planMonth, extraMonthly, statusChange, isOverdue, paidParts, owed, planPayment
+  weeklyCount, feeFor, monthShare, feeText, planMonth, extraMonthly, statusChange, isOverdue, paidParts, owed, planPayment, rateIn, onPack, packUse
 };
