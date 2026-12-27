@@ -8,7 +8,7 @@
   var A={ id:"777", name:"The Hyve", rules:{levelTolerance:1,classCapacity:4},
           plan:"ACTIVE", maxClubs:3, maxUsers:5, language:"en", tutorialDone:true };
   var part=function(c){ return (c.parts||[]).reduce(function(s,x){return s+x.amount;},0); };
-  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[], trials:[], pauses:[], coachRates:[], coachPaid:[], packs:[] };
+  var DB={ venues:[], coaches:[], players:[], classes:[], requests:[], closures:[], attendance:[], makeups:[], charges:[], notes:[], substitutes:[], trials:[], pauses:[], coachRates:[], coachPaid:[], packs:[], invoicing:null, invoices:[] };
   var CALLS=[];
   var MODE={ failSave:false, status:null, code:null, signedIn:true, operator:false, noAcademy:false, admin:null };
 
@@ -98,7 +98,7 @@
       }
       out.today=fToday();
       if(MODE.role&&MODE.role!=="owner"&&MODE.role!=="coordinator"){
-        out.charges=[]; out.packs=[]; (out.players||[]).forEach(function(x){ x.monthlyFee=null; });
+        out.charges=[]; out.packs=[]; out.invoicing=null; out.invoices=[]; (out.players||[]).forEach(function(x){ x.monthlyFee=null; });
         if(MODE.role==="viewer") (out.players||[]).forEach(function(x){ x.contact=""; x.notes=""; x.guardianName=""; x.guardianContact=""; });
         if(MODE.role==="viewer") (out.coaches||[]).forEach(function(c){ c.email=""; c.hours=[]; });
       }
@@ -114,7 +114,7 @@
       }
       return out;
     }
-    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|payment|substitute|trial|pause|pack|coach\/(rate|pay))/.test(path)) A.revision="r"+(++SEQ);
+    if(path==="save"||path==="delete"||path==="academy"||/^(attendance|closure|makeup|fees|charge|payment|substitute|trial|pause|pack|invoic|coach\/(rate|pay))/.test(path)) A.revision="r"+(++SEQ);
     var sess=sessionCall(path,body); if(sess) return sess;
     if(path==="save"){
       if(MODE.failSave) return respond(500,{error:"Save refused by test"});
@@ -318,18 +318,49 @@
       if(body.status==="paid"){
         if(["cash","mbway","transfer","card","other"].indexOf(body.method)<0) return respond(400,{error:"bad-payment",message:"Check the payment method and date."});
         cc.status="paid"; cc.method=body.method; cc.paidOn=body.paidOn||t0;
-      } else { cc.status=body.status; cc.method=""; cc.paidOn=""; }
+        queueInv(cc,null,cc.amount-part(cc));
+      } else { if(cc.status==="paid"){ var no=undoInv(cc.id,null,body.credit); if(no) return no; } cc.status=body.status; cc.method=""; cc.paidOn=""; }
       return respond(200,{ok:true});
     }
     if(path==="payment"){
       var its=body.items||[], bad=its.some(function(it){ var c=DB.charges.filter(function(x){return x.id===it.chargeId;})[0]; return !c||c.status!=="due"||it.amount>c.amount-part(c)+1e-9; });
       if(bad||!its.length) return respond(409,{error:"charge-changed",message:"changed"});
       its.forEach(function(it){ var c=DB.charges.filter(function(x){return x.id===it.chargeId;})[0];
-        if(it.amount>c.amount-part(c)-1e-9){ c.status="paid"; c.method=body.method; c.paidOn=body.paidOn; }
-        else (c.parts=c.parts||[]).push({id:nid(),amount:it.amount,method:body.method,paidOn:body.paidOn}); });
+        if(it.amount>c.amount-part(c)-1e-9){ c.status="paid"; c.method=body.method; c.paidOn=body.paidOn; queueInv(c,null,it.amount); }
+        else { var pid=nid(); (c.parts=c.parts||[]).push({id:pid,amount:it.amount,method:body.method,paidOn:body.paidOn}); queueInv(c,pid,it.amount); } });
       return respond(200,{received:its.reduce(function(s,x){return s+x.amount;},0)});
     }
-    if(path==="payment/delete"){ DB.charges.forEach(function(c){ c.parts=(c.parts||[]).filter(function(x){return x.id!==String(body.id);}); }); return respond(200,{ok:true}); }
+    /* ── invoicing ── as the function: one document per payment, made by "the app" */
+    function queueInv(c,partId,amount,hand){
+      var o=DB.invoicing&&DB.invoicing.options; if(!o||(!hand&&!o.auto)) return;
+      DB.invoices.push({id:nid(),chargeId:c.id,partId:partId,credit:false,forId:null,amount:Math.round(amount*100)/100,status:"queued",number:"",emailed:false,issuedOn:"",problem:""});
+    }
+    function undoInv(cid,partId,credit){
+      var l=DB.invoices.filter(function(x){return x.chargeId===cid&&(x.partId||null)===(partId||null)&&!x.credit;}), out=l.filter(function(x){return x.status==="issued";});
+      if(out.length&&!credit) return respond(409,{error:"invoiced",message:"invoiced"});
+      DB.invoices=DB.invoices.filter(function(x){return l.indexOf(x)<0||x.status==="issued"||x.status==="credited";});
+      out.forEach(function(x){ x.status="credited"; DB.invoices.push({id:nid(),chargeId:cid,partId:partId||null,credit:true,forId:x.id,amount:x.amount,status:"queued",number:"",emailed:false,issuedOn:"",problem:""}); });
+      return null;
+    }
+    if(/^invoic/.test(path)){
+      if(MODE.role&&MODE.role!=="owner"&&(MODE.role!=="coordinator"||path.indexOf("invoicing/")===0)) return respond(403,{error:"owner-only",message:"no"});
+      if(MODE.invFail&&MODE.invFail[path]) return respond(409,{error:MODE.invFail[path],message:"refused by test"});
+      if(path==="invoicing/connect"){ MODE.connectTo=body.url; return respond(200,{go:MODE.go||"https://login.exemplo.pt/authorize"}); }
+      if(path==="invoicing/finish"){ MODE.finished=body; DB.invoicing=Object.assign({name:"InvoiceXpress",status:"ready",account:"Clube Exemplo, Lda",taxId:"500000000",series:"BDJ2026",warnings:[],options:null},DB.invoicing&&{options:DB.invoicing.options});
+        return respond(200,{app:"InvoiceXpress",setup:!DB.invoicing.options}); }
+      if(path==="invoicing/setup") return respond(200,{options:DB.invoicing.options,account:DB.invoicing.account,taxId:DB.invoicing.taxId,series:DB.invoicing.series,warnings:MODE.invWarn||[],
+        taxes:[{name:"IVA23",value:23},{name:"IVA6",value:6},{name:"Isento",value:0}],reasons:[{code:"M07",text:"Isento artigo 9º do CIVA."},{code:"M10",text:"IVA – regime de isenção."}]});
+      if(path==="invoicing/options"){ DB.invoicing.options=body.options; return respond(200,{ok:true}); }
+      if(path==="invoicing/disconnect"){ DB.invoicing=null; DB.invoices=DB.invoices.filter(function(x){return x.status!=="queued";}); return respond(200,{ok:true}); }
+      if(path==="invoice/issue"){ var ic=DB.charges.filter(function(c){return c.id===body.chargeId;})[0], ip=(ic.parts||[]).filter(function(x){return x.id===body.partId;})[0]; queueInv(ic,ip?ip.id:null,ip?ip.amount:ic.amount-part(ic),true); return respond(200,{ok:true}); }
+      if(path==="invoice/retry"){ DB.invoices.forEach(function(x){ if(x.id===body.id){ x.status="queued"; x.problem=""; } }); return respond(200,{ok:true}); }
+      if(path==="invoice/pdf") return respond(200,{url:"https://files.exemplo.pt/"+body.id+".pdf"});
+      if(path==="invoice/run"){ var did=0, bad0=0; if(MODE.invHold) return respond(200,{issued:0,failed:0,left:1,why:"app-unreachable"});
+        DB.invoices.forEach(function(x){ if(x.status!=="queued") return; if(MODE.invRefuse){ x.status="failed"; x.problem=MODE.invRefuse; bad0++; return; }
+          x.status="issued"; x.emailed=!!DB.invoicing.options.email; x.issuedOn=t0; x.number=(x.credit?"NC ":"FR ")+"BDJ2026/"+(++SEQ%1000); did++; });
+        return respond(200,{issued:did,failed:bad0,left:0,why:""}); }
+    }
+    if(path==="payment/delete"){ var own0=DB.charges.filter(function(c){return (c.parts||[]).some(function(x){return x.id===String(body.id);});})[0], nx=own0&&undoInv(own0.id,String(body.id),body.credit); if(nx) return nx; DB.charges.forEach(function(c){ c.parts=(c.parts||[]).filter(function(x){return x.id!==String(body.id);}); }); return respond(200,{ok:true}); }
     if(path==="pack"){
       var who0=DB.players.filter(function(p){return p.id===String(body.playerId);})[0], ci=null;
       if(MODE.packSold){ MODE.packSold=false; return respond(409,{error:"pack-sold",message:"refused by test"}); }

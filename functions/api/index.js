@@ -12,10 +12,14 @@
  * and no academy id in any request a coordinator can make.
  */
 
+const crypto = require('crypto');
 const catalyst = require('zcatalyst-sdk-node');
 /* dated sessions: attendance, cancellations, make-ups — pure, tested alone */
 const S = require('./sessions.js');
 const F = require('./fees.js');
+/* the academy's own invoicing app, reached over MCP */
+const I = require('./invoicing.js');
+const MCP = require('./mcp.js');
 
 /* The ZAID differs per environment — registerUser silently fails against the
    wrong one, which is the usual post-promotion surprise. Production sets the
@@ -31,6 +35,10 @@ const ZAID = ENV_ZAID || '30047977891';
    types (zcatalyst-sdk-node 3.4.0, lib/utils/pojo/common.d.ts). Like the ZAID,
    this changes in Production. */
 const APP_URL = ENV_APP_URL || 'https://padel-planner-slate-cfmfcikl.onslate.eu/';
+
+/* How Bandeja introduces itself to an invoicing app that reads a published
+   description instead of registering clients (MCP's Client ID Metadata). */
+const CLIENT_DOC = process.env.MCP_CLIENT_DOC || '';
 
 /* Interface languages an academy can run in. The first is the default for an
    academy that never chose one. */
@@ -255,13 +263,14 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts, packs] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts, packs, invoicing] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
     query(zcql, `SELECT Players.ROWID, Players.Name, Players.Level, Players.Contact, Players.Notes, Players.Status,
                         Players.Minor, Players.GuardianName, Players.GuardianContact,
-                        Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod, Players.MonthlyFee
+                        Players.ConsentAt, Players.ConsentBy, Players.ConsentMethod, Players.MonthlyFee,
+                        Players.TaxId, Players.InvoiceName
                  FROM Players WHERE Players.${where}`),
     query(zcql, `SELECT Classes.ROWID, Classes.ClubId, Classes.CoachId, Classes.FieldNumber, Classes.DayOfWeek,
                         Classes.StartTime, Classes.DurationMinutes, Classes.Level, Classes.Capacity, Classes.Status
@@ -296,7 +305,8 @@ async function readAll(zcql, academyId, academy) {
     /* as far back as a month's fees can still be made */
     query(zcql, `SELECT ${PAUSE_COLS} FROM Pauses WHERE Pauses.${where} AND Pauses.ToDate >= ${S.addDays(today, -400)}`),
     partsWhere(zcql, academyId, `PartPayments.Period >= ${feeSince}`),
-    readPacks(zcql, academyId, academy && academy.rules, today)
+    readPacks(zcql, academyId, academy && academy.rules, today),
+    readInvoicing(zcql, academyId, feeSince)
   ]);
   const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
     .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
@@ -339,7 +349,8 @@ async function readAll(zcql, academyId, academy) {
       minor: num(p.Minor) === 1,
       guardianName: p.GuardianName || '', guardianContact: p.GuardianContact || '',
       consent: p.ConsentAt ? { at: p.ConsentAt, by: p.ConsentBy || '', method: p.ConsentMethod || '' } : null,
-      monthlyFee: p.MonthlyFee === null || p.MonthlyFee === undefined || p.MonthlyFee === '' ? null : num(p.MonthlyFee)
+      monthlyFee: p.MonthlyFee === null || p.MonthlyFee === undefined || p.MonthlyFee === '' ? null : num(p.MonthlyFee),
+      taxId: p.TaxId || '', invoiceName: p.InvoiceName || ''
     })),
     classes: classes.filter(alive).map((k) => ({
       id: sid(k.ROWID), venueId: sid(k.ClubId), coachId: sid(k.CoachId),
@@ -372,7 +383,8 @@ async function readAll(zcql, academyId, academy) {
     substitutes: S.liveSubs(subs.map(mapSub),
       classes.filter(alive).map((k) => ({ id: sid(k.ROWID), day: num(k.DayOfWeek), coachId: sid(k.CoachId) })),
       coaches.filter(alive).map((c) => sid(c.ROWID))).map((x) => Object.assign(x, { date: S.ymd(x.date) })),
-    charges: charges.map((c) => mapCharge(c, parts)), packs: packs.map(mapPack)
+    charges: charges.map((c) => mapCharge(c, parts)), packs: packs.map(mapPack),
+    invoicing: invoicing.app, invoices: invoicing.list
   };
 }
 const mapPart = (x) => ({ id: sid(x.ROWID), amount: F.money(x.Amount), method: x.Method || '', paidOn: S.ymd(x.PaidOn) });
@@ -444,7 +456,8 @@ function toRow(collection, o, academyId) {
                GuardianContact: o.minor ? String(o.guardianContact || '').trim() : '',
                ConsentAt: c.at, ConsentBy: c.by, ConsentMethod: c.method,
                MonthlyFee: o.monthlyFee === null || o.monthlyFee === undefined || o.monthlyFee === '' || !(Number(o.monthlyFee) >= 0)
-                 ? null : F.money(o.monthlyFee) };
+                 ? null : F.money(o.monthlyFee),
+               TaxId: I.cleanTaxId(o.taxId) || '', InvoiceName: String(o.invoiceName || '').trim().slice(0, 200) };
     }
     case 'classes':
       return { AcademyId: academyId, ClubId: o.venueId, CoachId: o.coachId,
@@ -489,6 +502,7 @@ function assertComplete(collection, o) {
   const bad = (why) => { throw refuse(400, 'bad-record', why); };
   if (collection !== 'classes' && !String(o.name || '').trim()) bad('A name is required.');
   if (['players', 'classes', 'requests'].includes(collection) && !isNumber(o.level)) bad('The level must be a number.');
+  if (collection === 'players' && I.cleanTaxId(o.taxId) === null) throw refuse(400, 'bad-taxid', 'Check the tax number.');
   if (collection === 'classes') {
     if (!isNumber(o.day) || ![0, 1, 2, 3, 4, 5, 6].includes(Number(o.day))) bad('Pick a day of the week.');
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(o.start || ''))) bad('Check the start time.');
@@ -840,7 +854,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    here too, or deleting an academy leaves its rows behind. Its people go
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
-const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments', 'CoachRates', 'CoachPayments', 'Packs',
+const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments', 'CoachRates', 'CoachPayments', 'Packs', 'Invoices', 'InvoiceLocks', 'InvoiceApps',
   'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions', 'ClassHistory', 'SeatHistory', 'Trials', 'Pauses',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
@@ -981,17 +995,17 @@ const READ_ONLY = { error: 'read-only', message: 'Your role can view this academ
    court); the waiting list and the rest of the academy are not sent at all. */
 const CONSENT_METHODS = ['signed form', 'email', 'in person', 'other'];
 function stripContacts(p) {
-  return Object.assign({}, p, { contact: '', notes: '', guardianName: '', guardianContact: '', monthlyFee: null,
+  return Object.assign({}, p, { contact: '', notes: '', guardianName: '', guardianContact: '', monthlyFee: null, taxId: '', invoiceName: '',
     consent: p.consent ? { at: p.consent.at, by: '', method: '' } : null });
 }
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
   if (me.role !== 'coach') return Object.assign({}, data, { coachId: null,
-    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [], packs: [] });
+    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [], packs: [], invoicing: null, invoices: [] });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
-             today: data.today, closures: [], attendance: [], makeups: [], trials: [], pauses: [], substitutes: [], charges: [], packs: [] };
+             today: data.today, closures: [], attendance: [], makeups: [], trials: [], pauses: [], substitutes: [], charges: [], packs: [], invoicing: null, invoices: [] };
   }
   /* their own classes, and the ones they stand in for: those come marked
      `cover`, for the dates in `substitutes` only, until SUB_DAYS after */
@@ -1025,7 +1039,7 @@ function viewFor(me, data) {
     venues: data.venues.filter((v) => venueIds.has(v.id)),
     coaches: [mine].concat(data.coaches.filter((c) => others.has(c.id))
       .map((c) => ({ id: c.id, name: c.name, certLevel: c.certLevel, venueIds: [], email: '', hours: [] }))),
-    players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null,
+    players: data.players.filter((x) => playerIds.has(x.id)).map((x) => Object.assign({}, x, { monthlyFee: null, taxId: '', invoiceName: '',
       /* met for one day only: who they are and how to reach them, no notes */
       notes: own.some((k) => (k.playerIds || []).includes(x.id)) ? x.notes : '',
       consent: x.consent ? { at: x.consent.at, by: '', method: x.consent.method } : null })),
@@ -1038,7 +1052,7 @@ function viewFor(me, data) {
     trials,
     pauses,
     substitutes,
-    charges: [], packs: []
+    charges: [], packs: [], invoicing: null, invoices: []
   };
 }
 
@@ -1275,6 +1289,206 @@ async function insertMany(app, table, rows) {
     (Array.isArray(made) ? made : []).forEach((r) => ids.push(sid(r && (r.ROWID || r.rowid))));
   }
   return ids;
+}
+
+/* ─────────── invoicing ───────────
+   Documents are made by the academy's own invoicing app (invoicing.js says
+   how, mcp.js talks to it). One row of Invoices per payment, or per payment
+   undone (a credit note):
+     queued → working → issued → credited,   or failed / cancelled.
+   `PayKey` is unique in the table and travels on the document as its
+   reference, so a try that died half-way finds its document instead of making
+   a second one. Only one request at a time works through an academy's queue:
+   InvoiceLocks has a unique key, and the row is the lock. */
+const INV_COLS = ['ROWID', 'ChargeId', 'PartId', 'PlayerId', 'PayKey', 'Kind', 'ForId', 'Period', 'Amount', 'Tax', 'Item', 'Detail', 'Buyer',
+  'Status', 'DocId', 'Number', 'Account', 'Emailed', 'IssuedOn', 'Problem'].map((c) => 'Invoices.' + c).join(', ');
+const invoicesWhere = (zcql, academyId, cond) => query(zcql, `SELECT ${INV_COLS} FROM Invoices WHERE Invoices.AcademyId = ${num(academyId)} AND ${cond}`);
+const parseObj = (t) => { try { return JSON.parse(t) || {}; } catch (e) { return {}; } };
+const LIVE = ['queued', 'working', 'failed', 'issued'];
+const mapInvoice = (x) => ({ id: sid(x.ROWID), chargeId: sid(x.ChargeId), partId: num(x.PartId) ? sid(x.PartId) : null, credit: x.Kind === 'credit',
+  forId: num(x.ForId) ? sid(x.ForId) : null, amount: F.money(x.Amount), status: x.Status, number: x.Number || '', emailed: num(x.Emailed) === 1, issuedOn: S.ymd(x.IssuedOn), problem: x.Problem || '' });
+/* What the planner is told about the connection. Its sign-in never leaves the
+   function: the column is not even read here. */
+async function appRow(zcql, academyId, secrets) {
+  return (await query(zcql, `SELECT InvoiceApps.ROWID, InvoiceApps.Url, InvoiceApps.App, InvoiceApps.Status, InvoiceApps.Info, InvoiceApps.Options${secrets ? ', InvoiceApps.Secrets' : ''}
+    FROM InvoiceApps WHERE InvoiceApps.AcademyId = ${num(academyId)}`))[0] || null;
+}
+function mapApp(x) {
+  if (!x || !I.APPS[x.App]) return null;
+  const info = parseObj(x.Info), o = parseObj(x.Options);
+  return { name: I.APPS[x.App].name, status: x.Status === 'ready' ? 'ready' : 'signed-out', account: info.account || '', taxId: info.taxId || '',
+           series: info.series || '', warnings: info.warnings || [], options: o.tax ? o : null };
+}
+async function readInvoicing(zcql, academyId, since) {
+  const [row, list] = await Promise.all([appRow(zcql, academyId), invoicesWhere(zcql, academyId, `Invoices.Period >= ${num(since)}`)]);
+  return { app: mapApp(row), list: list.filter((x) => x.Status !== 'cancelled').map(mapInvoice) };
+}
+const isOwner = (me) => !!(me.actingAs || me.role === 'owner');
+const OWNER_ONLY = { error: 'owner-only', message: 'Only the owner can connect or change the invoicing app.' };
+
+const LOCK_MS = 90000;
+/* Runs `work` as the only one in this academy; refuses when someone else is. */
+async function withInvoiceLock(app, zcql, academyId, work) {
+  const locks = app.datastore().table('InvoiceLocks'), row = { AcademyId: academyId, LockKey: `a${num(academyId)}`, At: Date.now() };
+  let mine;
+  for (let tries = 0; !mine; tries++) {
+    try { mine = await locks.insertRow(row); } catch (e) {
+      const held = (await query(zcql, `SELECT InvoiceLocks.ROWID, InvoiceLocks.At FROM InvoiceLocks WHERE InvoiceLocks.AcademyId = ${num(academyId)}`))[0];
+      if (!held || tries > 1) throw held ? refuse(409, 'invoice-busy', 'An invoice is being issued. Try again in a moment.') : e;
+      if (num(held.At) > Date.now() - LOCK_MS) throw refuse(409, 'invoice-busy', 'An invoice is being issued. Try again in a moment.');
+      await dropRows(app, 'InvoiceLocks', [sid(held.ROWID)]).catch(() => {});   // left by a request that died
+    }
+  }
+  try { return await work(); }
+  finally { await dropRows(app, 'InvoiceLocks', [sid(mine.ROWID || mine.rowid)]).catch((e) => console.error('invoice lock stayed:', e && e.message)); }
+}
+
+/* An open conversation with the academy's app. Renewed sign-ins are stored. */
+async function openInvoiceApp(app, row) {
+  const box = parseObj(row.Secrets), table = app.datastore().table('InvoiceApps');
+  const keep = (now) => { box.now = now; return table.updateRow({ ROWID: sid(row.ROWID), Secrets: secretText(box) }); };
+  return MCP.open(row.Url, box.now || {}, keep);
+}
+function secretText(box) {
+  const t = JSON.stringify(box);
+  if (t.length > 10000) throw refuse(502, 'app-odd', 'The app answered in a way Bandeja does not understand.');
+  return t;
+}
+/* what went wrong on the way to the app, as a refusal the planner can say */
+function appRefusal(e) {
+  const code = { 'bad-url': 'app-address', unreachable: 'app-unreachable', 'no-signin': 'app-no-signin', 'no-register': 'app-no-register', 'signed-out': 'app-signed-out', refused: 'app-refused' }[e && e.mcp] || (e && e.mcp ? 'app-odd' : null);
+  if (!code) return e;
+  console.error('invoicing app:', code, '-', e.message);
+  return refuse(code === 'app-address' ? 400 : 409, code, e.mcp === 'refused' ? e.message : 'The invoicing app did not answer as expected.');
+}
+async function readSetup(conv, key) {
+  const A = I.APPS[key];
+  return A.readSetup(await Promise.all(A.setup.map((tool) => conv.call({ tool }))));
+}
+
+/* Queues a document for each payment: {charge, partId, amount}. `hand` = asked
+   for by a person, whatever the automatic setting says. */
+async function queueInvoices(app, zcql, academy, payments, hand) {
+  const row = await appRow(zcql, academy.id), a = mapApp(row), o = a && a.options;
+  if (!o || (!hand && !o.auto)) return 0;
+  let made = 0;
+  for (const p of payments) {
+    const line = I.lineFor(p.charge, o, academy.language);
+    if (!line) { if (hand) throw refuse(409, 'no-vat', 'Choose the VAT of other charges first.'); continue; }
+    const part = num(p.partId), had = (await invoicesWhere(zcql, academy.id, `Invoices.ChargeId = ${num(p.charge.id)}`)).filter((x) => x.Kind === 'invoice' && num(x.PartId) === part);
+    if (had.some((x) => LIVE.includes(x.Status))) continue;
+    const key = part ? `p${part}-${had.length + 1}` : `c${num(p.charge.id)}-${had.length + 1}`;
+    try {
+      await app.datastore().table('Invoices').insertRow({ AcademyId: academy.id, ChargeId: p.charge.id, PartId: part, PlayerId: p.charge.playerId, PayKey: key, Kind: 'invoice', ForId: 0,
+        Period: F.pint(p.charge.period), Amount: F.money(p.amount), Tax: JSON.stringify(line.tax), Item: line.item, Detail: line.detail, Buyer: '', Status: 'queued',
+        DocId: '', Number: '', Account: a.taxId, Emailed: 0, IssuedOn: 0, Problem: '' });
+      made++;
+    } catch (e) {     // the key is taken: another request queued the same payment
+      if (!(await invoicesWhere(zcql, academy.id, `Invoices.ChargeId = ${num(p.charge.id)}`)).some((x) => x.PayKey === key)) throw e;
+    }
+  }
+  return made;
+}
+
+/* Before a payment is undone or a charge deleted: what was not issued yet is
+   called off; what was issued needs a credit note, and only when asked for. */
+async function undoInvoices(app, zcql, academy, chargeId, partId, credit) {
+  const same = (x) => x.Kind === 'invoice' && LIVE.includes(x.Status) && (partId === null || num(x.PartId) === num(partId));
+  const read = async () => (await invoicesWhere(zcql, academy.id, `Invoices.ChargeId = ${num(chargeId)}`)).filter(same);
+  if (!(await read()).length) return 0;
+  return withInvoiceLock(app, zcql, academy.id, async () => {
+    const rows = await read(), table = app.datastore().table('Invoices');
+    if (rows.some((x) => x.Status === 'working')) throw refuse(409, 'invoice-busy', 'An invoice is being issued. Try again in a moment.');
+    const out = rows.filter((x) => x.Status === 'issued');
+    if (out.length && !credit) throw refuse(409, 'invoiced', 'An invoice was issued for this payment.');
+    if (out.length) {
+      const a = mapApp(await appRow(zcql, academy.id));
+      if (!a || a.status !== 'ready') throw refuse(409, 'app-signed-out', 'Connect the invoicing app again first.');
+    }
+    for (const x of rows) {
+      if (x.Status !== 'issued') { await table.updateRow({ ROWID: sid(x.ROWID), Status: 'cancelled' }); continue; }
+      const key = `k${num(x.ROWID)}`;
+      if ((await invoicesWhere(zcql, academy.id, `Invoices.ForId = ${num(x.ROWID)}`)).length) continue;
+      await table.insertRow({ AcademyId: academy.id, ChargeId: sid(x.ChargeId), PartId: num(x.PartId), PlayerId: sid(x.PlayerId), PayKey: key, Kind: 'credit', ForId: sid(x.ROWID), Period: num(x.Period),
+        Amount: F.money(x.Amount), Tax: x.Tax, Item: x.Item, Detail: x.Detail || '', Buyer: x.Buyer || '', Status: 'queued', DocId: '', Number: '', Account: x.Account || '', Emailed: 0, IssuedOn: 0, Problem: '' });
+      await table.updateRow({ ROWID: sid(x.ROWID), Status: 'credited' });
+    }
+    return out.length;
+  });
+}
+
+/* Works through the queue. Nothing here can lose a payment: whatever goes
+   wrong stays on its row, to be tried again or shown. */
+async function runInvoices(app, zcql, me, academy) {
+  const waiting = () => invoicesWhere(zcql, academy.id, `Invoices.Status = 'queued'`).then(async (q1) => q1.concat(await invoicesWhere(zcql, academy.id, `Invoices.Status = 'working'`)));
+  if (!(await waiting()).length) return { issued: 0, failed: 0, left: 0 };
+  return withInvoiceLock(app, zcql, academy.id, async () => {
+    const start = Date.now(), row = await appRow(zcql, academy.id, true), a = mapApp(row), done = { issued: 0, failed: 0, left: 0, why: '' };
+    const rows = (await waiting()).sort((x, y) => num(x.ROWID) - num(y.ROWID));
+    if (!a || a.status !== 'ready' || !a.options) return Object.assign(done, { left: rows.length, why: 'app-signed-out' });
+    let conv;
+    const table = app.datastore().table('Invoices');
+    for (const x of rows) {
+      if (Date.now() - start > 9000) break;      // the function has 30 s; one document may need most of the rest
+      try {
+        conv = conv || await openInvoiceApp(app, row);
+        await issueOne(table, zcql, academy, I.APPS[row.App], conv, a, x);
+        done.issued++;
+      } catch (e) {
+        if (!e.mcp && !e.failed) throw e;
+        if (e.mcp === 'signed-out') await app.datastore().table('InvoiceApps').updateRow({ ROWID: sid(row.ROWID), Status: 'signed-out' });
+        const stop = e.mcp === 'signed-out' || e.mcp === 'unreachable' || e.mcp === 'bad-url';
+        console.error('invoice', sid(x.ROWID), e.mcp || e.failed, e.message);
+        await table.updateRow(Object.assign({ ROWID: sid(x.ROWID), Problem: String(e.mcp === 'refused' ? e.message : e.failed || e.mcp).slice(0, 255) }, stop ? {} : { Status: 'failed' }));
+        if (stop) { done.why = e.mcp === 'signed-out' ? 'app-signed-out' : 'app-unreachable'; break; }
+        done.failed++;
+      }
+    }
+    done.left = (await waiting()).length;
+    if (done.issued || done.failed || done.why === 'app-signed-out') await audit(app, me, academy.id, 'invoice', 'invoices', null, `${done.issued} issued · ${done.failed} not issued`);
+    return done;
+  });
+}
+async function issueOne(table, zcql, academy, A, conv, a, x) {
+  const id = sid(x.ROWID), kind = x.Kind === 'credit' ? 'credit' : 'invoice', ref = I.refOf(x.PayKey), today = S.todayIn(academy.timezone);
+  const failed = (code) => Object.assign(new Error(code), { failed: code });
+  if (x.Account && a.taxId && x.Account !== a.taxId) throw failed('other-account');
+  const find = async () => A.readFind(await conv.call(A.find(kind, ref)), ref);
+  let doc = await find(), buyer = parseObj(x.Buyer);
+  /* a draft from a try that was refused may carry an old choice: start again */
+  if (doc && doc.draft && x.Status === 'queued') { await conv.call(A.discard(kind, doc.id)); doc = null; }
+  if (!doc) {
+    if (!buyer.name) {
+      const p = (await query(zcql, `SELECT Players.ROWID, Players.Name, Players.Contact, Players.Minor, Players.GuardianName, Players.GuardianContact, Players.TaxId, Players.InvoiceName
+        FROM Players WHERE Players.ROWID = ${num(x.PlayerId)} AND Players.AcademyId = ${num(academy.id)}`))[0];
+      if (!p) throw failed('no-buyer');
+      buyer = I.buyerOf({ id: sid(p.ROWID), name: p.Name, contact: p.Contact, minor: num(p.Minor) === 1, guardianName: p.GuardianName, guardianContact: p.GuardianContact, taxId: p.TaxId, invoiceName: p.InvoiceName });
+    }
+    let ownerDoc = null;
+    if (kind === 'credit') {
+      ownerDoc = ((await invoicesWhere(zcql, academy.id, `Invoices.ROWID = ${num(x.ForId)}`))[0] || {}).DocId;
+      if (!ownerDoc) throw failed('no-original');
+    }
+    const tax = parseObj(x.Tax);
+    await table.updateRow({ ROWID: id, Status: 'working', Buyer: JSON.stringify(buyer), Problem: '' });
+    doc = A.readCreate(await conv.call(A.create({ kind, ref, date: today, buyer, tax, item: x.Item, detail: x.Detail || '', net: I.net(x.Amount, tax.value), ownerDoc })));
+    if (!doc || doc.total === null) doc = (await find()) || doc;
+    if (!doc) throw failed('not-found');
+  }
+  if (doc.total === null || !I.sameMoney(Math.abs(doc.total), x.Amount)) {
+    if (doc.draft) await conv.call(A.discard(kind, doc.id)).catch(() => {});
+    throw failed('wrong-total');
+  }
+  if (doc.draft) {
+    await conv.call(A.finalize(kind, doc.id));
+    doc = (await find()) || doc;
+    if (doc.draft) throw failed('still-draft');
+  }
+  await table.updateRow({ ROWID: id, Status: 'issued', DocId: doc.id, Number: doc.number || '', IssuedOn: today, Problem: '' });
+  if (a.options.email && buyer.email) {
+    /* the document exists: an email that fails is said, never tried in a loop */
+    await conv.call(A.email(kind, doc.id, buyer.email)).then(() => table.updateRow({ ROWID: id, Emailed: 1 }), () => table.updateRow({ ROWID: id, Problem: 'email' }));
+  }
 }
 
 /* ─────────── routing ─────────── */
@@ -1548,6 +1762,10 @@ async function handler(req, res) {
     if (academy.plan === 'SUSPENDED' && !me.actingAs) {
       return send(403, { error: 'suspended', message: 'This academy is suspended.' });
     }
+
+    /* a payment is never lost over its invoice: one that could not be queued
+       can still be asked for by hand */
+    const queueSafely = (payments) => queueInvoices(app, zcql, academy, payments).catch((e) => console.error('invoice not queued:', e && e.message));
 
     /* The planner's 30-second check: just the academy's revision, which the
        academy lookup above has already read — no extra query. */
@@ -2235,6 +2453,9 @@ async function handler(req, res) {
         const now = await chargeNow(zcql, me.academyId, c.id), got = F.paidParts(now.parts);
         if (F.money(amount) < got) return send(400, { error: 'below-paid', message: 'More than that is already paid.' });
         /* brought down to what was already paid: nothing is left to pay */
+        if (now.status === 'paid' && F.money(amount) !== now.amount && (await invoicesWhere(zcql, me.academyId, `Invoices.ChargeId = ${num(c.id)}`)).some((x) => LIVE.includes(x.Status))) {
+          return send(409, { error: 'invoiced-keep', message: 'An invoice was issued for this charge. Undo the payment first.' });
+        }
         const last = now.parts[now.parts.length - 1], settled = now.status === 'due' && got > 0 && F.money(amount) === got;
         await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: String(c.id), Amount: F.money(amount), Description: description, DueOn: dueOn },
           settled ? { Status: 'paid', Method: last.method, PaidOn: S.dint(last.paidOn) } : {}));
@@ -2256,12 +2477,14 @@ async function handler(req, res) {
     /* Paid (how and when), back to due, or waived. */
     if (path === 'charge/status') {
       if (!canWrite(me)) return send(403, READ_ONLY);
-      await assertOwned(zcql, 'Charges', body.id, me.academyId);
+      const was = await chargeNow(zcql, me.academyId, body.id);
       const ch = F.statusChange(body.status, body.method, S.dint(body.paidOn), S.todayIn(academy.timezone));
       if (!ch) return send(400, { error: 'bad-payment', message: 'Check the payment method and date.' });
+      const credits = was.status === 'paid' && ch.Status !== 'paid' ? await undoInvoices(app, zcql, academy, body.id, 0, body.credit === true) : 0;
       await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: String(body.id) }, ch));
       await audit(app, me, me.academyId, 'payment', 'charges', body.id,
-        ch.Status === 'paid' ? `paid · ${ch.Method} · ${S.ymd(ch.PaidOn)}` : ch.Status);
+        ch.Status === 'paid' ? `paid · ${ch.Method} · ${S.ymd(ch.PaidOn)}` : ch.Status + (credits ? ' · with a credit note' : ''));
+      if (ch.Status === 'paid' && was.status !== 'paid') await queueSafely([{ charge: was, partId: 0, amount: F.money(was.amount - F.paidParts(was.parts)) }]);
       return send(200, { ok: true });
     }
 
@@ -2279,7 +2502,7 @@ async function handler(req, res) {
       const plan = F.planPayment(items, owedBy);
       if (plan === 'charge-changed') throw refuse(409, plan, 'Someone else has just changed this charge.');
       if (typeof plan === 'string') return send(400, { error: plan, message: 'Check the amount.' });
-      let done = 0, lost = 0;
+      let done = 0, lost = 0; const taken = [];
       for (const x of plan) {
         const table = app.datastore().table(x.settles ? 'Charges' : 'PartPayments');
         const row = x.settles ? await table.updateRow(Object.assign({ ROWID: x.chargeId }, ch))
@@ -2295,9 +2518,11 @@ async function handler(req, res) {
         }
         if (!x.settles && got === now.amount) await app.datastore().table('Charges').updateRow(Object.assign({ ROWID: x.chargeId }, ch));
         done = F.money(done + x.amount);
+        taken.push({ charge: before[x.chargeId], partId: x.settles ? 0 : sid(row && (row.ROWID || row.rowid)), amount: x.amount });
       }
       if (done) await audit(app, me, me.academyId, 'payment', 'charges', plan[0].chargeId,
         `received ${done} · ${ch.Method} · ${S.ymd(ch.PaidOn)} · ${plan.length} charge(s)${plan.some((x) => !x.settles) ? ' · part' : ''}`);
+      if (taken.length) await queueSafely(taken);
       if (lost) throw refuse(409, 'charge-changed', 'Someone else has just changed this charge.');
       return send(200, { received: done });
     }
@@ -2309,8 +2534,9 @@ async function handler(req, res) {
       const [part] = await partsWhere(zcql, me.academyId, `PartPayments.ROWID = ${num(body.id)}`);
       if (!part) return send(404, { error: 'gone', message: 'Not found' });
       if ((await chargeNow(zcql, me.academyId, part.ChargeId)).status === 'paid') return send(409, { error: 'settled', message: 'The charge is paid.' });
+      const credits = await undoInvoices(app, zcql, academy, part.ChargeId, sid(part.ROWID), body.credit === true);
       await dropRows(app, 'PartPayments', [sid(part.ROWID)]);
-      await audit(app, me, me.academyId, 'payment', 'charges', part.ChargeId, `part payment removed · ${F.money(part.Amount)}`);
+      await audit(app, me, me.academyId, 'payment', 'charges', part.ChargeId, `part payment removed · ${F.money(part.Amount)}${credits ? ' · with a credit note' : ''}`);
       return send(200, { ok: true });
     }
 
@@ -2364,9 +2590,126 @@ async function handler(req, res) {
       return send(200, { ok: true });
     }
 
+    /* ── the invoicing app ── Bandeja issues nothing itself: the academy signs
+       in to its own app, and says once how its classes are taxed. */
+    if (path === 'invoicing/connect') {
+      if (!isOwner(me)) return send(403, OWNER_ONLY);
+      const url = I.cleanUrl(body.url), row = await appRow(zcql, me.academyId, true);
+      if (!url) return send(400, { error: 'app-address', message: 'Check the address.' });
+      const state = `bdj.${num(me.academyId)}.${crypto.randomBytes(18).toString('base64url')}`;
+      const start = await MCP.begin(url, { redirect: APP_URL, clientDoc: CLIENT_DOC, state }).catch((e) => { throw appRefusal(e); });
+      const box = row ? parseObj(row.Secrets) : {}, table = app.datastore().table('InvoiceApps');
+      box.next = Object.assign({ url, at: Date.now() }, start.keep);
+      if (row) await table.updateRow({ ROWID: sid(row.ROWID), Secrets: secretText(box) });
+      else await table.insertRow({ AcademyId: me.academyId, Url: url, App: '', Status: 'connecting', Info: '{}', Options: '{}', Secrets: secretText(box), ConnectedBy: me.email });
+      return send(200, { go: start.go });
+    }
+    if (path === 'invoicing/finish') {
+      if (!isOwner(me)) return send(403, OWNER_ONLY);
+      const row = await appRow(zcql, me.academyId, true), box = row ? parseObj(row.Secrets) : {}, k = box.next;
+      if (!k || !body.state || k.state !== String(body.state) || k.at < Date.now() - 1800000 || (body.iss && k.issuer && body.iss !== k.issuer)) {
+        return send(409, { error: 'app-late', message: 'That sign-in is no longer valid. Start again.' });
+      }
+      const table = app.datastore().table('InvoiceApps');
+      try {
+        /* the code works once: whatever happens next, this attempt is over */
+        const now = await MCP.finish(k, String(body.code || ''));
+        const conv = await MCP.open(k.url, now, async (s) => { Object.assign(now, s); });
+        const key = I.recognise(await conv.tools());
+        if (!key) throw refuse(409, 'app-unknown', 'Bandeja does not know how to issue invoices with this app yet.');
+        const setup = await readSetup(conv, key), was = parseObj(row.Info);
+        /* the same company as before keeps the choices already made */
+        const same = row.App === key && was.taxId && was.taxId === setup.taxId;
+        await table.updateRow({ ROWID: sid(row.ROWID), Url: k.url, App: key, Status: 'ready', Secrets: secretText({ now }), ConnectedBy: me.email,
+          Info: JSON.stringify({ account: setup.account, taxId: setup.taxId, series: setup.series, warnings: setup.warnings }), Options: same ? row.Options : '{}' });
+        await audit(app, me, me.academyId, 'invoicing', 'academy', me.academyId, `${I.APPS[key].name} connected`);
+        return send(200, { app: I.APPS[key].name, setup: !(same && parseObj(row.Options).tax) });
+      } catch (e) {
+        delete box.next;
+        if (row.App) await table.updateRow({ ROWID: sid(row.ROWID), Secrets: secretText(box) });
+        else await dropRows(app, 'InvoiceApps', [sid(row.ROWID)]);
+        throw appRefusal(e);
+      }
+    }
+    /* What the app offers now (its VAT rates, its series), for the choices. */
+    if (path === 'invoicing/setup' || path === 'invoicing/options') {
+      if (!isOwner(me)) return send(403, OWNER_ONLY);
+      const row = await appRow(zcql, me.academyId, true), table = app.datastore().table('InvoiceApps');
+      if (!mapApp(row)) return send(409, { error: 'app-signed-out', message: 'Connect the invoicing app first.' });
+      const setup = await openInvoiceApp(app, row).then((c) => readSetup(c, row.App)).catch(async (e) => {
+        if (e.mcp === 'signed-out' && row.Status !== 'signed-out') { await table.updateRow({ ROWID: sid(row.ROWID), Status: 'signed-out' }); await bumpRevision(app, me.academyId); }
+        throw appRefusal(e);
+      });
+      const info = JSON.stringify({ account: setup.account, taxId: setup.taxId, series: setup.series, warnings: setup.warnings });
+      if (path === 'invoicing/setup') {
+        if (info !== row.Info || row.Status !== 'ready') { await table.updateRow({ ROWID: sid(row.ROWID), Info: info, Status: 'ready' }); await bumpRevision(app, me.academyId); }
+        return send(200, Object.assign({ options: mapApp(row).options }, setup));
+      }
+      if (F.feeRules(academy.rules).feeCurrency !== 'EUR' && I.APPS[row.App].country === 'PT') return send(409, { error: 'app-currency', message: 'This app issues in euros.' });
+      const options = I.cleanOptions(body.options, setup);
+      if (!options) return send(400, { error: 'bad-vat', message: 'Choose the VAT, and the reason when there is none.' });
+      await table.updateRow({ ROWID: sid(row.ROWID), Info: info, Status: 'ready', Options: JSON.stringify(options) });
+      await audit(app, me, me.academyId, 'invoicing', 'academy', me.academyId, `VAT ${options.tax.name}${options.tax.exemption ? ' ' + options.tax.exemption : ''} · ${options.auto ? 'automatic' : 'by hand'}`);
+      return send(200, { ok: true });
+    }
+    if (path === 'invoicing/disconnect') {
+      if (!isOwner(me)) return send(403, OWNER_ONLY);
+      const row = await appRow(zcql, me.academyId);
+      if (row) await withInvoiceLock(app, zcql, me.academyId, async () => {
+        for (const x of await invoicesWhere(zcql, me.academyId, `Invoices.Status = 'queued'`)) {
+          if (x.Kind === 'invoice') await app.datastore().table('Invoices').updateRow({ ROWID: sid(x.ROWID), Status: 'cancelled' });
+        }
+        await dropRows(app, 'InvoiceApps', [sid(row.ROWID)]);
+      });
+      await audit(app, me, me.academyId, 'invoicing', 'academy', me.academyId, 'disconnected');
+      return send(200, { ok: true });
+    }
+
+    /* ── invoices ── */
+    if (path === 'invoice/issue') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const c = await chargeNow(zcql, me.academyId, body.chargeId), part = body.partId ? c.parts.find((x) => x.id === String(body.partId)) : null;
+      if (body.partId ? !part : c.status !== 'paid') return send(409, { error: 'charge-changed', message: 'There is no such payment.' });
+      const a = mapApp(await appRow(zcql, me.academyId));
+      if (!a || !a.options) return send(409, { error: a ? 'bad-vat' : 'app-missing', message: 'Connect the invoicing app first.' });
+      await queueInvoices(app, zcql, academy, [{ charge: c, partId: part ? part.id : 0, amount: part ? part.amount : F.money(c.amount - F.paidParts(c.parts)) }], true);
+      await bumpRevision(app, me.academyId);
+      return send(200, { ok: true });
+    }
+    if (path === 'invoice/run') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      return send(200, await runInvoices(app, zcql, me, academy));
+    }
+    /* One the app refused, tried again with today's choices and buyer. */
+    if (path === 'invoice/retry') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      await withInvoiceLock(app, zcql, me.academyId, async () => {
+        const x = (await invoicesWhere(zcql, me.academyId, `Invoices.ROWID = ${num(body.id)}`))[0];
+        if (!x || x.Status !== 'failed') throw refuse(409, 'charge-changed', 'Someone else has just changed this.');
+        const o = (mapApp(await appRow(zcql, me.academyId)) || {}).options;
+        const line = x.Kind === 'invoice' && o ? I.lineFor(await chargeNow(zcql, me.academyId, x.ChargeId), o, academy.language) : null;
+        await app.datastore().table('Invoices').updateRow(Object.assign({ ROWID: sid(x.ROWID), Status: 'queued', Problem: '' },
+          line ? { Tax: JSON.stringify(line.tax), Item: line.item, Detail: line.detail, Buyer: '' } : {}));
+      });
+      await bumpRevision(app, me.academyId);
+      return send(200, { ok: true });
+    }
+    /* The app's own link to the document, asked for when someone opens it. */
+    if (path === 'invoice/pdf') {
+      if (!canWrite(me)) return send(403, READ_ONLY);
+      const x = (await invoicesWhere(zcql, me.academyId, `Invoices.ROWID = ${num(body.id)}`))[0], row = await appRow(zcql, me.academyId, true);
+      if (!x || !x.DocId) return send(404, { error: 'gone', message: 'Not found' });
+      const a = mapApp(row);
+      if (!a || a.status !== 'ready' || (x.Account && a.taxId !== x.Account)) return send(409, { error: 'app-signed-out', message: 'Connect the invoicing app again first.' });
+      const said = await openInvoiceApp(app, row).then((c) => c.call(I.APPS[row.App].pdf(x.Kind === 'credit' ? 'credit' : 'invoice', x.DocId))).catch((e) => { throw appRefusal(e); });
+      const url = /https:\/\/[^\s"'<>\\]+/.exec(typeof said === 'string' ? said : JSON.stringify(said || ''));
+      return url ? send(200, { url: url[0] }) : send(409, { error: 'app-odd', message: 'The app gave no document.' });
+    }
+
     if (path === 'charge/delete') {
       if (!canWrite(me)) return send(403, READ_ONLY);
       const gone = await chargeNow(zcql, me.academyId, body.id);
+      await undoInvoices(app, zcql, academy, body.id, null, false).catch((e) => { throw e.code === 'invoiced' ? refuse(409, 'invoiced-keep', 'An invoice was issued for this charge. Undo the payment first.') : e; });
       await dropRows(app, 'PartPayments', gone.parts.map((x) => x.id));
       await app.datastore().table('Charges').deleteRow(String(body.id));
       await audit(app, me, me.academyId, 'charge', 'charges', body.id, 'deleted');

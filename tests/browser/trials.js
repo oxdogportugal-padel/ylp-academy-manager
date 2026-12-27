@@ -49,7 +49,7 @@ const closeDlg=async p=>{ if(await p.locator('.scrim').count()) await p.locator(
   console.log('\nwhat needs an answer');
   ok('Home says so', /2 trial classes waiting for an answer/.test(await p.locator('main').innerText()), await p.locator('main').innerText());
   await p.locator('#tabs [data-id="waitlist"]').click(); await sleep(250);
-  ok('who came is asked about, who did not is offered another session', /Did they join/.test(await row(p,'Tom').innerText())&&/Did not come/.test(await row(p,'Eva').innerText())&&await row(p,'Eva').locator('[data-act="findTrial"]').count()===1);
+  ok('who came is asked about, who did not is offered another session', /Did they join/.test(await row(p,'Tom Reis').innerText())&&/Did not come/.test(await row(p,'Eva').innerText())&&await row(p,'Eva').locator('[data-act="findTrial"]').count()===1);
   await p.screenshot({path:`${OUT}/trials.png`});
 
   console.log('\nbooking someone new');
@@ -85,10 +85,10 @@ const closeDlg=async p=>{ if(await p.locator('.scrim').count()) await p.locator(
 
   console.log('\nanswers');
   await p.locator('#tabs [data-id="waitlist"]').click(); await sleep(250);
-  await row(p,'Tom').locator('[data-act="msgTrial"]').click(); await sleep(250);
+  await row(p,'Tom Reis').locator('[data-act="msgTrial"]').click(); await sleep(250);
   ok('a message asks how it went', /Did you enjoy the trial class/.test(await next()), await next());
   await modal(p).locator('[data-act="closeModal"]').first().click(); await sleep(150);
-  await row(p,'Tom').locator('[data-act="joinTrial"]').click(); await sleep(250);
+  await row(p,'Tom Reis').locator('[data-act="joinTrial"]').click(); await sleep(250);
   await p.screenshot({path:`${OUT}/trial-join.png`});
   await modal(p).locator('[data-act="enrolTrial"]').click(); await sleep(700);
   ok('joining gives the weekly seat', await db(p,()=>window.__API.db.classes[0].playerIds.indexOf('11')>=0&&window.__API.db.trials[0].outcome==='joined'));
@@ -102,11 +102,11 @@ const closeDlg=async p=>{ if(await p.locator('.scrim').count()) await p.locator(
   p=await page(SEED+`D.trials=[{id:'62',playerId:'11',classId:'20',date:'${D(1)}',outcome:''}]; D.closures.push({id:'50',classId:'20',venueId:null,from:'${D(1)}',to:'${D(1)}',reason:'rain',makeup:true});`);
   await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
   await p.locator('#tabs [data-id="waitlist"]').click(); await sleep(250);
-  ok('the trial needs a new session', /Needs a new session/.test(await row(p,'Tom').innerText()));
-  await row(p,'Tom').locator('[data-act="msgTrial"]').click(); await sleep(250);
+  ok('the trial needs a new session', /Needs a new session/.test(await row(p,'Tom Reis').innerText()));
+  await row(p,'Tom Reis').locator('[data-act="msgTrial"]').click(); await sleep(250);
   ok('they are told, and promised no make-up', /is cancelled/.test(await next())&&/rain/.test(await next())&&!/make-up/i.test(await next()), await next());
   await modal(p).locator('[data-act="closeModal"]').first().click(); await sleep(150);
-  await row(p,'Tom').locator('[data-act="findTrial"]').click(); await sleep(250);
+  await row(p,'Tom Reis').locator('[data-act="findTrial"]').click(); await sleep(250);
   await modal(p).locator('[data-act="bookTrial"]').first().click(); await sleep(700);
   ok('the same trial moves', await db(p,()=>window.__API.db.trials.length)===1&&await db(p,()=>window.__API.db.trials[0].date)===D(8));
   await modal(p).locator('[data-act="closeModal"]').first().click(); await sleep(150);

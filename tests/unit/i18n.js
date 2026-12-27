@@ -38,6 +38,8 @@ while ((m = re.exec(html))) keys.add(JSON.parse('"' + (m[1] !== undefined ? m[1]
  /* STEP_LABEL: the opening steps named when the splash stalls */
  'loading the sign-in service', 'checking your sign-in', 'getting a sign-in token',
  'asking who you are', 'loading your academy', 'drawing the planner'].forEach((k) => keys.add(k));
+/* invoicing: INV_WHY and INV_WARN */
+['INV_WHY', 'INV_WARN', 'REFUSAL'].forEach((n) => Object.values(Function('return ' + html.match(new RegExp('var ' + n + '=(\\{[\\s\\S]*?\\});'))[1])()).forEach((k) => keys.add(k)));
 ok('found the strings', keys.size > 250, keys.size);
 
 const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join(',');

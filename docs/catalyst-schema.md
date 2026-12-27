@@ -44,6 +44,9 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | PlayerNotes | `5361000000099374` |
 | PartPayments | `5361000000132609` |
 | Packs | `5361000000134289` |
+| InvoiceApps | `5361000000134666` |
+| Invoices | `5361000000135141` |
+| InvoiceLocks | `5361000000137025` |
 | CoachRates | `5361000000130750` |
 | CoachPayments | `5361000000133235` |
 
@@ -261,6 +264,32 @@ Amount double(2dp) req · Method varchar(30) req · PaidOn int req
 
 These four were created 26 Dec 2026, Development only so far; App User has no
 permissions on them. Rates and payments stay when a coach is deleted.
+
+**InvoiceApps** — AcademyId bigint req **unique** · Url varchar(255) req ·
+App varchar(60) (key of `APPS` in `invoicing.js`) · Status varchar(30) req
+(`connecting`, `ready`, `signed-out`) · Info text (JSON: company, series,
+warnings) · Options text (JSON: VAT, item, automatic, email) ·
+Secrets **encrypted text** (JSON: the app's sign-in) · ConnectedBy varchar(255)
+
+`Secrets` is selected only where the function talks to the app, never sent out.
+
+**Invoices** — AcademyId bigint req indexed · ChargeId bigint req indexed ·
+PartId bigint (0 = the payment that settled the charge) · PlayerId bigint req ·
+PayKey varchar(80) req **unique** · Kind varchar(20) req (`invoice`, `credit`) ·
+ForId bigint (the invoice a credit note cancels) · Period int req indexed ·
+Amount double(2dp) req · Tax varchar(255) · Item varchar(255) ·
+Detail varchar(255) · Buyer text (JSON) · Status varchar(20) req indexed
+(`queued`, `working`, `issued`, `failed`, `credited`, `cancelled`) ·
+DocId varchar(80) · Number varchar(80) · Account varchar(60) (tax number of the
+company that issued) · Emailed int · IssuedOn int · Problem varchar(255)
+
+**InvoiceLocks** — AcademyId bigint req indexed · LockKey varchar(80) req
+**unique** · At bigint req (milliseconds)
+
+The unique columns are what stops two people issuing the same invoice; checked
+live on 27 Dec 2026 that the Data Store refuses a duplicate. These three, and
+`Players.TaxId` varchar(30) and `Players.InvoiceName` varchar(255), are in
+Development only so far; App User has no permissions on them.
 
 **Trials** — AcademyId bigint req indexed · PlayerId bigint indexed ·
 ClassId bigint req indexed · SessionDate int req indexed (YYYYMMDD) ·

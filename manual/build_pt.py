@@ -234,8 +234,20 @@ def build():
         "<b>Exportar CSV</b> guarda o mês numa folha de cálculo, para o contabilista.",
     ]))
     f.append(P("O que ficou por pagar noutros meses, por mais antigo que seja, aparece num aviso no topo. O Bandeja "
-               "não recebe dinheiro nem emite faturas: regista o que combinou e o que recebeu. Só o dono e o "
-               "coordenador veem pagamentos."))
+               "não recebe o dinheiro: regista o que combinou e o que recebeu. Só o dono e o coordenador veem "
+               "pagamentos."))
+    f.append(PageBreak())
+    f.append(P("Faturas", "h2"))
+    f.append(P("As faturas são feitas pela aplicação de faturação certificada da própria academia, nunca pelo Bandeja. O "
+               "dono liga-a uma vez, em <b>Pagamentos &gt; Ligar</b>, iniciando sessão na página da própria aplicação, e "
+               "escolhe o IVA: pergunte ao seu contabilista qual se aplica. Hoje funciona com o InvoiceXpress. Uma "
+               "aplicação que o Bandeja não conhece é recusada."))
+    f.append(P("A partir daí cada pagamento tem a sua fatura, poucos segundos depois, com o planeador aberto. O botão da "
+               "fatura, em cada mensalidade, mostra-a, abre-a, ou diz porque não foi emitida."))
+    f.append(figure("invoices", "A fatura de um pagamento, com o seu número.", .62, 200))
+    f.append(P("Uma fatura não pode ser alterada nem apagada. <b>Anular</b> um pagamento que já a tem avisa primeiro e "
+               "emite uma nota de crédito. O NIF e o nome a faturar estão na ficha do jogador; sem nome, a de um menor "
+               "vai para o encarregado. Sem aplicação ligada, os pagamentos registam-se como sempre, sem faturas."))
     f.append(PageBreak())
     f.append(P("Pagar em partes e quem deve", "h2"))
     f.append(P("Um pagamento pode cobrir várias mensalidades de uma vez, ou só parte de uma: escolha a que se destina e "

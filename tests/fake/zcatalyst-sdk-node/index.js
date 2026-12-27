@@ -4,8 +4,10 @@
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
   ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
-  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: [], CoachRates: [], CoachPayments: [], Packs: []
+  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: [], CoachRates: [], CoachPayments: [], Packs: [], InvoiceApps: [], Invoices: [], InvoiceLocks: []
 };
+/* columns the live tables keep unique */
+const UNIQUE = { Invoices: 'PayKey', InvoiceLocks: 'LockKey' };
 let SEQ = 5361000000900000;
 const USERS = [];
 const RESETS = [];
@@ -49,7 +51,9 @@ function matches(row, where) {
 function table(name) {
   if (!DB[name]) throw new Error('fake sdk: unknown table ' + name);
   return {
-    insertRow: async (row) => { const r = { ...row, ROWID: String(++SEQ), CREATEDTIME: new Date(Date.now() + SEQ % 1000).toISOString().replace('T', ' ').slice(0, 19) }; DB[name].push(r); return wire(r); },
+    insertRow: async (row) => {
+      const u = UNIQUE[name]; if (u && DB[name].some((x) => x[u] === row[u])) throw new Error('fake sdk: duplicate ' + u);
+      const r = { ...row, ROWID: String(++SEQ), CREATEDTIME: new Date(Date.now() + SEQ % 1000).toISOString().replace('T', ' ').slice(0, 19) }; DB[name].push(r); return wire(r); },
     insertRows: async (rows) => {
       if (!Array.isArray(rows)) throw new Error('insertRows wants an array');
       const out = [];

@@ -350,8 +350,20 @@ def build():
         "<b>Export CSV</b> saves the month as a spreadsheet, for your accountant.",
     ]))
     f.append(P("Whatever is unpaid from other months, however old, shows in a notice at the top. Bandeja does not take "
-               "payments or issue invoices: it records what you agreed and what you received. Only the owner and the "
-               "coordinator see payments."))
+               "the money: it records what you agreed and what you received. Only the owner and the coordinator see "
+               "payments."))
+    f.append(PageBreak())
+    f.append(P("Invoices", "h2"))
+    f.append(P("Invoices are made by the academy's own certified invoicing app, never by Bandeja. The owner connects it "
+               "once, in <b>Payments &gt; Connect</b>, by signing in on the app's own page, and chooses the VAT: ask your "
+               "accountant which one applies. InvoiceXpress works today. An app that Bandeja does not know is refused."))
+    f.append(P("From then on every payment gets its own invoice, a few seconds later, while the planner is open. The "
+               "invoice button on a fee shows it, opens it, or says why it was not issued."))
+    f.append(figure("invoices", "The invoice of one payment, with its number.", .62, 200))
+    f.append(P("An invoice cannot be edited or deleted. <b>Undo</b> on a payment that has one warns you first and issues "
+               "a credit note. The tax number and the name to invoice are on the player's form; without a name, an "
+               "under-18's goes to the guardian. With no app connected, payments are recorded as always, without "
+               "invoices."))
     f.append(PageBreak())
     f.append(P("Part payments and who owes", "h2"))
     f.append(P("A payment can cover several fees at once, or part of one: tick what it is for and write the amount. "

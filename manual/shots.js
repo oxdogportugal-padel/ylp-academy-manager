@@ -75,6 +75,8 @@ function seedHistory() {
   fee('13', 'Duarte Paz', month(0), 45, 'cash'); fee('14', 'Eva Pinto', month(0), 80, 'transfer'); fee('15', 'Filipe Nunes', month(0), 45, 'mbway');
   fee('10', 'Ana Lima', month(-1), 80, 'mbway');
   D.charges.find((c) => c.playerId === '11').parts = [{ id: '690', amount: 20, method: 'cash', paidOn: day(-2) }];
+  D.invoicing = { name: 'InvoiceXpress', status: 'ready', account: 'Riverside Padel, Lda', taxId: '', series: 'RPA', warnings: [], options: { auto: true, email: true, item: 'x', tax: { name: 'IVA23' } } };
+  D.charges.filter((c) => c.status === 'paid' && c.period === month(0)).forEach((c, i) => D.invoices.push({ id: String(700 + i), chargeId: c.id, partId: null, credit: false, forId: null, amount: c.amount, status: 'issued', number: 'FR RPA/' + (41 + i), emailed: true, issuedOn: day(-3), problem: '' }));
   D.coachRates.push({ coachId: D.coaches[0].id, from: '', rate: 18 }, { coachId: D.coaches[1].id, from: '', rate: 15 });
   D.coachPaid.push({ id: '691', coachId: D.coaches[0].id, coach: '', period: month(-1), amount: 60, method: 'transfer', paidOn: day(-3) });
   D.packs.push({ id: '692', playerId: '17', size: 10, from: day(-60), to: '', chargeId: null, ended: '' });
@@ -225,6 +227,8 @@ function seedHistory() {
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
   await tab('waitlist'); await shot(p, 'makeups', '#makeups'); await shot(p, 'trials', '#trials');
   await tab('payments'); await shot(p, 'payments', 'main .wrap');
+  await p.locator('[data-act="invList"]').last().click(); await sleep(200); await shot(p, 'invoices', '#modalBox');
+  await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);
   await p.locator('[data-act="payFilter"][data-id="owed"]').click(); await sleep(200);
   await p.locator('[data-act="payFamily"]').first().click(); await sleep(250); await shot(p, 'pay-part', '#modalBox');
   await p.locator('[data-act="closeModal"]').first().click(); await sleep(150);

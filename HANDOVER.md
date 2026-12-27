@@ -286,9 +286,18 @@ PDF downloadable from there (`client/guia/`).
   several charges, "Who owes" by family; class packs counted down from
   attendance; coach rates and payments in Coach hours. New tables
   `PartPayments`, `Packs`, `CoachRates`, `CoachPayments` (Development only):
-  the function needs them to load any academy. Invoices and online payment are
-  not built: provider and account still to be agreed. `tests/unit/parts.js`,
+  the function needs them to load any academy. Online payment is not built. `tests/unit/parts.js`,
   `packs.js`, `coachpay.js`; `tests/browser/parts.js`, `packs.js`.
+- **Invoices through the academy's own app (December 2026).** The owner connects
+  an invoicing app over MCP (Payments › Connect), chooses the VAT, and each
+  payment gets its document there; undoing one issues a credit note. One app is
+  known so far, InvoiceXpress (`APPS` in `invoicing.js`). New files
+  `functions/api/invoicing.js` and `mcp.js`; new tables `InvoiceApps`,
+  `Invoices`, `InvoiceLocks` and columns `Players.TaxId`,
+  `Players.InvoiceName` (Development only): the function needs them to load any
+  academy. Tested against a fake server only: no real document has been issued
+  and the real sign-in has not been tried. `tests/unit/invoicing.js`,
+  `tests/browser/invoices.js`.
 
 ## Still outstanding
 
@@ -308,7 +317,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory`, `PartPayments`, `Packs`, `CoachRates`, `CoachPayments` plus the `Players.MonthlyFee` column.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory`, `PartPayments`, `Packs`, `CoachRates`, `CoachPayments`, `InvoiceApps`, `Invoices`, `InvoiceLocks` plus the `Players.MonthlyFee`, `Players.TaxId` and `Players.InvoiceName` columns.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

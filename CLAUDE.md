@@ -21,7 +21,7 @@ skeleton come from the CLI, not from us. Don't hand-edit them into a shape you
 remember; regenerate, or read the docs.
 
 **The rules stay pure.** `sessions.js` (dates, attendance, make-ups, merging
-two edits, how long history is kept) and `fees.js` import nothing — no SDK, no
+two edits, how long history is kept), `fees.js` and `invoicing.js` import nothing — no SDK, no
 HTTP, no database. They take plain objects and return plain objects: they are
 the piece that survives a change of host. Any change that adds an import to
 them is wrong. The matching itself (`canSchedule`, `fit`, `formable`,
@@ -179,6 +179,8 @@ functions/api/          Advanced I/O function
   index.js              every handler, identity, tenant scoping, roles
   sessions.js           pure date/attendance/make-up/merge rules (no imports)
   fees.js               pure monthly-fee rules (no imports)
+  invoicing.js          pure invoicing rules and the apps known (no imports)
+  mcp.js                small MCP client: sign-in, tools, safe addresses
 client/                 the Slate app, no build step
   index.html            the planner, one file: styles, strings, rules, screens
   admin/index.html      the operator console
@@ -232,6 +234,20 @@ the Catalyst console or through its MCP tools; there is no setup script.
   `FromPeriod` by then: `rateIn`), minus `CoachPayments`; it comes with
   `coach/hours`, for owners and coordinators only. A raise never rewrites
   earlier months. No rate means nothing is worked out, never zero.
+- **Bandeja issues no invoices; the academy's own app does** (`InvoiceApps`,
+  `Invoices`, paths `invoicing/*` for the owner, `invoice/*`). The academy
+  connects it over MCP (`mcp.js`); with none connected, payments work and make
+  no document. What an app can do is one entry of `APPS` in `invoicing.js`,
+  written from its live answers; an app matching none is refused, never
+  guessed. One document per payment: `PayKey` is unique and is the reference on
+  the document, always looked up before creating. A payment never waits for or
+  fails over its invoice: it is queued, and `invoice/run` (called by open
+  planners, one at a time through `InvoiceLocks`) issues it. The total must
+  match the payment to the cent before it is finalized. An issued document is
+  never undone in silence: `undoInvoices` refuses without `credit`, then queues
+  a credit note; any new way to undo a payment goes through it. VAT is always
+  the academy's choice. `Secrets` (the sign-in) never leaves the function and
+  every outside address goes through `safeUrl`. `tests/unit/invoicing.js`.
 - **Player history** is read on demand (`player/history`), never in the
   opening load. Level changes write a `PlayerNotes` row of kind `level`
   automatically; a `note` is written by owners, coordinators, or a coach about
