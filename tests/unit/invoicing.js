@@ -72,7 +72,7 @@ function call(payload, asUser) {
   check('an app that lets nobody register', (await connect()).error === 'app-no-register' && !DB.InvoiceApps.length);
   W.dcr = true;
   let go = await connect(); const q = new URL(go.go).searchParams;
-  check('the person is sent to the app\'s own sign-in', /^https:\/\/login\.invoicexpress\.com\/authorize\?/.test(go.go) && q.get('code_challenge_method') === 'S256' && q.get('resource') === URL0 && q.get('state').startsWith(`bdj.${A.id}.`), go);
+  check('the person is sent to the app\'s own sign-in', /^https:\/\/api-v3\.app\.invoicexpress\.com\/oauth\/authorize\?/.test(go.go) && q.get('code_challenge_method') === 'S256' && q.get('resource') === 'https://mcp.invoicexpress.com' && q.get('scope') === 'mcp:read mcp:drafts mcp:fiscal' && q.get('state').startsWith(`bdj.${A.id}.`), go);
   check('nothing about it says whose academy it is', !/hyve|ana@/i.test(JSON.stringify(W.registered)));
   const fin = (back, who) => call(Object.assign({ path: 'invoicing/finish' }, back), who || ANA);
   check('someone else\'s answer is refused', (await fin(Object.assign(W.approve(go.go), { state: 'bdj.1.x' }))).error === 'app-late' && (await fin(W.approve(go.go), ZED)).error === 'app-late');

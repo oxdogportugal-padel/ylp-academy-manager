@@ -53,6 +53,7 @@ const db=(p,k)=>p.evaluate(x=>window.__API.db[x],k);
   ok('Home says it too', /Connect your invoicing app/.test(await text(p,'.hgrid')));
   await p.locator('[data-act="tab"][data-id="payments"]:visible').first().click(); await sleep(200);
   await p.locator('[data-act="invConnect"]').click(); await sleep(200);
+  ok('the test environment warns that invoices are real', /the invoices are real/.test(await text(p,'#modalBox')));
   await p.selectOption('#ivApp',''); await p.locator('[data-act="saveModal"]').click(); await sleep(150);
   ok('another app needs its address', await p.locator('#ivUrl').isVisible() && await p.locator('#modalBox').count()===1);
   await p.screenshot({path:OUT+'/invoices-connect.png'});

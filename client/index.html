@@ -1538,6 +1538,7 @@ var I18N={
   "Only the owner can connect or change the invoicing app.":"Só o proprietário pode ligar ou alterar a aplicação de faturação.",
   "Choose the VAT of other charges first.":"Escolha primeiro o IVA das outras cobranças.",
   "Open":"Abrir",
+  "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Este é o ambiente de testes, mas as faturas são reais: vão para a AT em nome da sua empresa. Não ligue uma conta real com jogadores inventados.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -2572,6 +2573,7 @@ var I18N={
   "Only the owner can connect or change the invoicing app.":"Solo el propietario puede conectar o cambiar la app de facturación.",
   "Choose the VAT of other charges first.":"Elige antes el IVA de otros cargos.",
   "Open":"Abrir",
+  "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Este es el entorno de pruebas, pero las facturas son reales: van a Hacienda a nombre de tu empresa. No conectes una cuenta real con jugadores inventados.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -3606,6 +3608,7 @@ var I18N={
   "Only the owner can connect or change the invoicing app.":"Seul le propriétaire peut connecter ou modifier l'application de facturation.",
   "Choose the VAT of other charges first.":"Choisissez d'abord la TVA des autres frais.",
   "Open":"Ouvrir",
+  "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Ceci est l'environnement de test, mais les factures sont réelles : elles vont au fisc au nom de votre société. Ne connectez pas un vrai compte avec des joueurs inventés.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -7558,9 +7561,11 @@ A.invOpen=function(id){
   }).catch(function(e){ if(w) w.close(); invSay(e); });
 };
 function invSay(e){ toast(e&&REFUSAL[e.code]?t(REFUSAL[e.code]):t("The invoicing app did not answer. Try again in a moment.")); }
+function invTestNote(){ return ENV==="development"?'<div class="note bad mb">'+t("This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.")+'</div>':""; }
 A.invConnect=function(){
   openModal(t("Connect your invoicing app"),
     '<p style="margin-top:0">'+t("Invoices are made by your own certified invoicing app, in your company's name. Bandeja asks it to issue one for every payment, through the app's MCP connection.")+'</p>'+
+    invTestNote()+
     fSel("ivApp",t("Your invoicing app"),INV_APPS[0].v,INV_APPS.concat([{v:"",t:t("Another app")}]))+
     '<div id="ivOther" style="display:none">'+fText("ivUrl",t("Address of its MCP server"),"","https://")+
       '<div class="tiny muted">'+t("Ask the app's support for it. Bandeja checks that it knows how to issue invoices with that app, and refuses if it does not.")+'</div></div>'+
@@ -7593,6 +7598,7 @@ A.invSetup=function(){
     var why=[{v:"",t:"—"}].concat(r.reasons.map(function(x){return {v:x.code,t:x.code+" · "+x.text};})), tax=o.tax||{}, other=o.otherTax||{};
     openModal(t("Invoices"),
       '<p style="margin-top:0"><b>'+esc(r.account)+'</b> <span class="muted small">'+esc([r.taxId,r.series?t("Series {name}",{name:r.series}):""].filter(Boolean).join(" · "))+'</span></p>'+
+      invTestNote()+
       r.warnings.map(function(w){ return '<div class="note warn mb">'+t(INV_WARN[w])+'</div>'; }).join("")+
       fText("ivItem",t("What the invoice says"),o.item||t("Padel classes"))+
       fSel("ivTax",t("VAT of classes and packs"),tax.name||"",[{v:"",t:t("Choose…")}].concat(vat))+

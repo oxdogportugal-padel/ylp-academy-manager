@@ -296,7 +296,8 @@ PDF downloadable from there (`client/guia/`).
   `Invoices`, `InvoiceLocks` and columns `Players.TaxId`,
   `Players.InvoiceName` (Development only): the function needs them to load any
   academy. Tested against a fake server only: no real document has been issued
-  and the real sign-in has not been tried. `tests/unit/invoicing.js`,
+  and the real sign-in has not been tried (its public description, read on
+  27 Dec 2026, matches: PKCE, open registration). `tests/unit/invoicing.js`,
   `tests/browser/invoices.js`.
 
 ## Still outstanding

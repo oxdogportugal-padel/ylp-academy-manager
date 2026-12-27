@@ -5,7 +5,7 @@
 const crypto = require('crypto');
 
 module.exports = function make() {
-  const HOST = 'https://mcp.invoicexpress.com', AUTH = 'https://login.invoicexpress.com';
+  const HOST = 'https://mcp.invoicexpress.com', AUTH = 'https://api-v3.app.invoicexpress.com';
   const W = { docs: [], emails: [], calls: [], registered: [], codes: {}, access: {}, refresh: {}, sse: false, down: false, seq: 0,
     /* a test may set: refuse[tool]=text, hang[tool]=true (does the work, never answers), rounding, tools */
     refuse: {}, lose: {}, account: { organization_name: 'Clube Exemplo, Lda', fiscal_id: '513171630', state: 'active', at_communication_type: 'auto' },
@@ -42,12 +42,12 @@ module.exports = function make() {
   W.fetch = async (url, o) => {
     o = o || {}; const u = new URL(url), at = u.origin + u.pathname;
     if (W.down) throw new TypeError('fetch failed');
-    if (at === `${HOST}/.well-known/oauth-protected-resource`) return json(200, { resource: `${HOST}/mcp`, authorization_servers: [AUTH], scopes_supported: ['invoices'] });
-    if (at === `${AUTH}/.well-known/oauth-authorization-server`) return json(200, Object.assign({ issuer: AUTH, authorization_endpoint: `${AUTH}/authorize`, token_endpoint: `${AUTH}/token`, code_challenge_methods_supported: ['S256'], client_id_metadata_document_supported: W.cimd }, W.dcr ? { registration_endpoint: `${AUTH}/register` } : {}));
-    if (at === `${AUTH}/register`) { const b = JSON.parse(o.body); W.registered.push(b); return json(201, { client_id: 'cl-1', token_endpoint_auth_method: 'none' }); }
-    if (at === `${AUTH}/token`) {
+    if (at === `${HOST}/.well-known/oauth-protected-resource`) return json(200, { resource: HOST, authorization_servers: [AUTH], scopes_supported: ['mcp:read', 'mcp:drafts', 'mcp:fiscal'] });
+    if (at === `${AUTH}/.well-known/oauth-authorization-server`) return json(200, Object.assign({ issuer: AUTH, authorization_endpoint: `${AUTH}/oauth/authorize`, token_endpoint: `${AUTH}/oauth/token`, code_challenge_methods_supported: ['S256'], client_id_metadata_document_supported: W.cimd }, W.dcr ? { registration_endpoint: `${AUTH}/oauth/register` } : {}));
+    if (at === `${AUTH}/oauth/register`) { const b = JSON.parse(o.body); W.registered.push(b); return json(201, { client_id: 'cl-1', token_endpoint_auth_method: 'none' }); }
+    if (at === `${AUTH}/oauth/token`) {
       const b = new URLSearchParams(o.body), give = () => { const a = 'at-' + ++W.seq, r = 'rt-' + W.seq; W.access[a] = 1; W.refresh[r] = 1; return json(200, { access_token: a, refresh_token: r, expires_in: 3600, token_type: 'Bearer' }); };
-      if (b.get('resource') !== `${HOST}/mcp`) return json(400, { error: 'invalid_target' });
+      if (b.get('resource') !== HOST) return json(400, { error: 'invalid_target' });
       if (b.get('grant_type') === 'refresh_token') { if (!W.refresh[b.get('refresh_token')]) return json(400, { error: 'invalid_grant' }); delete W.refresh[b.get('refresh_token')]; return give(); }
       const c = W.codes[b.get('code')]; delete W.codes[b.get('code')];
       if (!c || c.redirect !== b.get('redirect_uri') || crypto.createHash('sha256').update(b.get('code_verifier')).digest('base64url') !== c.challenge) return json(400, { error: 'invalid_grant' });
@@ -55,7 +55,7 @@ module.exports = function make() {
     }
     if (at !== `${HOST}/mcp`) return json(404, { error: 'not found' });
     const auth = (o.headers.Authorization || '').replace('Bearer ', '');
-    if (!W.access[auth]) return json(401, { error: 'unauthorized' }, { 'WWW-Authenticate': 'Bearer realm="mcp"' });
+    if (!W.access[auth]) return json(401, { error: 'unauthorized' }, { 'WWW-Authenticate': `Bearer resource_metadata="${HOST}/.well-known/oauth-protected-resource", error="missing_token"` });
     const m = JSON.parse(o.body);
     if (m.method !== 'initialize' && o.headers['MCP-Session-Id'] !== 's1') return json(400, { error: 'no session' });
     if (m.id === undefined) return json(202, null);
