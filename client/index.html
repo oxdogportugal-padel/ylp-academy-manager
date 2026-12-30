@@ -1539,6 +1539,13 @@ var I18N={
   "Choose the VAT of other charges first.":"Escolha primeiro o IVA das outras cobranças.",
   "Open":"Abrir",
   "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Este é o ambiente de testes, mas as faturas são reais: vão para a AT em nome da sua empresa. Não ligue uma conta real com jogadores inventados.",
+  "Each month's fees":"Mensalidades de cada mês",
+  "Created by hand, in Payments":"Criadas à mão, em Pagamentos",
+  "Created by Bandeja on the 1st":"Criadas pelo Bandeja no dia 1",
+  "Bandeja creates each month once, even with nobody signed in, and leaves alone a month you already created. Players who join later still need “Create the fees”.":"O Bandeja cria cada mês uma só vez, mesmo sem ninguém com sessão iniciada, e não mexe num mês que já tenha criado. Para quem entrar depois, continue a usar “Criar as mensalidades”.",
+  "The automatic work last ran on {when}.":"O trabalho automático correu pela última vez em {when}.",
+  "The automatic work has not run in the last hours: until it does, create the fees by hand.":"O trabalho automático não corre há horas: até voltar, crie as mensalidades à mão.",
+  "Bandeja creates them by itself on the 1st.":"O Bandeja cria-as sozinho no dia 1.",
   "Class is full.":"A aula está cheia.",
   "Edit request":"Editar pedido",
   "New request":"Novo pedido",
@@ -2574,6 +2581,13 @@ var I18N={
   "Choose the VAT of other charges first.":"Elige antes el IVA de otros cargos.",
   "Open":"Abrir",
   "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Este es el entorno de pruebas, pero las facturas son reales: van a Hacienda a nombre de tu empresa. No conectes una cuenta real con jugadores inventados.",
+  "Each month's fees":"Cuotas de cada mes",
+  "Created by hand, in Payments":"Creadas a mano, en Pagos",
+  "Created by Bandeja on the 1st":"Creadas por Bandeja el día 1",
+  "Bandeja creates each month once, even with nobody signed in, and leaves alone a month you already created. Players who join later still need “Create the fees”.":"Bandeja crea cada mes una sola vez, aunque nadie tenga la sesión iniciada, y no toca un mes que ya hayas creado. Para quien entre después, sigue usando “Crear las cuotas”.",
+  "The automatic work last ran on {when}.":"El trabajo automático se ejecutó por última vez el {when}.",
+  "The automatic work has not run in the last hours: until it does, create the fees by hand.":"El trabajo automático lleva horas sin ejecutarse: hasta que vuelva, crea las cuotas a mano.",
+  "Bandeja creates them by itself on the 1st.":"Bandeja las crea solo el día 1.",
   "Class is full.":"La clase está completa.",
   "Edit request":"Editar solicitud",
   "New request":"Nueva solicitud",
@@ -3609,6 +3623,13 @@ var I18N={
   "Choose the VAT of other charges first.":"Choisissez d'abord la TVA des autres frais.",
   "Open":"Ouvrir",
   "This is the test environment, but the invoices are real: they go to the tax authority in your company's name. Do not connect a real account with invented players.":"Ceci est l'environnement de test, mais les factures sont réelles : elles vont au fisc au nom de votre société. Ne connectez pas un vrai compte avec des joueurs inventés.",
+  "Each month's fees":"Cotisations de chaque mois",
+  "Created by hand, in Payments":"Créées à la main, dans Paiements",
+  "Created by Bandeja on the 1st":"Créées par Bandeja le 1er",
+  "Bandeja creates each month once, even with nobody signed in, and leaves alone a month you already created. Players who join later still need “Create the fees”.":"Bandeja crée chaque mois une seule fois, même si personne n'est connecté, et ne touche pas à un mois déjà créé. Pour ceux qui arrivent ensuite, utilisez toujours « Créer les cotisations ».",
+  "The automatic work last ran on {when}.":"Le travail automatique a tourné pour la dernière fois le {when}.",
+  "The automatic work has not run in the last hours: until it does, create the fees by hand.":"Le travail automatique ne tourne plus depuis des heures : d'ici là, créez les cotisations à la main.",
+  "Bandeja creates them by itself on the 1st.":"Bandeja les crée tout seul le 1er.",
   "Class is full.":"Le cours est complet.",
   "Edit request":"Modifier la demande",
   "New request":"Nouvelle demande",
@@ -4227,7 +4248,7 @@ function applyData(d){
     S.venues=d.venues||[]; S.coaches=d.coaches||[]; S.players=d.players||[];
     S.classes=d.classes||[]; S.requests=d.requests||[];
     S.today=d.today||""; S.closures=d.closures||[]; S.attendance=d.attendance||[]; S.makeups=d.makeups||[]; S.substitutes=d.substitutes||[]; S.trials=d.trials||[]; S.pauses=d.pauses||[];
-    S.charges=d.charges||[]; S.packs=d.packs||[]; S.invoicing=d.invoicing||null; S.invoices=d.invoices||[];
+    S.charges=d.charges||[]; S.packs=d.packs||[]; S.invoicing=d.invoicing||null; S.invoices=d.invoices||[]; S.autoAt=d.autoAt||0;
     COACH_ID=d.coachId||null;
     hideLater();
     if(!UI.venueId&&S.venues.length) UI.venueId=S.venues[0].id;
@@ -4836,6 +4857,8 @@ A.editAcademy=function(){
       [1,2,3,4].map(function(n){ var v=feeRules().by[n];
         return fText("acFee"+n,t("{n} class(es) a week",{n:n}),v==null?"":String(v),t("no price")); }).join("")+
     '</div>'+
+    fSel("acFeeAuto",t("Each month's fees"),rules().feeAuto===true?"1":"",[{v:"",t:t("Created by hand, in Payments")},{v:"1",t:t("Created by Bandeja on the 1st")}])+
+    '<div class="tiny muted mb" id="autoNote">'+t("Bandeja creates each month once, even with nobody signed in, and leaves alone a month you already created. Players who join later still need “Create the fees”.")+' '+autoNote()+'</div>'+
     fSel("acPause",t("When a pause covers part of a month"),feeRules().pause,[{v:"days",t:t("Charge only the days not paused")},{v:"full",t:t("Charge the whole month")}])+
     fSel("acPack",t("A no-show, for a player with a pack"),rules().packNoShow?"1":"",[{v:"",t:t("Does not use a class")},{v:"1",t:t("Uses one class")}])+
     '<div class="tiny muted">'+t("A player's own fee, set on the player, takes the place of the price list.")+' '+t("A month paused from start to end is never charged.")+'</div>'+
@@ -4862,12 +4885,17 @@ A.editAcademy=function(){
           coachCertification:{1:mnum("acC1"),2:mnum("acC2"),3:mnum("acC3")},
           allowUncertifiedCoach:false,
           makeupOnAbsence:mval("acMkRule")||"excused",makeupValidDays:Math.max(1,Math.min(365,Math.round(mnum("acMkDays")||30))),
-          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,pauseFee:mval("acPause")==="full"?"full":"days",packNoShow:mval("acPack")==="1",keepMonths:+mval("acKeep"),
+          feeCurrency:mval("acCur")||"EUR",feeDueDay:Math.max(1,Math.min(28,Math.round(mnum("acDue")||8))),feeByWeekly:by,feeAuto:mval("acFeeAuto")==="1",pauseFee:mval("acPause")==="full"?"full":"days",packNoShow:mval("acPack")==="1",keepMonths:+mval("acKeep"),
           msgPayHow:mval("acPayHow").trim().slice(0,300),msgPhonePrefix:(mval("acPrefix").replace(/\D/g,"")||"351").slice(0,4)}});
       closeModal();
     });
 };
 
+/* when the background job last came by; it does so every few minutes */
+function autoNote(){
+  if(!S.autoAt||Date.now()-S.autoAt>3*3600000) return t("The automatic work has not run in the last hours: until it does, create the fees by hand.");
+  return t("The automatic work last ran on {when}.",{when:new Date(S.autoAt).toLocaleString(locale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})});
+}
 /* the server's default (sessions.js KEEP_MONTHS) for an academy that never chose */
 function keepMonths(){ var v=rules().keepMonths; return v==null||v===""?24:+v; }
 function keepLabel(n){ return n?t("{n} months",{n:n}):t("For good"); }
@@ -7307,7 +7335,7 @@ function viewPayments(){
   if(gen.n){
     h+='<div class="card pad mb paygen" id="feeGenerate"><div class="row" style="gap:12px">'+
       '<div class="grow"><b>'+t("{n} player(s) without a {month} fee yet",{n:gen.n,month:esc(monthLabel(p))})+'</b>'+
-      '<div class="small muted">'+t("Total {total}, due on {date}.",{total:money(gen.total),date:esc(fmtDate(p+"-"+("0"+Math.min(fr.dueDay,28)).slice(-2),{day:"numeric",month:"long"}))})+'</div></div>'+
+      '<div class="small muted">'+t("Total {total}, due on {date}.",{total:money(gen.total),date:esc(fmtDate(p+"-"+("0"+Math.min(fr.dueDay,28)).slice(-2),{day:"numeric",month:"long"}))})+(rules().feeAuto===true&&p>thisPeriod()?' '+t("Bandeja creates them by itself on the 1st."):"")+'</div></div>'+
       '<button class="btn primary" data-act="genFees" data-id="'+p+'">'+t("Create the fees")+'</button></div></div>';
   }
   if(gen.unpriced.length){
@@ -7481,7 +7509,8 @@ A.unpayCharge=function(id){
    Bandeja issues nothing itself: the academy connects its own invoicing app
    (over MCP; the function talks to it) and each payment gets its document
    there. Nobody waits for it: a payment is recorded at once, and whichever
-   planner is open works through what is still to issue. */
+   planner is open works through what is still to issue; the background job
+   does the same with nobody there. */
 var INV_APPS=[{v:"https://mcp.invoicexpress.com/mcp",t:"InvoiceXpress"}];
 var INV_WHY={"wrong-total":"The app worked out another total than what was paid. Check the VAT in the app.","other-account":"It belongs to another company than the one now connected.",
   "no-buyer":"The player has been deleted.","no-original":"The invoice it cancels was not found.","not-found":"The app made no document.","still-draft":"The app left it as a draft. Check in the app that the series is registered.","bad-answer":"The app answered in a way Bandeja does not understand."};

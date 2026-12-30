@@ -6,3 +6,5 @@ tests/out/
 !client/.catalyst/slate-config.toml
 *.log
 dist/
+# copies of functions/api, made by tools/pack.sh
+functions/background/api/

@@ -215,7 +215,7 @@ async function loadAcademy(zcql, academyId) {
    has finished the tour. The raw settings and the list of who else has are not
    the caller's business; nor, for coaches and viewers, are the prices, how the
    academy is paid, or the owner's email. */
-const OWNER_RULES = ['feeByWeekly', 'feeCurrency', 'feeDueDay', 'pauseFee', 'packNoShow', 'msgPayHow'];
+const OWNER_RULES = ['feeByWeekly', 'feeCurrency', 'feeDueDay', 'pauseFee', 'feeAuto', 'packNoShow', 'msgPayHow'];
 function publicAcademy(academy, me) {
   if (!academy) return null;
   const out = Object.assign({}, academy);
@@ -263,7 +263,7 @@ async function readAll(zcql, academyId, academy) {
   const creditSince = S.addDays(since, -S.makeupRules(academy && academy.rules).makeupValidDays);
   /* a year of fees, and whatever is still unpaid from before that */
   const feeSince = F.addMonths(F.periodOf(today), -12);
-  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts, packs, invoicing] = await Promise.all([
+  const [clubs, coaches, clubCoaches, players, classes, enrols, reqs, wins, closures, marks, credits, recentCharges, oldDue, courtHours, coachHours, subs, trials, pauses, recentParts, packs, invoicing, auto] = await Promise.all([
     query(zcql, `SELECT Clubs.ROWID, Clubs.Name, Clubs.Courts, Clubs.Status FROM Clubs WHERE Clubs.${where}`),
     query(zcql, `SELECT Coaches.ROWID, Coaches.Name, Coaches.CertLevel, Coaches.Email, Coaches.Status FROM Coaches WHERE Coaches.${where}`),
     query(zcql, `SELECT ClubCoaches.ROWID, ClubCoaches.ClubId, ClubCoaches.CoachId FROM ClubCoaches WHERE ClubCoaches.${where}`),
@@ -306,7 +306,8 @@ async function readAll(zcql, academyId, academy) {
     query(zcql, `SELECT ${PAUSE_COLS} FROM Pauses WHERE Pauses.${where} AND Pauses.ToDate >= ${S.addDays(today, -400)}`),
     partsWhere(zcql, academyId, `PartPayments.Period >= ${feeSince}`),
     readPacks(zcql, academyId, academy && academy.rules, today),
-    readInvoicing(zcql, academyId, feeSince)
+    readInvoicing(zcql, academyId, feeSince),
+    autoRow(zcql, academyId, `a${num(academyId)}`)
   ]);
   const hoursOf = (rows, fk, id) => rows.filter((h) => sid(h[fk]) === id).map(mapHours)
     .sort((a, b) => a.day - b.day || (a.from < b.from ? -1 : 1));
@@ -384,7 +385,8 @@ async function readAll(zcql, academyId, academy) {
       classes.filter(alive).map((k) => ({ id: sid(k.ROWID), day: num(k.DayOfWeek), coachId: sid(k.CoachId) })),
       coaches.filter(alive).map((c) => sid(c.ROWID))).map((x) => Object.assign(x, { date: S.ymd(x.date) })),
     charges: charges.map((c) => mapCharge(c, parts)), packs: packs.map(mapPack),
-    invoicing: invoicing.app, invoices: invoicing.list
+    invoicing: invoicing.app, invoices: invoicing.list,
+    autoAt: auto ? num(auto.At) : 0      // when the background job last came by
   };
 }
 const mapPart = (x) => ({ id: sid(x.ROWID), amount: F.money(x.Amount), method: x.Method || '', paidOn: S.ymd(x.PaidOn) });
@@ -854,7 +856,7 @@ async function deleteWhere(app, zcql, table, where, until) {
    here too, or deleting an academy leaves its rows behind. Its people go
    first, so nobody keeps writing into it; the academy itself goes last, so a
    deletion that ran out of time can simply be asked for again. */
-const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments', 'CoachRates', 'CoachPayments', 'Packs', 'Invoices', 'InvoiceLocks', 'InvoiceApps',
+const ACADEMY_TABLES = ['AcademyUsers', 'PlayerNotes', 'Attendance', 'Makeups', 'Closures', 'Charges', 'PartPayments', 'CoachRates', 'CoachPayments', 'Packs', 'Invoices', 'InvoiceLocks', 'InvoiceApps', 'AutoRuns',
   'ClassEnrollments', 'RequestWindows', 'Requests', 'Classes', 'ClubCoaches', 'CourtAllocations', 'CoachHours', 'Substitutions', 'ClassHistory', 'SeatHistory', 'Trials', 'Pauses',
   'Players', 'Coaches', 'Clubs', 'Feedback', 'AuditLog'];
 
@@ -867,9 +869,9 @@ async function startSeats(app, zcql, academy) {
   await seatsSince(app, zcql, academy.id, S.todayIn(academy.timezone)).catch((e) => { delete SEATS_KEPT[academy.id]; throw e; });
 }
 
-/* Old history goes after the academy's keepMonths. There is no scheduler:
-   the planner's 30-second check does it, once a day per running copy of the
-   function, a few seconds at a time. Players, levels, notes and payments are
+/* Old history goes after the academy's keepMonths, once a day: the background
+   job does it, or the planner's 30-second check if that comes first, a few
+   seconds at a time (AutoRuns says which day was the last). Players, levels, notes and payments are
    not history in this sense and stay until someone deletes them. */
 const CLEANED = {};
 async function cleanOld(app, zcql, academy, budgetMs) {
@@ -878,6 +880,8 @@ async function cleanOld(app, zcql, academy, budgetMs) {
   CLEANED[academy.id] = today;
   const cut = S.keepCutoff(academy.rules, today);
   if (!cut) return;
+  const state = await stateRow(app, zcql, academy.id);
+  if (num(state.Day) === today) return;
   const until = Date.now() + budgetMs, mine = (t) => `${t}.AcademyId = ${num(academy.id)}`;
   const found = [];
   /* what is left of a pack is counted from the marks: they stay while it runs */
@@ -896,8 +900,9 @@ async function cleanOld(app, zcql, academy, budgetMs) {
     if (r.count) found.push(`${r.count} ${what}`);
     if (!r.done) { delete CLEANED[academy.id]; break; }     // the next check carries on
   }
+  if (CLEANED[academy.id]) await app.datastore().table('AutoRuns').updateRow({ ROWID: sid(state.ROWID), Day: today });
   if (found.length) {
-    await audit(app, { email: 'Bandeja', role: 'automatic' }, academy.id, 'cleanup', 'history', null,
+    await audit(app, AUTO, academy.id, 'cleanup', 'history', null,
       `up to ${S.ymd(cut)} · ${found.join(', ')}`);
   }
 }
@@ -1001,7 +1006,7 @@ function stripContacts(p) {
 function viewFor(me, data) {
   if (me.actingAs || WRITER_ROLES.includes(me.role)) return Object.assign({ coachId: null }, data);
   if (me.role !== 'coach') return Object.assign({}, data, { coachId: null,
-    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [], packs: [], invoicing: null, invoices: [] });
+    players: data.players.map(stripContacts), coaches: data.coaches.map((c) => Object.assign({}, c, { email: '', hours: [] })), charges: [], packs: [], invoicing: null, invoices: [], autoAt: 0 });
   const mine = data.coaches.find((c) => c.email && c.email === me.email);
   if (!mine) {
     return { venues: [], coaches: [], players: [], classes: [], requests: [], coachId: null, coachUnlinked: true,
@@ -1489,6 +1494,138 @@ async function issueOne(table, zcql, academy, A, conv, a, x) {
     /* the document exists: an email that fails is said, never tried in a loop */
     await conv.call(A.email(kind, doc.id, buyer.email)).then(() => table.updateRow({ ROWID: id, Emailed: 1 }), () => table.updateRow({ ROWID: id, Problem: 'email' }));
   }
+}
+
+/* ─────────── fees and background work ─────────── */
+
+/* Creates one month's fees: whoever has none yet and has a price. Safe to
+   repeat, and safe when two requests do it at once. */
+async function makeMonth(app, zcql, me, academy, period) {
+  const [data, have] = await Promise.all([
+    readAll(zcql, academy.id, academy),
+    query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind FROM Charges
+                 WHERE Charges.AcademyId = ${num(academy.id)} AND Charges.Period = ${period}`)
+  ]);
+  const plan = F.planMonth({
+    players: data.players, classes: data.classes, pauses: data.pauses, period, packs: data.packs.map((k) => Object.assign({}, k, { from: S.dint(k.from), ended: S.dint(k.ended) })), rules: academy.rules,
+    existing: have.map((c) => ({ playerId: sid(c.PlayerId), period, monthly: c.Kind !== 'other' }))
+  });
+  const ids = await insertMany(app, 'Charges', plan.create.map((c) => ({
+    AcademyId: academy.id, PlayerId: c.playerId, PlayerName: String(c.playerName || '').slice(0, 255),
+    Period: period, Kind: 'monthly', Description: c.text,
+    Amount: c.amount, Status: 'due', DueOn: c.dueOn })));
+  /* someone else may have created the same month at the same moment: keep
+     one fee per player, the same one whichever request looks */
+  let made = plan.create;
+  if (plan.create.length) {
+    const rows = (await query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind, Charges.Status FROM Charges
+                                     WHERE Charges.AcademyId = ${num(academy.id)} AND Charges.Period = ${period}`))
+      .map((c) => ({ id: sid(c.ROWID), playerId: sid(c.PlayerId), monthly: c.Kind !== 'other', status: c.Status }));
+    const extra = F.extraMonthly(rows);
+    if (extra.length) {
+      await dropRows(app, 'Charges', extra);
+      const mine = new Set(ids), kept = new Set(rows.filter((c) => mine.has(c.id) && !extra.includes(c.id)).map((c) => c.playerId));
+      made = plan.create.filter((c) => kept.has(c.playerId));
+    }
+  }
+  const total = F.money(made.reduce((a, c) => a + c.amount, 0));
+  await audit(app, me, academy.id, 'fees', 'charges', null,
+    `${F.pstr(period)} · ${made.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
+    (plan.unpriced.length ? ` · ${plan.unpriced.length} without a price` : ''));
+  return { created: made.length, total, already: plan.already + plan.create.length - made.length, unpriced: plan.unpriced, free: plan.free, paused: plan.paused, packs: plan.packs };
+}
+
+/* What runs with nobody signed in: functions/background, a Catalyst job, calls
+   `background` every few minutes. AutoRuns remembers what was done, one row
+   per RunKey (unique in the table):
+     a<academy>            kind state: At = last visit, Day = last clean-up
+     a<academy>-<YYYYMM>   kind fees: that month's fees; Done = finished */
+const AUTO = { email: 'Bandeja', role: 'automatic' };
+const FEE_DAYS = 5;                 // a month's fees are made on day 1, or up to this day if nothing ran before
+const STALE_MS = 20 * 60000;        // a run that began this long ago and never finished has died
+const autoRow = async (zcql, academyId, key) => (await query(zcql, `SELECT AutoRuns.ROWID, AutoRuns.Day, AutoRuns.At, AutoRuns.Done FROM AutoRuns
+  WHERE AutoRuns.AcademyId = ${num(academyId)} AND AutoRuns.RunKey = ${q(key)}`))[0] || null;
+/* The row for a key, made if missing. `made` is true only for the one request
+   that created it. */
+async function claimRun(app, zcql, academyId, key, kind) {
+  const had = await autoRow(zcql, academyId, key);
+  if (had) return { row: had, made: false };
+  const row = { AcademyId: academyId, RunKey: key, Kind: kind, Day: 0, At: kind === 'fees' ? Date.now() : 0, Done: 0 };
+  try { return { row: await app.datastore().table('AutoRuns').insertRow(row), made: true }; } catch (e) {
+    const theirs = await autoRow(zcql, academyId, key);
+    if (!theirs) throw e;
+    return { row: theirs, made: false };
+  }
+}
+const stateRow = async (app, zcql, academyId) => (await claimRun(app, zcql, academyId, `a${num(academyId)}`, 'state')).row;
+
+/* The month's fees, once, for an academy that asked for it (feeAuto). A month
+   somebody already created by hand is left alone, and one done is never done
+   again: a fee deleted on purpose must not come back. */
+async function autoFees(app, zcql, academy) {
+  const today = S.todayIn(academy.timezone), period = F.periodOf(today);
+  if (!F.feeRules(academy.rules).auto || today % 100 > FEE_DAYS) return 0;
+  const { row, made } = await claimRun(app, zcql, academy.id, `a${num(academy.id)}-${period}`, 'fees');
+  if (num(row.Done) || (!made && num(row.At) > Date.now() - STALE_MS)) return 0;
+  const table = app.datastore().table('AutoRuns'), id = sid(row.ROWID || row.rowid);
+  let n = 0;
+  if (made) {
+    const have = await query(zcql, `SELECT Charges.ROWID, Charges.Kind FROM Charges WHERE Charges.AcademyId = ${num(academy.id)} AND Charges.Period = ${period}`);
+    if (have.some((c) => c.Kind !== 'other')) { await table.updateRow({ ROWID: id, Day: today, Done: 1 }); return 0; }
+  } else await table.updateRow({ ROWID: id, At: Date.now() });      // the first try died half-way: finish it
+  n = (await makeMonth(app, zcql, AUTO, academy, period)).created;
+  await table.updateRow({ ROWID: id, Day: today, Done: 1 });
+  return n;
+}
+
+/* Everything waiting for the academy's invoicing app, a batch at a time: the
+   lock is let go in between, so somebody using the planner is never kept out. */
+async function autoInvoices(app, zcql, academy, until) {
+  const sum = { issued: 0, failed: 0 };
+  while (Date.now() < until) {
+    let r;
+    try { r = await runInvoices(app, zcql, AUTO, academy); } catch (e) {
+      if (e && e.code === 'invoice-busy') break;          // an open planner is at it
+      throw e;
+    }
+    sum.issued += r.issued; sum.failed += r.failed;
+    if (!r.left || r.why || !(r.issued + r.failed)) break;
+  }
+  return sum;
+}
+
+/* One round over every academy, the one waiting longest first. This is the
+   only code that goes from academy to academy: each is worked on by functions
+   scoped to it, and trouble in one never stops the others. */
+async function background(app, budgetMs) {
+  const start = Date.now(), until = start + budgetMs, zcql = app.zcql();
+  const out = { academies: 0, fees: 0, issued: 0, failed: 0, errors: 0, left: 0 };
+  const [ids, states] = await Promise.all([
+    query(zcql, 'SELECT Academies.ROWID FROM Academies'),
+    query(zcql, `SELECT AutoRuns.ROWID, AutoRuns.AcademyId, AutoRuns.At FROM AutoRuns WHERE AutoRuns.Kind = 'state'`)
+  ]);
+  const seen = {}; states.forEach((x) => { seen[sid(x.AcademyId)] = num(x.At); });
+  const order = ids.map((a) => sid(a.ROWID)).sort((a, b) => (seen[a] || 0) - (seen[b] || 0));
+  for (const id of order) {
+    if (Date.now() >= until) { out.left++; continue; }
+    const step = async (what, work) => {
+      try { return await work(); } catch (e) { out.errors++; console.error('background', what, 'failed in academy', id, '-', e && e.message); return null; }
+    };
+    const academy = await step('opening', () => loadAcademy(zcql, id));
+    if (!academy) continue;
+    out.academies++;
+    if (academy.plan !== 'SUSPENDED') {
+      await step('seat history', () => startSeats(app, zcql, academy));
+      out.fees += (await step('fees', () => autoFees(app, zcql, academy))) || 0;
+      const inv = await step('invoices', () => autoInvoices(app, zcql, academy, until));
+      if (inv) { out.issued += inv.issued; out.failed += inv.failed; }
+    }
+    /* data does not outlive its purpose in a suspended academy either */
+    await step('clean-up', () => cleanOld(app, zcql, academy, Math.max(0, Math.min(60000, until - Date.now()))));
+    await step('noting the visit', async () => app.datastore().table('AutoRuns').updateRow({ ROWID: sid((await stateRow(app, zcql, id)).ROWID), At: Date.now() }));
+  }
+  console.info(JSON.stringify(Object.assign({ background: true, ms: Date.now() - start }, out)));
+  return out;
 }
 
 /* ─────────── routing ─────────── */
@@ -2405,38 +2542,7 @@ async function handler(req, res) {
       if (!canWrite(me)) return send(403, READ_ONLY);
       const period = F.pint(body.period);
       if (!period) return send(400, { error: 'bad-period', message: 'Check the month.' });
-      const [data, have] = await Promise.all([
-        readAll(zcql, me.academyId, academy),
-        query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind FROM Charges
-                     WHERE Charges.AcademyId = ${num(me.academyId)} AND Charges.Period = ${period}`)
-      ]);
-      const plan = F.planMonth({
-        players: data.players, classes: data.classes, pauses: data.pauses, period, packs: data.packs.map((k) => Object.assign({}, k, { from: S.dint(k.from), ended: S.dint(k.ended) })), rules: academy.rules,
-        existing: have.map((c) => ({ playerId: sid(c.PlayerId), period, monthly: c.Kind !== 'other' }))
-      });
-      const ids = await insertMany(app, 'Charges', plan.create.map((c) => ({
-        AcademyId: me.academyId, PlayerId: c.playerId, PlayerName: String(c.playerName || '').slice(0, 255),
-        Period: period, Kind: 'monthly', Description: c.text,
-        Amount: c.amount, Status: 'due', DueOn: c.dueOn })));
-      /* someone else may have created the same month at the same moment: keep
-         one fee per player, the same one whichever request looks */
-      let made = plan.create;
-      if (plan.create.length) {
-        const rows = (await query(zcql, `SELECT Charges.ROWID, Charges.PlayerId, Charges.Kind, Charges.Status FROM Charges
-                                         WHERE Charges.AcademyId = ${num(me.academyId)} AND Charges.Period = ${period}`))
-          .map((c) => ({ id: sid(c.ROWID), playerId: sid(c.PlayerId), monthly: c.Kind !== 'other', status: c.Status }));
-        const extra = F.extraMonthly(rows);
-        if (extra.length) {
-          await dropRows(app, 'Charges', extra);
-          const mine = new Set(ids), kept = new Set(rows.filter((c) => mine.has(c.id) && !extra.includes(c.id)).map((c) => c.playerId));
-          made = plan.create.filter((c) => kept.has(c.playerId));
-        }
-      }
-      const total = F.money(made.reduce((a, c) => a + c.amount, 0));
-      await audit(app, me, me.academyId, 'fees', 'charges', null,
-        `${F.pstr(period)} · ${made.length} fee(s), ${total} ${F.feeRules(academy.rules).feeCurrency}` +
-        (plan.unpriced.length ? ` · ${plan.unpriced.length} without a price` : ''));
-      return send(200, { created: made.length, total, already: plan.already + plan.create.length - made.length, unpriced: plan.unpriced, free: plan.free, paused: plan.paused, packs: plan.packs });
+      return send(200, await makeMonth(app, zcql, me, academy, period));
     }
 
     /* A one-off charge (tournament, racket, private lesson), or editing the
@@ -2760,5 +2866,8 @@ try {
 } catch (e) {
   /* raw-http template — no express in the bundle, use the handler as-is */
 }
+
+/* for functions/background, which has no web address: never a path of the API */
+exported.background = background;
 
 module.exports = exported;

@@ -16,6 +16,7 @@ const FEE_DEFAULTS = {
   feeCurrency: 'EUR',
   feeDueDay: 8,          // fees for a month are due on this day of that month
   feeByWeekly: {},       // { "1": 45, "2": 80 } — classes a week → monthly price
+  feeAuto: false,        // the background job creates each month's fees on the 1st
   pauseFee: 'days'       // a pause in part of a month: 'days' charges the days left, 'full' the whole month
 };
 const CURRENCIES = ['EUR', 'GBP', 'USD', 'CHF', 'BRL'];
@@ -26,7 +27,7 @@ const money = (v) => Math.round(Number(v) * 100) / 100;
 
 function feeRules(r) {
   const o = { feeCurrency: FEE_DEFAULTS.feeCurrency, feeDueDay: FEE_DEFAULTS.feeDueDay, feeByWeekly: {},
-    pauseFee: r && r.pauseFee === 'full' ? 'full' : FEE_DEFAULTS.pauseFee };
+    pauseFee: r && r.pauseFee === 'full' ? 'full' : FEE_DEFAULTS.pauseFee, auto: !!(r && r.feeAuto === true) };
   if (r && CURRENCIES.includes(r.feeCurrency)) o.feeCurrency = r.feeCurrency;
   const d = Number(r && r.feeDueDay);
   if (d >= 1 && d <= 28) o.feeDueDay = Math.round(d);

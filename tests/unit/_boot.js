@@ -22,6 +22,7 @@ const API = path.join(__dirname, '..', '..', 'functions', 'api', 'index.js');
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request) {
   if (request === 'zcatalyst-sdk-node') return FAKE;
+  if (request === './api/index.js') return API;      // the background job's copy, made by tools/pack.sh
   if (request === 'express') {
     const e = new Error("Cannot find module 'express'");
     e.code = 'MODULE_NOT_FOUND';

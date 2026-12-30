@@ -40,9 +40,20 @@ const closeDlg=async p=>{ if(await p.locator('.scrim').count()) await p.locator(
   await p.locator('[data-act="editAcademy"]').first().click(); await sleep(250);
   ok('the form starts there', await p.inputValue('#acKeep')==='24');
   await p.locator('#acKeep').scrollIntoViewIfNeeded(); await p.screenshot({path:`${OUT}/keep-history.png`});
+  ok('fees are made by hand unless asked for', await p.inputValue('#acFeeAuto')==='');
+  ok('and it says when nothing runs by itself', /has not run in the last hours/.test(await p.locator('#autoNote').innerText()));
+  await p.selectOption('#acFeeAuto','1');
+  await p.locator('#acFeeAuto').scrollIntoViewIfNeeded(); await p.screenshot({path:`${OUT}/fee-auto.png`});
   await p.selectOption('#acKeep','0'); await p.locator('[data-act="saveModal"]').click(); await sleep(400);
   ok('"for good" is saved as 0, prices kept', await p.evaluate(()=>{const r=window.__API.academy.rules;return r.keepMonths===0&&r.feeByWeekly[1]===45;}));
+  ok('and the fees on the 1st', await p.evaluate(()=>window.__API.academy.rules.feeAuto===true));
   ok('and shown', /Old history kept\s*For good/.test(await p.locator('.gset').innerText()));
+  await p.context().close();
+  p=await page(`window.__API.academy.rules={classCapacity:4,feeByWeekly:{1:45},feeAuto:true}; window.__API.db.autoAt=Date.now()-60000;`);
+  await p.goto(BASE+'/',{waitUntil:'load'}); await sleep(900);
+  await p.locator('#tabs [data-id="manage"]').click(); await sleep(250);
+  await p.locator('[data-act="editAcademy"]').first().click(); await sleep(250);
+  ok('it says when it last ran', /last ran on \d/.test(await p.locator('#autoNote').innerText())&&await p.inputValue('#acFeeAuto')==='1', await p.locator('#autoNote').innerText());
   ok('no errors', p.errs.length===0, p.errs);
   await p.context().close();
 

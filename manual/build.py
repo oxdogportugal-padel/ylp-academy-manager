@@ -340,7 +340,8 @@ def build():
     f.append(P("10. Payments", "h1"))
     f.append(P("Say once what 1, 2, 3 or 4 classes a week cost, in the academy's rules. Every month, <b>Create the "
                "fees</b> works out each player's from the classes they are in. Doing it again never charges twice, and "
-               "a player can have a monthly fee of their own."))
+               "a player can have a monthly fee of their own. In the rules you can also let Bandeja create them on "
+               "the 1st of each month, even with nobody signed in."))
     f.append(figure("payments", "The month: what should come in, what came in and what is missing. Overdue comes first, "
                                 "in red.", 1.0, 360))
     f.extend(steps([
@@ -357,7 +358,8 @@ def build():
     f.append(P("Invoices are made by the academy's own certified invoicing app, never by Bandeja. The owner connects it "
                "once, in <b>Payments &gt; Connect</b>, by signing in on the app's own page, and chooses the VAT: ask your "
                "accountant which one applies. InvoiceXpress works today. An app that Bandeja does not know is refused."))
-    f.append(P("From then on every payment gets its own invoice, a few seconds later, while the planner is open. The "
+    f.append(P("From then on every payment gets its own invoice, a few seconds later, or within minutes if you have "
+               "already closed the planner. The "
                "invoice button on a fee shows it, opens it, or says why it was not issued."))
     f.append(figure("invoices", "The invoice of one payment, with its number.", .62, 200))
     f.append(P("An invoice cannot be edited or deleted. <b>Undo</b> on a payment that has one warns you first and issues "

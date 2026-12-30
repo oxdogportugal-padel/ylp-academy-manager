@@ -73,6 +73,14 @@ jobs:
       - name: Deploy the function
         if: steps.ready.outputs.go == 'true'
         run: catalyst deploy --only functions:api --dc eu --token "$CATALYST_TOKEN" --non-interactive
+      - name: Deploy the background job
+        # only once `catalyst init` knows it: see docs/DEPLOY.md
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          grep -q background catalyst.json || { echo "::notice::background is not in catalyst.json — skipped."; exit 0; }
+          sh tools/pack.sh copy
+          (cd functions/background && npm ci --omit=dev)
+          catalyst deploy --only functions:background --dc eu --token "$CATALYST_TOKEN" --non-interactive
       - name: Deploy the Slate app
         if: steps.ready.outputs.go == 'true'
         run: catalyst deploy slate padel-planner-slate -m "${GITHUB_SHA::7} $(git log -1 --format=%s | cut -c1-80)" --dc eu --token "$CATALYST_TOKEN" --non-interactive

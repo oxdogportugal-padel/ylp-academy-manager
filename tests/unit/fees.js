@@ -28,7 +28,7 @@ function call(payload, asUser) {
 
   console.log('\nprices are settings');
   const R = { feeCurrency: 'EUR', feeDueDay: 10, feeByWeekly: { 1: 45, 2: '80', 3: '' } };
-  check('defaults: euros, due on the 8th, no prices', JSON.stringify(F.feeRules({})) === JSON.stringify({ feeCurrency: 'EUR', feeDueDay: 8, feeByWeekly: {}, pauseFee: 'days' }));
+  check('defaults: euros, due on the 8th, no prices', JSON.stringify(F.feeRules({})) === JSON.stringify({ feeCurrency: 'EUR', feeDueDay: 8, feeByWeekly: {}, pauseFee: 'days', auto: false }));
   check('an empty price is no price, not zero', F.feeRules(R).feeByWeekly['3'] === undefined && F.feeRules(R).feeByWeekly['2'] === 80);
   check('nonsense falls back', F.feeRules({ feeCurrency: 'XYZ', feeDueDay: 40 }).feeCurrency === 'EUR' && F.feeRules({ feeDueDay: 40 }).feeDueDay === 8);
   const classes = [{ id: 'k1', playerIds: ['a', 'b', 'c'] }, { id: 'k2', playerIds: ['b', 'c'] }, { id: 'k3', playerIds: ['c'] }];

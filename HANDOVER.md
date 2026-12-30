@@ -300,6 +300,11 @@ PDF downloadable from there (`client/guia/`).
   27 Dec 2026, matches: PKCE, open registration). `tests/unit/invoicing.js`,
   `tests/browser/invoices.js`.
 
+- **Background work (30 Dec 2026).** A scheduled Catalyst job does what used to
+  need an open planner: invoices, clean-up, and, for academies that turn it on,
+  each month's fees on the 1st. Code in `functions/background` and `background`
+  in the API; new table `AutoRuns`; setting up in `docs/DEPLOY.md`.
+
 ## Still outstanding
 
 1. **English edition of the guide** (`manual/build.py`) is behind the
@@ -318,7 +323,7 @@ PDF downloadable from there (`client/guia/`).
      covers the rule.
    - add the custom domain to Authentication › Whitelisting with CORS on. Create `Closures`, `Attendance` and
    `Makeups` there first (`docs/catalyst-schema.md`), App User revoked —
-   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory`, `PartPayments`, `Packs`, `CoachRates`, `CoachPayments`, `InvoiceApps`, `Invoices`, `InvoiceLocks` plus the `Players.MonthlyFee`, `Players.TaxId` and `Players.InvoiceName` columns.
+   and `Charges`, `PlayerNotes`, `CoachHours`, `Substitutions`, `ClassHistory`, `Trials`, `Pauses`, `SeatHistory`, `PartPayments`, `Packs`, `CoachRates`, `CoachPayments`, `InvoiceApps`, `Invoices`, `InvoiceLocks`, `AutoRuns` plus the `Players.MonthlyFee`, `Players.TaxId` and `Players.InvoiceName` columns.
 
 Deferred and agreed as post-trial: calendar auto-fit to the earliest and latest
 class, level names instead of numbers, archive and undo on delete (a `Status`

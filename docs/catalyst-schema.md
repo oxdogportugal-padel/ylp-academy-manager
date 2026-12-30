@@ -47,6 +47,7 @@ after the first ten; `PlatformAdmins` is `5361000000049539`,
 | InvoiceApps | `5361000000134666` |
 | Invoices | `5361000000135141` |
 | InvoiceLocks | `5361000000137025` |
+| AutoRuns | `5361000000143431` |
 | CoachRates | `5361000000130750` |
 | CoachPayments | `5361000000133235` |
 
@@ -285,6 +286,14 @@ company that issued) · Emailed int · IssuedOn int · Problem varchar(255)
 
 **InvoiceLocks** — AcademyId bigint req indexed · LockKey varchar(80) req
 **unique** · At bigint req (milliseconds)
+
+**AutoRuns** — AcademyId bigint req indexed · RunKey varchar(80) req **unique**
+· Kind varchar(20) req indexed (`state`, `fees`) · Day int · At bigint (ms) ·
+Done int
+
+What the background job did. `a<academy>` (state): `At` last visit, `Day` last
+clean-up. `a<academy>-<YYYYMM>` (fees): `Done` = 1 once that month's fees were
+made. Created 30 Dec 2026, Development only so far; App User has no permissions.
 
 The unique columns are what stops two people issuing the same invoice; checked
 live on 27 Dec 2026 that the Data Store refuses a duplicate. These three, and

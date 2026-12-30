@@ -118,7 +118,26 @@ Open the repository's **Actions** tab: the run tests, then deploys.
 - **The deploy job fails with an auth error.** The token was revoked or
   expired: generate a new one (step 6) and replace the secret.
 
+## The background job
+
+`functions/background` is a Catalyst **Job** function. It issues waiting
+invoices, creates the month's fees for academies that asked, and deletes old
+history, with nobody signed in. Per environment it needs, once:
+
+1. the function: Serverless › Functions, a new function named `background`,
+   type **Job**, Node.js 22, 256 MB, code from `dist/background-function.zip`;
+2. a job pool: Job Scheduling › Job Pool, type Function, 512 MB (it must have
+   more memory than the function);
+3. a cron: every 10 minutes, a job in that pool, target `background`.
+
+Whenever the `api` function changes, upload this one too: it carries a copy of
+the same code. When connecting the CLI, add `background` in `catalyst init` as
+well; GitHub then deploys both. Runs and their result are in Job Scheduling and
+in the function's logs (`{"background":true,…}`).
+
 ## Releasing by hand still works
+
+`sh tools/pack.sh` builds the three zips in `dist/`.
 
 The zip uploads used so far remain a fallback: the function folder with
 `node_modules`, and the `client` folder's `index.html`, `admin.html`,

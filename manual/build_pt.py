@@ -224,7 +224,8 @@ def build():
     f.append(P("10. Pagamentos", "h1"))
     f.append(P("Diga uma vez o preço de 1, 2, 3 ou 4 aulas por semana, nas regras da academia. Todos os meses, "
                "<b>Criar as mensalidades</b> calcula a de cada jogador pelas aulas em que está. Repetir nunca cobra "
-               "duas vezes, e um jogador pode ter uma mensalidade própria."))
+               "duas vezes, e um jogador pode ter uma mensalidade própria. Nas regras pode também escolher que seja o "
+               "Bandeja a criá-las no dia 1 de cada mês, mesmo sem ninguém com sessão iniciada."))
     f.append(figure("payments", "O mês: o que devia entrar, o que entrou e o que falta. O que está em atraso aparece "
                                 "primeiro, a vermelho.", 1.0, 360))
     f.extend(steps([
@@ -242,7 +243,7 @@ def build():
                "dono liga-a uma vez, em <b>Pagamentos &gt; Ligar</b>, iniciando sessão na página da própria aplicação, e "
                "escolhe o IVA: pergunte ao seu contabilista qual se aplica. Hoje funciona com o InvoiceXpress. Uma "
                "aplicação que o Bandeja não conhece é recusada."))
-    f.append(P("A partir daí cada pagamento tem a sua fatura, poucos segundos depois, com o planeador aberto. O botão da "
+    f.append(P("A partir daí cada pagamento tem a sua fatura, poucos segundos depois, ou em minutos se já fechou o planeador. O botão da "
                "fatura, em cada mensalidade, mostra-a, abre-a, ou diz porque não foi emitida."))
     f.append(figure("invoices", "A fatura de um pagamento, com o seu número.", .62, 200))
     f.append(P("Uma fatura não pode ser alterada nem apagada. <b>Anular</b> um pagamento que já a tem avisa primeiro e "

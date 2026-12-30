@@ -85,8 +85,8 @@ money goes in that list.
 **Data does not outlive its purpose.** A new table with an `AcademyId` goes
 into `ACADEMY_TABLES`, or deleting an academy (operators only, name typed)
 leaves its rows behind. Dated history older than the academy's `keepMonths`
-(default 24, 0 = for good) is deleted by `cleanOld`, from the planner's
-30-second check, once a day: attendance, closures, finished make-ups, the
+(default 24, 0 = for good) is deleted by `cleanOld`, once a day, from the
+background job or the planner's 30-second check, whichever comes first: attendance, closures, finished make-ups, the
 activity log. Never players, levels, notes or payments.
 
 **Consent is stamped by the server.** `ConsentAt`/`ConsentBy` come from the
@@ -124,6 +124,16 @@ write call `audit()`, which writes `AuditLog` and never blocks the change if
 the log write fails. A new write path gets an `audit()` call too. `audit()`
 also stamps `Academies.Revision`; a write that skips it is invisible to other
 open planners until their 5-minute full reload.
+
+**Background work is `background()` in `functions/api/index.js`**, started every
+10 minutes by a Catalyst Job function (`functions/background`, no web address,
+no user). Its `api/` folder is a copy made by `tools/pack.sh`: never edit it, and
+never give the job a web path. It is the only code that walks from academy to
+academy; each step gets one `academy`, and an error in one must not stop the
+others. `AutoRuns` (`RunKey` unique) says what was done: something automatic
+that a person may undo is claimed there first (`claimRun`) and never done twice.
+It must give the same result with planners open. Automatic fees are off until
+the academy asks (`feeAuto`). `tests/unit/background.js`.
 
 **No automatic redirect without `hop()`.** The planner and the console send
 people to each other; every automatic move between them goes through `hop()`
@@ -181,6 +191,8 @@ functions/api/          Advanced I/O function
   fees.js               pure monthly-fee rules (no imports)
   invoicing.js          pure invoicing rules and the apps known (no imports)
   mcp.js                small MCP client: sign-in, tools, safe addresses
+functions/background/   the scheduled job: a few lines around the API's code
+tools/pack.sh           copies that code, builds the zips to upload by hand
 client/                 the Slate app, no build step
   index.html            the planner, one file: styles, strings, rules, screens
   admin/index.html      the operator console
@@ -241,8 +253,9 @@ the Catalyst console or through its MCP tools; there is no setup script.
   written from its live answers; an app matching none is refused, never
   guessed. One document per payment: `PayKey` is unique and is the reference on
   the document, always looked up before creating. A payment never waits for or
-  fails over its invoice: it is queued, and `invoice/run` (called by open
-  planners, one at a time through `InvoiceLocks`) issues it. The total must
+  fails over its invoice: it is queued, and `runInvoices` (open planners through
+  `invoice/run`, and the background job, one at a time through `InvoiceLocks`)
+  issues it. The total must
   match the payment to the cent before it is finalized. An issued document is
   never undone in silence: `undoInvoices` refuses without `credit`, then queues
   a credit note; any new way to undo a payment goes through it. VAT is always

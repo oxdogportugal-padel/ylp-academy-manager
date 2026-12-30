@@ -4,10 +4,10 @@
 const DB = {
   Academies: [], Clubs: [], Coaches: [], ClubCoaches: [], Players: [], Classes: [],
   ClassEnrollments: [], Requests: [], RequestWindows: [], AcademyUsers: [], PlatformAdmins: [], Feedback: [], AuditLog: [],
-  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: [], CoachRates: [], CoachPayments: [], Packs: [], InvoiceApps: [], Invoices: [], InvoiceLocks: []
+  Closures: [], Attendance: [], Makeups: [], Charges: [], PlayerNotes: [], CourtAllocations: [], CoachHours: [], Substitutions: [], ClassHistory: [], Trials: [], Pauses: [], SeatHistory: [], PartPayments: [], CoachRates: [], CoachPayments: [], Packs: [], InvoiceApps: [], Invoices: [], InvoiceLocks: [], AutoRuns: []
 };
 /* columns the live tables keep unique */
-const UNIQUE = { Invoices: 'PayKey', InvoiceLocks: 'LockKey' };
+const UNIQUE = { Invoices: 'PayKey', InvoiceLocks: 'LockKey', AutoRuns: 'RunKey' };
 let SEQ = 5361000000900000;
 const USERS = [];
 const RESETS = [];
